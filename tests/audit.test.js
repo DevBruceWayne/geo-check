@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { analyzeHtml, formatMarkdownReport, generateFixes, generateLocalPack, parseRobotsTxt, scoreAudit } from "../src/audit.js";
+import {
+  analyzeHtml,
+  detectPlatform,
+  formatMarkdownReport,
+  generateFixes,
+  generateLocalPack,
+  parseRobotsTxt,
+  scoreAudit,
+} from "../src/audit.js";
 
 test("parseRobotsTxt detects blocked AI bots and allowed search bots", () => {
   const robots = `
@@ -16,22 +24,33 @@ Allow: /
   assert.equal(res.PerplexityBot, "allowed");
 });
 
+test("detectPlatform identifies Cloudflare, Next.js, and Client-Side SPAs", () => {
+  assert.deepEqual(detectPlatform('<div id="root"></div><script src="/main.js"></script>', { server: "cloudflare" }), [
+    "Cloudflare",
+    "Client-Side SPA",
+  ]);
+  assert.deepEqual(detectPlatform('<script id="__NEXT_DATA__">{}</script>', {}), ["Next.js"]);
+});
+
 test("analyzeHtml distinguishes SSR pages from empty JS SPA shells", () => {
   const spa = `<html><head><title>App</title></head><body><div id="root"></div><script src="app.js"></script></body></html>`;
   const spaRes = analyzeHtml(spa);
   assert.equal(spaRes.ssrReadable, false);
 
   const words = Array.from({ length: 45 }, (_, i) => `word${i}`).join(" ");
-  const ssr = `<html><head><title>Site</title><meta name="description" content="Desc"><link rel="canonical" href="https://a.com"><meta property="og:title" content="OG"><script type="application/ld+json">{"@type":"Organization","sameAs":["https://x.com/DevBruceWayne"]}</script></head><body><h1>Baslik</h1><p>${words}</p></body></html>`;
+  const ssr = `<html><head><title>Site</title><meta name="description" content="Desc"><link rel="canonical" href="https://a.com"><meta property="og:title" content="OG"><script type="application/ld+json">{"@type":"Organization","sameAs":["https://x.com/DevBruceWayne"]}</script></head><body><h1>Baslik</h1><h2>Nasil calisir?</h2><ul><li>1</li></ul><p>${words}</p></body></html>`;
   const ssrRes = analyzeHtml(ssr);
   assert.equal(ssrRes.ssrReadable, true);
   assert.deepEqual(ssrRes.jsonLdTypes, ["Organization"]);
   assert.equal(ssrRes.hasSameAs, true);
   assert.equal(ssrRes.ogTitle, "OG");
+  assert.equal(ssrRes.questionHeadings, 1);
+  assert.equal(ssrRes.listOrTableCount, 1);
 });
 
 test("scoreAudit gives 100/100 for fully compliant SEO & GEO site", () => {
   const report = {
+    platforms: ["Static / Custom HTML"],
     aiFetchStatus: 200,
     perplexityFetchStatus: 200,
     sitemapStatus: 200,
@@ -55,14 +74,15 @@ test("scoreAudit gives 100/100 for fully compliant SEO & GEO site", () => {
       hasSameAs: true,
     },
   };
-  const scored = scoreAudit(report);
+  const scored = scoreAudit(report, "en");
   assert.equal(scored.score, 100);
   assert.equal(scored.fixes.length, 0);
 });
 
-test("generateFixes and formatMarkdownReport produce valid outputs", () => {
+test("generateFixes, generateLocalPack, and formatMarkdownReport produce valid outputs", () => {
   const sample = {
     url: "https://example.com/",
+    platforms: ["Next.js"],
     pageStatus: 200,
     aiFetchStatus: 200,
     perplexityFetchStatus: 200,
@@ -85,7 +105,7 @@ test("generateFixes and formatMarkdownReport produce valid outputs", () => {
   assert.ok(fixes["llms.txt"].includes("Example App"));
   assert.ok(fixes["json-ld.html"].includes("application/ld+json"));
 
-  const md = formatMarkdownReport(sample);
+  const md = formatMarkdownReport(sample, "en");
   assert.ok(md.includes("**85/100**"));
   assert.ok(md.includes("Add sitemap"));
 

@@ -8,74 +8,101 @@ const asJson = args.includes("--json");
 const asMd = args.includes("--md");
 const withFix = args.includes("--fix");
 const withLocal = args.includes("--local");
-const outDirIdx = args.indexOf("--out-dir");
-const outDir = outDirIdx !== -1 ? args[outDirIdx + 1] : "";
 
-const target = args.find((a, idx) => !a.startsWith("-") && (outDirIdx === -1 || idx !== outDirIdx + 1));
+function getFlagValue(flag) {
+  const idx = args.indexOf(flag);
+  return idx !== -1 && idx + 1 < args.length ? args[idx + 1] : "";
+}
 
-if (!target || args.includes("--help") || args.includes("-h")) {
+const outDir = getFlagValue("--out-dir");
+const lang = getFlagValue("--lang") === "tr" ? "tr" : "en";
+const minScoreRaw = getFlagValue("--min-score");
+const minScore = minScoreRaw ? Number(minScoreRaw) : null;
+
+const skipIndices = new Set();
+for (const flag of ["--out-dir", "--lang", "--min-score"]) {
+  const idx = args.indexOf(flag);
+  if (idx !== -1) skipIndices.add(idx + 1);
+}
+const targets = args.filter((a, idx) => !a.startsWith("-") && !skipIndices.has(idx));
+
+if (targets.length === 0 || args.includes("--help") || args.includes("-h")) {
   console.log(`geo-check — Free SEO & GEO (AI Search) Audit CLI
 
 Usage:
-  npx github:DevBruceWayne/geo-check <url> [--json] [--md] [--fix] [--local] [--out-dir <dir>]
+  npx github:DevBruceWayne/geo-check <url...> [options]
+
+Options:
+  --fix                Generate ready-to-paste robots.txt, sitemap.xml, llms.txt & JSON-LD
+  --local              Generate LocalBusiness JSON-LD & Google/Bing/Yandex Maps checklist
+  --out-dir <dir>      Write generated --fix / --local files to a directory
+  --md                 Output Markdown report
+  --json               Output JSON report
+  --lang <en|tr>       Report language (default: en)
+  --min-score <0-100>  Exit with code 1 if any URL scores below threshold (CI gate)
 
 Examples:
   npx github:DevBruceWayne/geo-check https://devbrucewayne.github.io
-  npx github:DevBruceWayne/geo-check https://siten.com --fix --out-dir ./geo-fixes
-  npx github:DevBruceWayne/geo-check https://siten.com --local --out-dir ./geo-local
-  npx github:DevBruceWayne/geo-check https://siten.com --md`);
-  process.exit(target ? 0 : 1);
+  npx github:DevBruceWayne/geo-check https://siten.com https://siten.com/pricing --min-score 80
+  npx github:DevBruceWayne/geo-check https://siten.com --fix --local --out-dir ./geo-fixes`);
+  process.exit(targets.length > 0 ? 0 : 1);
 }
 
-const result = await auditSite(target);
+const results = await Promise.all(targets.map((url) => auditSite(url, lang)));
 
 if (withFix || withLocal) {
+  const primary = results[0];
   const generated = {
-    ...(withFix ? generateFixes(result) : {}),
-    ...(withLocal ? generateLocalPack(result) : {}),
+    ...(withFix ? generateFixes(primary) : {}),
+    ...(withLocal ? generateLocalPack(primary) : {}),
   };
   if (outDir) {
     mkdirSync(outDir, { recursive: true });
     for (const [name, content] of Object.entries(generated)) {
       writeFileSync(join(outDir, name), content, "utf8");
     }
-    console.log(`Hazir dosyalar yazildi: ${outDir}`);
+    console.log(lang === "tr" ? `Hazir dosyalar yazildi: ${outDir}` : `Generated files written to: ${outDir}`);
   } else {
-    console.log("\n=== Hazir SEO, GEO & Harita Dosyalari ===");
+    console.log(lang === "tr" ? "\n=== Hazir SEO, GEO & Harita Dosyalari ===" : "\n=== Generated SEO, GEO & Maps Files ===");
     for (const [name, content] of Object.entries(generated)) {
       console.log(`\n--- ${name} ---\n${content}`);
     }
   }
-  if (!asJson && !asMd) process.exit(0);
+  if (!asJson && !asMd && minScore === null) process.exit(0);
 }
 
 if (asJson) {
-  console.log(JSON.stringify(result, null, 2));
-  process.exit(0);
-}
-
-if (asMd) {
-  console.log(formatMarkdownReport(result));
-  process.exit(0);
-}
-
-console.log(`\n=== SEO & GEO Denetim Raporu: ${result.url} ===`);
-console.log(`Skor: ${result.score}/100`);
-console.log(
-  `Sayfa HTTP: ${result.pageStatus} | OAI-SearchBot: ${result.aiFetchStatus} | PerplexityBot: ${result.perplexityFetchStatus} | Sitemap: ${result.sitemapStatus} | llms.txt: ${result.llmsTxtStatus}`
-);
-console.log(`Ham HTML Kelime: ${result.html.wordCount} | SSR Okunabilir: ${result.html.ssrReadable ? "EVET" : "HAYIR"}`);
-console.log(`Title: ${result.html.title || "(yok)"}`);
-console.log(`JSON-LD Schema: ${result.html.jsonLdTypes.length ? result.html.jsonLdTypes.join(", ") : "(yok)"}`);
-console.log("\nBot Izinleri (robots.txt):");
-for (const [bot, status] of Object.entries(result.robots.bots)) {
-  console.log(`  - ${bot}: ${status}`);
-}
-if (result.fixes.length > 0) {
-  console.log("\nOncelikli Duzeltmeler:");
-  for (const fix of result.fixes) {
-    console.log(`  [!] ${fix}`);
-  }
+  console.log(JSON.stringify(results.length === 1 ? results[0] : results, null, 2));
+} else if (asMd) {
+  console.log(results.map((r) => formatMarkdownReport(r, lang)).join("\n\n---\n\n"));
 } else {
-  console.log("\nHarika! Temel SEO & GEO kontrollerinin tamami gecti.");
+  for (const r of results) {
+    const tr = lang === "tr";
+    console.log(`\n=== ${tr ? "SEO & GEO Denetim Raporu" : "SEO & GEO Audit Report"}: ${r.url} ===`);
+    console.log(`${tr ? "Skor" : "Score"}: ${r.score}/100 | ${tr ? "Platform" : "Stack"}: ${r.platforms.join(", ")}`);
+    console.log(
+      `HTTP: ${r.pageStatus} | OAI-SearchBot: ${r.aiFetchStatus} | PerplexityBot: ${r.perplexityFetchStatus} | Sitemap: ${r.sitemapStatus} | llms.txt: ${r.llmsTxtStatus}`
+    );
+    console.log(
+      `${tr ? "Ham HTML Kelime" : "Raw HTML Words"}: ${r.html.wordCount} | SSR: ${r.html.ssrReadable ? "YES" : "NO"} | JSON-LD: ${
+        r.html.jsonLdTypes.length ? r.html.jsonLdTypes.join(", ") : "(none)"
+      }`
+    );
+    console.log(tr ? "\nBot Izinleri (robots.txt):" : "\nBot Access (robots.txt):");
+    for (const [bot, status] of Object.entries(r.robots.bots)) {
+      console.log(`  - ${bot}: ${status}`);
+    }
+    if (r.fixes.length > 0) {
+      console.log(tr ? "\nOncelikli Duzeltmeler:" : "\nPriority Fixes:");
+      for (const fix of r.fixes) {
+        console.log(`  [!] ${fix}`);
+      }
+    } else {
+      console.log(tr ? "\nHarika! Temel SEO & GEO kontrollerinin tamami gecti." : "\nAll core SEO & GEO checks passed!");
+    }
+  }
+}
+
+if (minScore !== null && results.some((r) => r.score < minScore)) {
+  process.exit(1);
 }
