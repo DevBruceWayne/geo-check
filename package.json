@@ -1,6 +1,6 @@
 {
   "name": "geo-check",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Zero-dependency CLI & AI Agent toolkit to audit, fix, and monitor Google SEO and AI search visibility (ChatGPT, Perplexity, Claude, Bing, Yandex).",
   "type": "module",
   "main": "./src/index.js",

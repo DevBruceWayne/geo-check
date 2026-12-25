@@ -1,7 +1,7 @@
 # geo-check
 
 [![CI](https://github.com/DevBruceWayne/geo-check/actions/workflows/ci.yml/badge.svg)](https://github.com/DevBruceWayne/geo-check/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-1.1.0-161514)
+![Version](https://img.shields.io/badge/version-1.2.0-161514)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-0F766E)
 ![License](https://img.shields.io/badge/license-MIT-57534E)
 
@@ -23,7 +23,7 @@ npx geo-check init --site-url https://mysite.com --apply
 | Command | Purpose |
 | --- | --- |
 | `geo-check init [dir]` | Installs the full 6-skill visibility suite + `geo-visibility` router into `.claude/skills/` & `.agents/skills/`, adds `geo:audit`, writes `GEO-PLAYBOOK.md` & `geo-audit-report.html`, and applies missing files with `--apply`. |
-| `geo-check skills [list\|install]` | Lists or selectively installs bundled Turkish heritage SEO & AI Visibility agent skills (`--skill fatih,piri`, `--lang tr`). |
+| `geo-check skills [list\|install\|validate]` | Lists, selectively installs, or mechanically validates the self-contained Turkish heritage SEO & AI Visibility skills (`--skill fatih,piri`, `--lang tr`). |
 | `geo-check audit <url...>` | Audits live URLs across 10 crawlers (`OAI-SearchBot`, `PerplexityBot`, `Claude-SearchBot`, etc.), SSR readability, JSON-LD, OG/Twitter tags, `llms.txt`, `llms-full.txt`, and `/.well-known/agent-card.json`. Supports `--crawl <n>`, `--min-score <n>`, `--html`, `--md`, `--json`. |
 | `geo-check project [dir]` | Scans a local codebase or monorepo (including Next.js App Router `route.ts` handlers, Astro, Nuxt, Vite SPA, Static HTML), recursive component `JSON-LD`, and `Bing` / `Yandex` / `Google` / `IndexNow` verification files. |
 | `geo-check fix <url>` | Generates ready-to-paste `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt`, `agent-card.json`, `json-ld.html`, and (`--local`) `LocalBusiness` + Google/Bing/Yandex Maps checklist. |
@@ -55,7 +55,10 @@ Running `geo-check init` (or `geo-check skills install`) copies all 6 specialist
 # Preview all bundled skills in Turkish or English
 npx github:DevBruceWayne/geo-check skills list --lang tr
 
-# Install the full suite or pick specific skills
+# Validate every SKILL.md, frontmatter, required section, and local references/
+npx github:DevBruceWayne/geo-check skills validate
+
+# Install the full suite or pick specific skills (every skill is 100% self-contained with its own references/)
 npx github:DevBruceWayne/geo-check skills install .
 npx github:DevBruceWayne/geo-check skills install . --skill fatih,piri
 ```

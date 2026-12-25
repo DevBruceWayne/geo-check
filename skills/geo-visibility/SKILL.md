@@ -5,22 +5,41 @@ description: Umbrella router for the geo-check 6-skill Turkish heritage AI Visib
 
 # SEO & AI Search Visibility Suite (`geo-check`)
 
-This umbrella skill routes SEO and AI search visibility (GEO) work to the dedicated specialist skills installed alongside it:
+Umbrella router for all 6 specialist skills installed alongside it.
 
-| Skill | Role | Invoke When... |
-| --- | --- | --- |
-| **`fatih`** *(Flagship)* | Supreme SEO & AI Ranking Commander | Running full end-to-end ranking strategy, multi-skill orchestration, or high-intent page planning. |
-| **`alparslan`** | Crawler Gatekeeper & Technical Breakthrough | Opening `robots.txt` for 10 bots, fixing WAF `403` blocks, converting SPAs to SSR/SSG, or fixing `noindex`/canonical traps. |
-| **`bilge`** | AI Knowledge, Citability & `llms.txt` Architect | Authoring `llms.txt`, `llms-full.txt`, `/.well-known/agent-card.json`, `JSON-LD` + `sameAs`, FAQs, tables, and `alt` text. |
-| **`piri`** | Maps, Local Search & Webmaster Cartography | Setting up Google Search Console, Bing Webmaster, Yandex Webmaster, and exact-NAP Google/Bing/Yandex Maps listings. |
-| **`ulak`** | Instant Indexing & Live Signal Dispatch | Generating IndexNow keys, sending post-deploy pings, and adding `--min-score` CI/CD gates. |
-| **`gozcu`** | Analytics, Citation Monitoring & Recon | Running recurring `--crawl` audits, tracking GA4 `AI Assistant` traffic, and weekly AI citation checks. |
+## When to Use
+- You are unsure which specialist skill (`fatih`, `alparslan`, `bilge`, `piri`, `ulak`, `gozcu`) fits the current task.
+- You want a quick one-command overview of the entire `geo-check` workflow.
 
-## Quick Start
-```bash
-npx geo-check skills list
-npx geo-check init --site-url https://your-domain.com --apply
-npx geo-check audit https://your-domain.com --crawl 5 --min-score 85 --html ./geo-audit-report.html
-```
+## When NOT to Use
+- You already know the exact task domain — invoke the specialist directly (`fatih` for full command, `alparslan` for bots/SSR, `bilge` for `llms.txt`/schema, `piri` for consoles/Maps, `ulak` for IndexNow/CI, `gozcu` for analytics/monitoring).
 
-See `references/search-console-bing-yandex.md` for step-by-step verification checklists.
+## Workflow
+
+1. **Inspect Available Skills**
+   ```bash
+   npx geo-check skills list --lang en
+   npx geo-check skills validate
+   ```
+
+2. **Route to the Right Specialist**
+   | Skill | Role | Invoke When... |
+   | --- | --- | --- |
+   | **`fatih`** *(Flagship)* | Supreme SEO & AI Ranking Commander | Full end-to-end ranking strategy, multi-skill orchestration, or high-intent page planning. |
+   | **`alparslan`** | Crawler Gatekeeper & Technical Breakthrough | Opening `robots.txt` for 10 bots, fixing WAF `403` blocks, converting SPAs to SSR/SSG, or fixing `noindex`/canonical traps. |
+   | **`bilge`** | AI Knowledge, Citability & `llms.txt` Architect | Authoring `llms.txt`, `llms-full.txt`, `/.well-known/agent-card.json`, `JSON-LD` + `sameAs`, FAQs, tables, and `alt` text. |
+   | **`piri`** | Maps, Local Search & Webmaster Cartography | Setting up Google Search Console, Bing Webmaster, Yandex Webmaster, and exact-NAP Google/Bing/Yandex Maps listings. |
+   | **`ulak`** | Instant Indexing & Live Signal Dispatch | Generating IndexNow keys, sending post-deploy pings, and adding `--min-score` CI/CD gates. |
+   | **`gozcu`** | Analytics, Citation Monitoring & Recon | Running recurring `--crawl` audits, tracking GA4 `AI Assistant` traffic, and weekly AI citation checks. |
+
+3. **Run One-Command Onboarding**
+   ```bash
+   npx geo-check init --site-url https://example.com --apply
+   ```
+
+## References
+- `references/search-console-bing-yandex.md` — Shared step-by-step verification checklist for GSC, Bing Webmaster, IndexNow, Yandex Webmaster, and Maps NAP sync.
+
+## Done Criteria
+- Request is cleanly routed to the matching specialist skill (or `fatih` for end-to-end orchestration).
+- `npx geo-check skills validate` reports zero errors across the installed suite.

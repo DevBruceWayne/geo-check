@@ -5,26 +5,39 @@ description: AI Knowledge, Citability & llms.txt Architect — creates llms.txt,
 
 # Bilge — AI Knowledge, Citability & `llms.txt` Architect
 
-Use `bilge` to turn your site from merely reachable into **structured, trustworthy, and directly quotable** by ChatGPT, Perplexity, Claude, and Google AI Overviews.
+## When to Use
+- Missing `/llms.txt`, `/llms-full.txt`, or `/.well-known/agent-card.json`.
+- Missing or invalid `JSON-LD` (`Organization`, `SoftwareApplication`, `Article`, `FAQPage`, `LocalBusiness`) or missing `sameAs` profile links.
+- Weak AI citability (no question headings, no structured lists/tables, or image `alt` coverage below `80%`).
+
+## When NOT to Use
+- Crawler `403` / WAF / SSR blockers (`alparslan`), webmaster or Maps verification (`piri`), or CI deploy gates (`ulak`).
 
 ## Workflow
 
-1. **Generate Missing AI-Native Discovery Files**
+1. **Generate AI-Native Discovery Files**
    ```bash
-   npx geo-check project . --apply --site-url https://your-domain.com
+   npx geo-check project . --apply --site-url https://example.com
    ```
-   - `llms.txt`: concise index of your product, core value proposition, and key URLs.
-   - `llms-full.txt`: expanded Markdown context covering features, pricing facts, integrations, and FAQs.
-   - `/.well-known/agent-card.json`: machine-readable capability descriptor pointing to `llms.txt`.
-   - On GitHub Pages, ensure an empty `.nojekyll` file exists so `.well-known/` is served with `HTTP 200`.
+   Review and enrich `llms.txt`, `llms-full.txt`, and `/.well-known/agent-card.json` using factual product descriptions and canonical links. On GitHub Pages, add an empty `.nojekyll` file so `.well-known/` is served cleanly.
 
-2. **Add Accurate `JSON-LD` Entity Schema**
-   - Homepage: `Organization`, `Person`, or `SoftwareApplication`.
-   - Guides/Blog: `Article` with real publish/modified dates.
-   - Local business: `LocalBusiness` with `address`, `telephone`, and `hasMap`.
-   - Include verified `sameAs` links (`GitHub`, `X`, `LinkedIn`, docs). Never invent ratings, prices, or reviews not visible on the page.
+2. **Add Valid Entity `JSON-LD` with `sameAs`**
+   Pick the matching template from `references/schema-llms-citability.md` and embed only facts that are visibly present on the page (never invent reviews, ratings, or prices).
 
-3. **Optimize Content for Direct AI Quotation**
-   - Place a crisp 1–2 sentence answer immediately under each `<h2>`/`<h3>` question heading (`?`).
-   - Use semantic `<table>`, `<ul>`, and `<ol>` elements for pricing, comparisons, and checklists.
-   - Maintain descriptive `alt` text on at least `80%` of images (`citability` score check).
+3. **Structure Copy for Direct AI Quotation**
+   - Put a concise 1–2 sentence direct answer right under each question-based `<h2>`/`<h3>` (`?`).
+   - Present comparisons, pricing tiers, and checklists inside semantic `<table>`, `<ul>`, or `<ol>` blocks.
+   - Add descriptive `alt` text to at least `80%` of meaningful images.
+
+4. **Verify Live AI-Native & Citability Scores**
+   ```bash
+   npx geo-check audit https://example.com --json
+   ```
+
+## References
+- `references/schema-llms-citability.md` — Copy-paste `JSON-LD` templates, `llms.txt` / `llms-full.txt` / `agent-card.json` specs, GitHub Pages `.nojekyll` note, and citability rules.
+
+## Done Criteria
+- `/llms.txt`, `/llms-full.txt`, and `/.well-known/agent-card.json` all return `HTTP 200` (or exist as Next.js App Router `route.ts` handlers).
+- Valid `JSON-LD` parses cleanly with verified `sameAs` links.
+- `aiNative` scores `15/15`, `schema` scores `15/15`, and `citability` scores `>= 5/10` (`10/10` with image `alt >= 80%`).

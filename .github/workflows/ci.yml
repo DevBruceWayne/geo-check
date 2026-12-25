@@ -16,3 +16,5 @@ jobs:
           node-version: "22"
       - name: Run unit tests
         run: node --test
+      - name: Validate bundled agent skills
+        run: node ./bin/geo-check.js skills validate

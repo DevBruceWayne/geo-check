@@ -9,7 +9,7 @@ import {
   auditLocalProject,
   discoverMonorepoWebApps,
 } from "../src/project.js";
-import { installAgentSkills, listBundledSkills } from "../src/skills.js";
+import { installAgentSkills, listBundledSkills, validateSkillSuite } from "../src/skills.js";
 
 test("auditLocalProject detects Next.js App Router route handlers, JSON-LD, and webmaster files", () => {
   const dir = mkdtempSync(join(tmpdir(), "geo-next-"));
@@ -131,12 +131,50 @@ test("installAgentSkills installs full 7-skill suite and supports selective inst
     assert.equal(subset.installedPaths.length, 4);
     assert.deepEqual(subset.skillsInstalled, ["fatih", "piri"]);
     assert.ok(existsSync(join(subsetDir, ".claude", "skills", "fatih", "SKILL.md")));
+    assert.ok(
+      existsSync(join(subsetDir, ".claude", "skills", "fatih", "references", "orchestration-roadmap.md"))
+    );
     assert.ok(existsSync(join(subsetDir, ".agents", "skills", "piri", "SKILL.md")));
+    assert.ok(
+      existsSync(join(subsetDir, ".agents", "skills", "piri", "references", "consoles-and-maps-runbook.md"))
+    );
     assert.equal(existsSync(join(subsetDir, ".claude", "skills", "ulak", "SKILL.md")), false);
 
     assert.throws(() => installAgentSkills(subsetDir, { only: ["nonexistent"] }), /Unknown skill/);
   } finally {
     rmSync(subsetDir, { recursive: true, force: true });
+  }
+});
+
+test("validateSkillSuite passes on bundled suite and catches broken links, missing refs, and missing sections", () => {
+  const real = validateSkillSuite();
+  assert.equal(real.ok, true, `Unexpected validation errors: ${real.errors.join("; ")}`);
+  assert.equal(real.checked, 7);
+  assert.equal(real.errors.length, 0);
+
+  const badRoot = mkdtempSync(join(tmpdir(), "geo-bad-skill-"));
+  try {
+    mkdirSync(join(badRoot, "demo"), { recursive: true });
+    writeFileSync(
+      join(badRoot, "demo", "SKILL.md"),
+      [
+        "---",
+        "name: demo",
+        "description: Broken demo skill",
+        "---",
+        "## When to Use",
+        "Use ../other/secret.md and references/missing.md",
+        "## Workflow",
+        "Run geo-check audit https://example.com",
+      ].join("\n")
+    );
+    const badRes = validateSkillSuite(badRoot, [{ name: "demo" }]);
+    assert.equal(badRes.ok, false);
+    assert.ok(badRes.errors.some((e) => e.includes("../")));
+    assert.ok(badRes.errors.some((e) => e.includes("references/missing.md")));
+    assert.ok(badRes.errors.some((e) => e.includes("## Done Criteria")));
+  } finally {
+    rmSync(badRoot, { recursive: true, force: true });
   }
 });
 

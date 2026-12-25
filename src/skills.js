@@ -2,7 +2,7 @@
  * Catalog and installer for the bundled Turkish heritage SEO & GEO Agent Skill Suite.
  */
 
-import { cpSync, existsSync, mkdirSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -159,5 +159,100 @@ export function installAgentSkills(projectDir, { force = false, only = null } = 
     installedPaths,
     skippedPaths,
     skillsInstalled: [...skillsInstalledSet],
+  };
+}
+
+const REQUIRED_SECTIONS = ["## When to Use", "## Workflow", "## Done Criteria"];
+const VALID_SUBCOMMANDS = new Set(["init", "audit", "project", "fix", "indexnow", "skills"]);
+const FORBIDDEN_TERMS = [/\befor\b/i, /\be4less\b/i];
+
+/**
+ * Mechanically validate a skill suite directory for standalone integrity,
+ * frontmatter compliance, required sections, valid CLI commands, and zero leaks.
+ * @param {string} skillsRoot
+ * @param {Array<{ name: string }>} catalog
+ * @returns {{ ok: boolean, checked: number, errors: string[] }}
+ */
+export function validateSkillSuite(skillsRoot = BUNDLED_SKILLS_ROOT, catalog = SKILL_CATALOG) {
+  const root = resolve(skillsRoot);
+  const errors = [];
+
+  for (const entry of catalog) {
+    const skillDir = join(root, entry.name);
+    const skillPath = join(skillDir, "SKILL.md");
+
+    if (!existsSync(skillPath)) {
+      errors.push(`[${entry.name}] Missing SKILL.md at ${skillPath}`);
+      continue;
+    }
+
+    const content = readFileSync(skillPath, "utf8");
+
+    // 1. YAML frontmatter check
+    const fmMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    if (!fmMatch) {
+      errors.push(`[${entry.name}] Missing or malformed YAML frontmatter.`);
+    } else {
+      const fm = fmMatch[1];
+      const nameMatch = fm.match(/^name:\s*(.+)$/m);
+      const descMatch = fm.match(/^description:\s*(.+)$/m);
+      if (!nameMatch || nameMatch[1].trim() !== entry.name) {
+        errors.push(`[${entry.name}] Frontmatter 'name' must match directory name '${entry.name}'.`);
+      }
+      if (!descMatch || !descMatch[1].trim()) {
+        errors.push(`[${entry.name}] Frontmatter 'description' must be non-empty.`);
+      } else if (descMatch[1].trim().length > 1024) {
+        errors.push(`[${entry.name}] Frontmatter 'description' exceeds 1024 characters.`);
+      }
+    }
+
+    // 2. Required sections check
+    for (const heading of REQUIRED_SECTIONS) {
+      if (!content.includes(heading)) {
+        errors.push(`[${entry.name}] Missing required section: '${heading}'.`);
+      }
+    }
+
+    // 3. No cross-skill relative path leaks (../)
+    if (/\.\.\//.test(content)) {
+      errors.push(`[${entry.name}] Contains cross-skill relative path ('../'); keep each skill self-contained.`);
+    }
+
+    // 4. All referenced references/*.md files must exist inside this skill's own folder
+    const refMatches = [...content.matchAll(/references\/[a-zA-Z0-9._-]+\.md/g)];
+    const uniqueRefs = [...new Set(refMatches.map((m) => m[0]))];
+    for (const relRef of uniqueRefs) {
+      const fullRef = join(skillDir, relRef);
+      if (!existsSync(fullRef)) {
+        errors.push(`[${entry.name}] Referenced file missing: ${relRef}`);
+      }
+    }
+
+    // 5. All `npx geo-check <subcmd>` or backticked `geo-check <subcmd>` invocations must use valid subcommands
+    for (const m of content.matchAll(/(?:npx\s+|`)geo-check\s+([a-z][a-z0-9-]*)/g)) {
+      const cmd = m[1];
+      if (!VALID_SUBCOMMANDS.has(cmd)) {
+        errors.push(`[${entry.name}] Unknown geo-check subcommand referenced: '${cmd}'.`);
+      }
+    }
+
+    // 6. Privacy leak check across SKILL.md and its local references
+    for (const termRe of FORBIDDEN_TERMS) {
+      if (termRe.test(content)) {
+        errors.push(`[${entry.name}] Forbidden private term matched in SKILL.md: ${termRe}`);
+      }
+      for (const relRef of uniqueRefs) {
+        const fullRef = join(skillDir, relRef);
+        if (existsSync(fullRef) && termRe.test(readFileSync(fullRef, "utf8"))) {
+          errors.push(`[${entry.name}] Forbidden private term matched in ${relRef}: ${termRe}`);
+        }
+      }
+    }
+  }
+
+  return {
+    ok: errors.length === 0,
+    checked: catalog.length,
+    errors,
   };
 }

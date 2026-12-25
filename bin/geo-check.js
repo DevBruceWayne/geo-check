@@ -16,7 +16,7 @@ import {
   discoverMonorepoWebApps,
   renderHtmlAuditReport,
 } from "../src/project.js";
-import { installAgentSkills, listBundledSkills } from "../src/skills.js";
+import { installAgentSkills, listBundledSkills, validateSkillSuite } from "../src/skills.js";
 
 const rawArgs = process.argv.slice(2);
 const SUBCOMMANDS = new Set(["init", "audit", "project", "fix", "indexnow", "skills"]);
@@ -83,7 +83,7 @@ for (const flag of [...VALUE_FLAGS, "--url"]) {
 const positionals = args.filter((a, idx) => !a.startsWith("-") && !skipIndices.has(idx));
 
 function printHelp() {
-  console.log(`geo-check v1.1.0 — Zero-dependency SEO & AI Search Visibility (GEO) Toolkit
+  console.log(`geo-check v1.2.0 — Zero-dependency SEO & AI Search Visibility (GEO) Toolkit
 
 Subcommands:
   geo-check init [dir] [--site-url <url>] [--apply] [--skill <names>] [--html <file>] [--lang en|tr]
@@ -91,8 +91,8 @@ Subcommands:
       + geo-visibility router into .claude/skills and .agents/skills, write GEO-PLAYBOOK.md,
       add "geo:audit" script, optionally apply missing discovery files, and generate HTML report.
 
-  geo-check skills [list|install] [dir] [--skill <names>] [--force] [--json] [--lang en|tr]
-      List or install bundled SEO & AI Visibility agent skills.
+  geo-check skills [list|install|validate] [dir] [--skill <names>] [--force] [--json] [--lang en|tr]
+      List, install, or mechanically validate bundled SEO & AI Visibility agent skills.
 
   geo-check audit <url...> [--crawl <n>] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]
       Audit one or more live URLs across 6 categories (100 pts).
@@ -255,7 +255,19 @@ if (subcommand === "skills") {
       process.exit(1);
     }
   }
-  console.error(`Unknown skills action: ${action}. Use "list" or "install".`);
+  if (action === "validate") {
+    const result = validateSkillSuite();
+    if (asJson) {
+      console.log(JSON.stringify(result, null, 2));
+    } else if (result.ok) {
+      console.log(`OK: All ${result.checked} bundled skills passed structural validation.`);
+    } else {
+      console.error(`Skill validation failed (${result.errors.length} error(s) across ${result.checked} skills):`);
+      for (const err of result.errors) console.error(`  [ERR] ${err}`);
+    }
+    process.exit(result.ok ? 0 : 1);
+  }
+  console.error(`Unknown skills action: ${action}. Use "list", "install", or "validate".`);
   process.exit(1);
 }
 

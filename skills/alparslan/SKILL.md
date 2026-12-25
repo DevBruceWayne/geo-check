@@ -5,25 +5,36 @@ description: Crawler Gatekeeper & Technical Breakthrough — opens robots.txt fo
 
 # Alparslan — Crawler Gatekeeper & Technical Breakthrough
 
-Use `alparslan` whenever search engines or AI crawlers cannot open, read, or index your site cleanly.
+## When to Use
+- Any search or AI crawler (`OAI-SearchBot`, `PerplexityBot`, `Claude-SearchBot`, `Googlebot`, `Bingbot`) is blocked in `robots.txt` or returns `HTTP 403` / `5xx`.
+- Raw HTML returns an empty SPA shell (`<div id="root"></div>`, `< 40` visible words).
+- Pages carry accidental `noindex`, missing `<h1>`, or wrong/missing `<link rel="canonical">`.
+
+## When NOT to Use
+- Creating `llms.txt` / JSON-LD / FAQ copy (`bilge`), registering webmaster consoles or Maps (`piri`), or IndexNow pings (`ulak`).
 
 ## Workflow
 
-1. **Test Live Bot Access & Raw HTML**
+1. **Diagnose Bot Access & Raw HTML**
    ```bash
-   npx geo-check audit https://your-domain.com --json
+   npx geo-check audit https://example.com --json
+   npx geo-check project . --lang en
    ```
-   Inspect `aiFetchStatus` (`OAI-SearchBot`), `perplexityFetchStatus` (`PerplexityBot`), `claudeFetchStatus` (`Claude-SearchBot`), `robots.bots`, and `html.ssrReadable`.
+   Inspect `aiFetchStatus`, `perplexityFetchStatus`, `claudeFetchStatus`, `robots.bots`, `html.ssrReadable`, and `platforms`.
 
-2. **Open `robots.txt` for Search & AI Discovery**
-   - Explicitly allow `OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot`, `Claude-SearchBot`, `Googlebot`, and `Bingbot` with `Allow: /`.
-   - Keep `Sitemap: https://your-domain.com/sitemap.xml` at the bottom.
-   - On Next.js App Router projects, update the existing `app/robots.ts` or `app/robots.txt/route.ts` instead of duplicating `public/robots.txt`.
+2. **Open `robots.txt` Properly**
+   Apply the exact framework recipe in `references/framework-ssr-waf.md`. Explicitly allow `OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot`, `Claude-SearchBot`, `Googlebot`, and `Bingbot` with `Allow: /` and include `Sitemap: https://example.com/sitemap.xml`. Never duplicate static `public/robots.txt` if Next.js already serves `app/robots.ts` or `app/robots.txt/route.ts`.
 
-3. **Break Through WAF / Cloudflare `403` Blocks**
-   - If any live search bot returns `HTTP 403`, add a WAF / Bot Fight Mode skip rule allowing verified `OAI-SearchBot`, `PerplexityBot`, and `Claude-SearchBot` traffic.
-   - Re-verify with `npx geo-check audit https://your-domain.com` until all return `HTTP 200`.
+3. **Resolve WAF / Cloudflare `403` Blocks**
+   Follow the Cloudflare / reverse-proxy allowlist guidance in `references/framework-ssr-waf.md` and confirm live `HTTP 200` responses with `curl -I -A "OAI-SearchBot"`.
 
-4. **Eliminate Empty SPA Shells (No-JS Readability)**
-   - If raw HTML contains `<div id="root"></div>` with `< 40` visible words, enable SSR/SSG or build-time pre-rendering (Next.js App Router, Astro, Nuxt, or Vite pre-render) for landing, pricing, and docs routes.
-   - Verify every indexable page has one clear `<h1>`, a valid `<link rel="canonical">`, and no accidental `noindex`.
+4. **Fix Client-Side Rendering & Indexability Traps**
+   Enable SSR/SSG or build-time pre-rendering for public marketing, pricing, and docs routes. Ensure every public page has `<title>`, `<meta name="description">`, one `<h1>`, a valid canonical URL, and no accidental `noindex`.
+
+## References
+- `references/framework-ssr-waf.md` — Concrete recipes for Next.js App Router, Astro, Vite SPA pre-rendering, WordPress, Shopify, Cloudflare WAF rules, and `curl` diagnostics.
+
+## Done Criteria
+- `OAI-SearchBot`, `PerplexityBot`, and `Claude-SearchBot` all return `HTTP 200`.
+- `robots.txt` allows all core search crawlers and declares `Sitemap:`.
+- Raw HTML for key routes passes `ssrReadable: true` (`>= 40` visible words) with zero accidental `noindex` tags.

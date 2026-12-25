@@ -5,32 +5,44 @@ description: Flagship Supreme SEO & AI Ranking Commander — orchestrates end-to
 
 # Fatih — Supreme SEO & AI Ranking Commander
 
-> Flagship skill of `geo-check`. Named after the strategist who opened a new era through disciplined preparation and decisive execution. Use `fatih` when you want complete ownership of taking a site from invisible to top-ranked across Google and AI answer engines.
+> Flagship skill of `geo-check`. Master orchestrator for taking any website from invisible to top-ranked across Google and AI answer engines.
 
-## Command Workflow
+## When to Use
+- Launching a new website, SaaS, documentation hub, or local business online.
+- Taking a low-scoring site (`< 80/100`) up to full SEO & AI search readiness (`90–100/100`).
+- Prioritizing technical, schema, webmaster, and content work across multiple specialist skills.
 
-1. **Baseline Recon (Codebase + Live URL)**
+## When NOT to Use
+- Single narrow fixes already handled directly by one specialist (`robots.txt`/SSR only -> `alparslan`, JSON-LD/`llms.txt` only -> `bilge`, Maps/GSC only -> `piri`, IndexNow/CI only -> `ulak`, weekly tracking only -> `gozcu`).
+
+## Workflow
+
+1. **Establish Baseline (Codebase + Live URL)**
    ```bash
    npx geo-check project . --html ./geo-audit-report.html
-   npx geo-check audit https://your-domain.com --crawl 5 --html ./geo-live-report.html
+   npx geo-check audit https://example.com --crawl 5 --html ./geo-live-report.html
    ```
-   Review the 6-category score (`crawlers`, `readability`, `schema`, `technical`, `aiNative`, `citability`) and rank every gap by **score impact × conversion value**.
+   Review all 6 categories (`crawlers`, `readability`, `schema`, `technical`, `aiNative`, `citability`) and rank findings by score impact and revenue intent.
 
-2. **Delegate Execution to the Specialist Suite**
-   - **`alparslan`** — Open all crawler gates (`robots.txt`, WAF `403` blocks, SSR/SSG raw HTML, canonical & `noindex` cleanup).
-   - **`bilge`** — Author machine-quotable knowledge (`llms.txt`, `llms-full.txt`, `/.well-known/agent-card.json`, `JSON-LD` + `sameAs`, FAQ/comparison tables, `alt` text).
-   - **`piri`** — Register and verify **Google Search Console**, **Bing Webmaster Tools**, **Yandex Webmaster**, and exact-NAP **Google Business Profile**, **Bing Places**, and **Yandex Business**.
-   - **`ulak`** — Configure **IndexNow** 32-char keys, trigger post-deploy pings, and enforce `--min-score` CI/CD deploy gates.
-   - **`gozcu`** — Monitor live multi-page audits, GA4 `AI Assistant` referrals, Bing AI citations, and weekly buyer-intent prompt tests.
+2. **Execute the Specialist Suite in Order**
+   - **`alparslan`:** Open `robots.txt` for 10 bots, clear WAF `403` blocks, convert SPA shells to SSR/SSG HTML, remove accidental `noindex`.
+   - **`bilge`:** Author `llms.txt`, `llms-full.txt`, `/.well-known/agent-card.json`, valid `JSON-LD` + `sameAs`, question headings, tables, and image `alt` text (`>= 80%`).
+   - **`piri`:** Complete Google Search Console, Bing Webmaster Tools, Yandex Webmaster, and exact-NAP Google/Bing/Yandex Maps registration.
+   - **`ulak`:** Provision a 32-char IndexNow key, send post-deploy pings, and add `--min-score` CI/CD gating.
+   - **`gozcu`:** Track multi-page `--crawl` scores, GA4 `AI Assistant` referrals, Bing AI citations, and weekly buyer-intent prompt tests.
 
-3. **Build High-Intent Ranking Pages**
-   Prioritize pages that both Google and AI engines cite directly:
-   - Clear **problem -> direct answer** landing pages and pricing tables in raw HTML.
-   - Side-by-side comparison pages (`Your Product vs Alternative`) with factual numbers and structured `<table>` markup.
-   - Question-led FAQ sections (`<h2>` / `<h3>` ending in `?`) backed by matching `FAQPage` or `Article` JSON-LD.
+3. **Ship High-Intent Ranking Pages**
+   Follow `references/orchestration-roadmap.md` to build direct-answer landing pages, pricing tables, comparison pages (`Product vs Alternative`), and structured FAQ sections.
 
-4. **Final Verification Gate**
+4. **Verify Final Gate**
    ```bash
-   npx geo-check audit https://your-domain.com --crawl 5 --min-score 90 --html ./geo-audit-report.html
+   npx geo-check audit https://example.com --crawl 5 --min-score 90 --html ./geo-audit-report.html
    ```
-   Do not declare victory until `crawlers`, `readability`, `schema`, `technical`, `aiNative`, and `citability` have zero `HIGH` findings.
+
+## References
+- `references/orchestration-roadmap.md` — 6-category priority matrix, 4-sprint rollout roadmap, and high-intent page blueprints.
+
+## Done Criteria
+- Live `geo-check audit` scores `>= 90/100` with zero `HIGH` findings across crawled pages.
+- Every specialist handoff (`alparslan`, `bilge`, `piri`, `ulak`, `gozcu`) is either completed or explicitly queued with verified next actions.
+- Updated `geo-audit-report.html` is generated cleanly with zero leaked private credentials.

@@ -36,4 +36,5 @@ export {
   SKILL_CATALOG,
   installAgentSkills,
   listBundledSkills,
+  validateSkillSuite,
 } from "./skills.js";

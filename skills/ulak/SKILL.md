@@ -5,26 +5,36 @@ description: Instant Indexing & Live Signal Dispatch — generates IndexNow keys
 
 # Ulak — Instant Indexing & Live Signal Dispatch
 
-Use `ulak` so every new page, product update, or fix reaches search engines and AI indexes immediately after deployment instead of waiting weeks for passive recrawls.
+## When to Use
+- Launching new pages or shipping major updates that need fast indexing in Bing, Edge Copilot, ChatGPT Search (via Bing index), and Yandex.
+- Setting up a 32-character hex IndexNow key file in a project.
+- Wiring automated post-deploy SEO/GEO regression gates into GitHub Actions or CI/CD.
+
+## When NOT to Use
+- Initial console ownership verification or Maps listings (`piri`), SSR/WAF debugging (`alparslan`), or weekly analytics reporting (`gozcu`).
 
 ## Workflow
 
-1. **Provision a 32-Character IndexNow Key**
+1. **Provision & Verify IndexNow Key**
    ```bash
-   npx geo-check project . --apply --with-indexnow-key --site-url https://your-domain.com
+   npx geo-check project . --apply --with-indexnow-key --site-url https://example.com
    ```
-   Confirm `https://your-domain.com/<KEY>.txt` serves the exact 32-character hex key string with `HTTP 200` after deploy.
+   After deployment, confirm the key file resolves with `HTTP 200` and exact matching body using `curl -s https://example.com/<KEY>.txt`.
 
-2. **Preview & Dispatch Live IndexNow Pings**
+2. **Dry-Run & Dispatch IndexNow Ping**
    ```bash
-   npx geo-check indexnow --host your-domain.com --key <KEY> --url https://your-domain.com/ --dry-run
-   npx geo-check indexnow --host your-domain.com --key <KEY> --url https://your-domain.com/ --url https://your-domain.com/pricing
+   npx geo-check indexnow --host example.com --key <KEY> --url https://example.com/ --dry-run
+   npx geo-check indexnow --host example.com --key <KEY> --url https://example.com/ --url https://example.com/pricing
    ```
-   Treat HTTP `200` or `202` as accepted.
+   Follow status code troubleshooting in `references/indexnow-ci-gate.md` (`200`/`202` accepted, `403` key mismatch, `422` invalid URL/host).
 
-3. **Wire CI/CD Visibility Gate**
-   Add this post-deploy step to GitHub Actions (or your release pipeline):
-   ```bash
-   npx github:DevBruceWayne/geo-check audit https://your-domain.com --crawl 5 --min-score 85
-   ```
-   Exits with code `1` if any critical page drops below `85/100`.
+3. **Add Post-Deploy CI/CD Quality Gate**
+   Drop the workflow snippet from `references/indexnow-ci-gate.md` into `.github/workflows/geo-gate.yml` so deployments fail when score falls below `--min-score 85`.
+
+## References
+- `references/indexnow-ci-gate.md` — IndexNow key hosting rules, HTTP response troubleshooting (`200`/`202`/`403`/`422`), and ready-to-paste GitHub Actions CI gate workflow.
+
+## Done Criteria
+- IndexNow key file serves `HTTP 200` with exact 32-char hex string.
+- Live `geo-check indexnow` returns HTTP `200` or `202` (or dry-run payload validates cleanly pre-deploy).
+- CI workflow enforces `geo-check audit <url> --crawl 5 --min-score 85`.

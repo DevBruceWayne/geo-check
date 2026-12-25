@@ -1,28 +1,36 @@
 ---
 name: gozcu
-description: Analytics, Citation Monitoring & Recon — tracks multi-page geo-check scores, GA4 AI Assistant traffic, Bing AI citations, and weekly buyer-intent prompt checks across ChatGPT, Perplexity, and Claude.
+description: Analytics, Citation Monitoring & Recon — tracks multi-page audit scores, GA4 AI Assistant traffic, Bing AI citations, and weekly buyer-intent prompt checks across ChatGPT, Perplexity, and Claude.
 ---
 
 # Gozcu — Analytics, Citation Monitoring & Recon
 
-Use `gozcu` for continuous visibility intelligence after your technical fixes and verifications are live.
+## When to Use
+- Setting up ongoing measurement for AI referral traffic and brand citations after deployment.
+- Running weekly or per-release SEO & GEO score regression audits across multiple internal pages.
+- Identifying which third-party lists, reviews, or communities AI assistants cite instead of your site.
+
+## When NOT to Use
+- Initial technical fixes (`alparslan`), authoring schema or `llms.txt` (`bilge`), or initial console setup (`piri`).
 
 ## Workflow
 
-1. **Run Multi-Page Editorial Audit Reports**
+1. **Run Multi-Page Audit & Archive Snapshot**
    ```bash
-   npx geo-check audit https://your-domain.com --crawl 5 --html ./geo-audit-report.html --md
+   npx geo-check audit https://example.com --crawl 5 --html ./geo-audit-report.html --md
    ```
-   Track score regressions across all 6 categories (`crawlers`, `readability`, `schema`, `technical`, `aiNative`, `citability`) and archive the Markdown summary per release.
+   Compare all 6 category scores against the prior release snapshot and flag any drop.
 
-2. **Track Real AI Referral Traffic**
-   - In **GA4**, filter Acquisition reports for the `AI Assistant` channel and referrals from `chatgpt.com`, `perplexity.ai`, and `claude.ai`.
-   - In **Bing Webmaster Tools**, monitor AI Performance citations and indexed pages.
-   - Add `"How did you hear about us?"` on signup/contact forms with an explicit `ChatGPT / Perplexity / AI Search` option to capture dark-funnel citations.
+2. **Configure AI Referral Tracking**
+   Apply the GA4 `AI Assistant` channel regex, Bing AI Performance citation check, and signup attribution prompt from `references/analytics-and-prompts.md`.
 
-3. **Weekly 5-Prompt Citation Check**
-   Test 5 buyer-intent prompts in ChatGPT Search, Perplexity, and Claude each week:
-   - `"Best <category> tool for <audience>?"`
-   - `"<YourBrand> vs <Competitor>"`
-   - `"<YourBrand> pricing and reviews"`
-   Record which third-party articles, directories, or communities are cited instead of you and feed those gaps back to `fatih` and `bilge`.
+3. **Run Weekly 5-Prompt Buyer-Intent Check**
+   Execute the 5 prompts in ChatGPT Search, Perplexity, and Claude; log whether your brand is cited, linked, or skipped, and feed missing citation sources back to `fatih` and `bilge`.
+
+## References
+- `references/analytics-and-prompts.md` — GA4 `AI Assistant` regex, Bing AI Performance metrics, form attribution field, weekly 5-prompt tracking sheet, and release regression checklist.
+
+## Done Criteria
+- Baseline `--md` / `--html` audit snapshot is saved for release comparison.
+- GA4 filter/channel and signup attribution option for AI search are documented and active.
+- Weekly 5-prompt citation log identifies at least 1 concrete visibility action for the next sprint.
