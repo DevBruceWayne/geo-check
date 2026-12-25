@@ -1,0 +1,45 @@
+{
+  "name": "geo-check",
+  "description": "Zero-dependency SEO, GEO, Blog & Backlink OS grounded in 7 official primary specs — CLI, 11-tool MCP server, GitHub Action, local studio, and 9 specialist agent skills.",
+  "url": "https://devbrucewayne.github.io/geo-check/",
+  "version": "3.1.0",
+  "provider": {
+    "organization": "DevBruceWayne",
+    "url": "https://github.com/DevBruceWayne/geo-check"
+  },
+  "documentationUrl": "https://github.com/DevBruceWayne/geo-check#readme",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "defaultInputModes": ["text/plain", "application/json"],
+  "defaultOutputModes": ["text/markdown", "application/json", "text/html"],
+  "skills": [
+    {
+      "id": "audit",
+      "name": "SEO & GEO Site / Project Audit",
+      "description": "Audits live URLs or local codebases across 6 categories, 10 bots, @graph JSON-LD, X-Robots-Tag, soft-404 guards, and AI discovery files."
+    },
+    {
+      "id": "rules",
+      "name": "Official Primary-Source Rules Engine (Kanun)",
+      "description": "Maps findings to 7 official primary specs and 18 traceable rules and exports .claude/rules/ and .cursor/rules/*.mdc."
+    },
+    {
+      "id": "blog",
+      "name": "Codebase-First Blog Architecture (Kalem)",
+      "description": "Builds 12-article 4-cluster blog blueprints, MDX drafts with @graph JSON-LD, and runs anti-AI-slop linting."
+    },
+    {
+      "id": "backlinks",
+      "name": "White-Hat Backlinks & Internal Link Graph (Kale)",
+      "description": "Detects orphan internal pages and generates a 25-directory checklist plus Show HN / Awesome-List PR templates."
+    },
+    {
+      "id": "mcp",
+      "name": "Native 11-Tool Stdio MCP Server",
+      "description": "Exposes all geo-check workflows directly inside Claude Desktop, Claude Code, Cursor, Codex, and Gemini CLI."
+    }
+  ]
+}

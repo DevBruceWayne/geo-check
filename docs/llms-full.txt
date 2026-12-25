@@ -1,0 +1,68 @@
+# geo-check v3.1.0 — Full Reference
+
+> Zero-dependency Full-Stack SEO, GEO, Blog & Backlink Operating System for Google Search, ChatGPT Search, Perplexity, Claude Search, and Edge Copilot.
+
+- Author: Bruce Wayne (`@DevBruceWayne`)
+- License: MIT
+- Runtime Dependencies: 0 (`node >= 18`)
+- Playground: https://devbrucewayne.github.io/geo-check/
+- Repository: https://github.com/DevBruceWayne/geo-check
+- Latest Release: https://github.com/DevBruceWayne/geo-check/releases/tag/v3.1.0
+
+## Quick Install
+```bash
+npx skills add DevBruceWayne/geo-check
+npx github:DevBruceWayne/geo-check rules export . --target all
+npx github:DevBruceWayne/geo-check init --site-url https://example.com --apply
+```
+
+## 16 CLI Subcommands
+1. `init [dir]` — Install all 9 specialist skills + `geo-visibility` router, add `geo:audit`, write `GEO-PLAYBOOK.md` & `geo-audit-report.html`.
+2. `audit [url...]` — Live 6-category audit across 10 bots, `@graph` JSON-LD, `X-Robots-Tag`, soft-404 guard, `Accept: text/markdown` probe, `ttfbMs`, `<sitemapindex>` child crawl, and `--sarif`.
+3. `compare <url1> <url2>` — Side-by-side competitor delta and cream editorial HTML report.
+4. `batch [url...]` — Multi-site ranked leaderboard with bounded concurrency (`--concurrency`), `--min-score`, `--md`, `--json`, and HTML report.
+5. `badge <url|dir>` — Flat zero-dependency SVG score badge generator.
+6. `blog [dir]` — Codebase-first 12-article 4-cluster blog blueprint, MDX draft scaffolding (`--write-drafts`), and anti-AI-slop linter (`--lint`).
+7. `backlinks [dir]` — Internal orphan link graph, 25 free white-hat directories, linkable assets, and 4 outreach/PR templates.
+8. `fix <url>` — Generate files for `static`, `next`, `astro`, `nuxt`, `sveltekit`, and `wordpress` with `--policy open|search-only` and `--local`.
+9. `prompts <brand>` — 8-prompt buyer-intent AI citation test pack (`--lang en|tr`).
+10. `cite <brand>` — BYOK live AI citation checker (`PERPLEXITY_API_KEY` or `OPENAI_API_KEY`, `--dry-run` safe).
+11. `serve [dir]` — Zero-dependency local studio dashboard on `http://127.0.0.1:4321`.
+12. `project [dir]` — Local codebase / monorepo scanner with `--sarif` and `--apply`.
+13. `indexnow` — Instant IndexNow ping to Bing, Edge Copilot, and Yandex (`--dry-run` supported).
+14. `rules [list|export]` — Lists the 7 official primary specs & 18 traceable rules or exports `.claude/rules/`, `.cursor/rules/*.mdc`, and `SEO-GEO-OFFICIAL-RULES.md`.
+15. `skills [list|install|validate]` — Lists, installs, or structurally validates all 10 bundled skills.
+16. `mcp` — Starts the zero-dependency native stdio MCP server (11 tools).
+
+## 11 Native MCP Tools
+- `geo_audit_url`
+- `geo_audit_project`
+- `geo_compare_urls`
+- `geo_batch_audit`
+- `geo_generate_fixes`
+- `geo_ping_indexnow`
+- `geo_list_skills`
+- `geo_citation_prompts`
+- `geo_blog_plan`
+- `geo_backlink_plan`
+- `geo_official_rules`
+
+## 9 Specialist Skills (+ `geo-visibility` Router)
+- `fatih` — End-to-end Google SEO & AI ranking orchestration
+- `alparslan` — Crawler access, `robots.txt`, WAF `403`, SSR/SSG, canonical & `noindex` fixes
+- `bilge` — `llms.txt`, `llms-full.txt`, `agent-card.json`, `@graph` JSON-LD, citability
+- `piri` — Google Search Console, Bing Webmaster, Yandex, and local Maps cartography
+- `ulak` — 32-char IndexNow keys, live pings, and CI `--min-score` gates
+- `gozcu` — Multi-page crawls, history diffs, GA4 AI traffic, and `geo-check cite`
+- `kalem` — Codebase-first 12-article blog plans, MDX starters, and anti-AI-slop linting
+- `kale` — Internal orphan link graph, 25 free directories, linkable assets, and PR templates
+- `kanun` — 7 official primary specs, 18 traceable rules, and agent rule exports
+
+## 7 Official Primary Sources
+1. Google Search Central — https://developers.google.com/search/docs
+2. Bing Webmaster Guidelines — https://www.bing.com/webmasters/help/webmasters-guidelines-30fba23a
+3. Schema.org — https://schema.org
+4. Cloudflare AI Crawl Control — https://developers.cloudflare.com/bots
+5. llmstxt.org Specification — https://llmstxt.org
+6. IndexNow Protocol — https://www.indexnow.org/documentation
+7. A2A Agent Card Specification — https://a2a-protocol.org

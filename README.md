@@ -7,7 +7,7 @@
 ![Skills](https://img.shields.io/badge/agent_skills-9_+_router-4338CA)
 ![License](https://img.shields.io/badge/license-MIT-57534E)
 
-Zero-dependency **Full-Stack SEO, GEO, Blog & Backlink Operating System** — CLI, **10-tool stdio MCP server**, **local web studio**, **live GitHub Pages Playground**, **GitHub Action**, **BYOK AI citation checker**, and **8 specialist agent skills** in one package. No monthly SaaS bills, no heavy frameworks, no dependencies.
+Zero-dependency **Full-Stack SEO, GEO, Blog & Backlink Operating System** — CLI, **11-tool stdio MCP server**, **local web studio**, **live GitHub Pages Playground**, **GitHub Action**, **BYOK AI citation checker**, and **9 specialist agent skills** in one package. No monthly SaaS bills, no heavy frameworks, no dependencies.
 
 **[Open Live Playground &rarr;](https://devbrucewayne.github.io/geo-check/)**
 
@@ -38,7 +38,7 @@ npx github:DevBruceWayne/geo-check backlinks . --site-url https://example.com --
 ## Subcommands
 | Command | Purpose |
 | --- | --- |
-| `geo-check init [dir]` | Installs all 8 specialist skills + `geo-visibility` router, adds `geo:audit`, writes `GEO-PLAYBOOK.md` & `geo-audit-report.html`, and applies missing files with `--apply`. |
+| `geo-check init [dir]` | Installs all 9 specialist skills + `geo-visibility` router, adds `geo:audit`, writes `GEO-PLAYBOOK.md` & `geo-audit-report.html`, and applies missing files with `--apply`. |
 | `geo-check audit [url...]` | Live 6-category audit across 10 bots, `@graph` JSON-LD, `X-Robots-Tag`, soft-404 guard, `Accept: text/markdown` probe, `ttfbMs`, `<sitemapindex>` child crawl, and `--sarif`. |
 | `geo-check compare <url1> <url2>` | Side-by-side competitor comparison with score delta, gaps, and cream editorial HTML report (`--html`). |
 | `geo-check batch [url...]` | Multi-site ranked leaderboard with bounded concurrency (`--concurrency`), `--file`, `--min-score`, `--md`, `--json`, and HTML report. |
