@@ -1,0 +1,3 @@
+[mcp_servers.geo-check]
+command = "npx"
+args = ["-y", "github:DevBruceWayne/geo-check", "mcp"]

@@ -1,0 +1,8 @@
+{
+  "siteUrl": "https://example.com",
+  "urls": ["https://example.com/"],
+  "competitors": ["https://competitor.com/"],
+  "crawl": 5,
+  "minScore": 85,
+  "lang": "en"
+}

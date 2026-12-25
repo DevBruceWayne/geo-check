@@ -17,16 +17,17 @@ description: Flagship Supreme SEO & AI Ranking Commander — orchestrates end-to
 
 ## Workflow
 
-1. **Establish Baseline (Codebase + Live URL)**
+1. **Establish Baseline (Codebase + Live URL + Competitor Gap)**
    ```bash
    npx geo-check project . --html ./geo-audit-report.html
    npx geo-check audit https://example.com --crawl 5 --html ./geo-live-report.html
+   npx geo-check compare https://example.com https://competitor.com --html ./geo-compare.html
    ```
-   Review all 6 categories (`crawlers`, `readability`, `schema`, `technical`, `aiNative`, `citability`) and rank findings by score impact and revenue intent.
+   Review all 6 categories (`crawlers`, `readability`, `schema`, `technical`, `aiNative`, `citability`) and rank findings by score impact and revenue intent. If running inside an MCP-enabled editor, call `geo_audit_url`, `geo_audit_project`, and `geo_compare_urls` directly via `npx geo-check mcp`.
 
 2. **Execute the Specialist Suite in Order**
    - **`alparslan`:** Open `robots.txt` for 10 bots, clear WAF `403` blocks, convert SPA shells to SSR/SSG HTML, remove accidental `noindex`.
-   - **`bilge`:** Author `llms.txt`, `llms-full.txt`, `/.well-known/agent-card.json`, valid `JSON-LD` + `sameAs`, question headings, tables, and image `alt` text (`>= 80%`).
+   - **`bilge`:** Author `llms.txt`, `llms-full.txt`, `/.well-known/agent-card.json`, valid `JSON-LD` (`@graph`) + `sameAs`, question headings, tables, and image `alt` text (`>= 80%`). Use `npx geo-check fix https://example.com --framework next` for Next.js App Router templates.
    - **`piri`:** Complete Google Search Console, Bing Webmaster Tools, Yandex Webmaster, and exact-NAP Google/Bing/Yandex Maps registration.
    - **`ulak`:** Provision a 32-char IndexNow key, send post-deploy pings, and add `--min-score` CI/CD gating.
    - **`gozcu`:** Track multi-page `--crawl` scores, GA4 `AI Assistant` referrals, Bing AI citations, and weekly buyer-intent prompt tests.

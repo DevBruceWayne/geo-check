@@ -1,0 +1,29 @@
+name: SEO & GEO Audit Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  geo-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Audit live site with geo-check
+        uses: DevBruceWayne/geo-check@v2
+        with:
+          mode: audit
+          url: https://example.com
+          crawl: "5"
+          min-score: "85"
+          html-report: ./geo-audit-report.html
+
+      - name: Upload HTML audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: geo-audit-report
+          path: ./geo-audit-report.html

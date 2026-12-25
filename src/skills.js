@@ -163,7 +163,17 @@ export function installAgentSkills(projectDir, { force = false, only = null } = 
 }
 
 const REQUIRED_SECTIONS = ["## When to Use", "## Workflow", "## Done Criteria"];
-const VALID_SUBCOMMANDS = new Set(["init", "audit", "project", "fix", "indexnow", "skills"]);
+const VALID_SUBCOMMANDS = new Set([
+  "init",
+  "audit",
+  "project",
+  "fix",
+  "indexnow",
+  "skills",
+  "compare",
+  "mcp",
+  "prompts",
+]);
 const FORBIDDEN_TERMS = [/\befor\b/i, /\be4less\b/i];
 
 /**

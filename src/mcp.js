@@ -1,0 +1,340 @@
+/**
+ * Zero-dependency native stdio MCP Server (JSON-RPC 2.0, protocolVersion 2024-11-05)
+ * exposing geo-check audit, compare, fix, IndexNow, skill, and citation prompt tools.
+ */
+
+import { createInterface } from "node:readline";
+import { auditSite } from "./audit.js";
+import { compareAudits, formatCompareMarkdown } from "./compare.js";
+import {
+  generateCitationPromptPack,
+  generateFrameworkFixes,
+  generateLocalPack,
+} from "./generators.js";
+import { submitIndexNow } from "./indexnow.js";
+import { auditLocalProject } from "./project.js";
+import { listBundledSkills } from "./skills.js";
+import { VERSION } from "./version.js";
+
+export const MCP_PROTOCOL_VERSION = "2024-11-05";
+
+export const MCP_TOOLS = [
+  {
+    name: "geo_audit_url",
+    description:
+      "Audit a live website URL for Google SEO and AI search visibility (ChatGPT, Perplexity, Claude) across 6 categories (100 pts), with optional internal page crawling.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        url: { type: "string", description: "Target website URL (e.g. https://example.com)" },
+        crawl: {
+          type: "number",
+          description: "Optional number of additional sitemap/internal pages to crawl (0-10).",
+        },
+        lang: { type: "string", enum: ["en", "tr"], description: "Report language (en or tr)." },
+      },
+      required: ["url"],
+    },
+  },
+  {
+    name: "geo_audit_project",
+    description:
+      "Scan a local codebase or Next.js/Astro/Vite/Static directory for SEO & AI-native discovery files (robots.txt, sitemap.xml, llms.txt, llms-full.txt, agent-card.json, JSON-LD, webmaster files).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectDir: { type: "string", description: "Absolute or relative path to the project directory." },
+        lang: { type: "string", enum: ["en", "tr"], description: "Report language (en or tr)." },
+      },
+      required: ["projectDir"],
+    },
+  },
+  {
+    name: "geo_compare_urls",
+    description:
+      "Compare two live URLs side by side across all 6 SEO & GEO categories and return actionable gaps where the competitor leads.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        primaryUrl: { type: "string", description: "Your primary website URL." },
+        competitorUrl: { type: "string", description: "Competitor website URL." },
+        lang: { type: "string", enum: ["en", "tr"], description: "Report language (en or tr)." },
+      },
+      required: ["primaryUrl", "competitorUrl"],
+    },
+  },
+  {
+    name: "geo_generate_fixes",
+    description:
+      "Generate ready-to-use robots.txt, sitemap.xml, llms.txt, llms-full.txt, agent-card.json, and JSON-LD files for static HTML, Next.js App Router, or Astro.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        url: { type: "string", description: "Site canonical URL (e.g. https://example.com)." },
+        framework: {
+          type: "string",
+          enum: ["static", "next", "astro"],
+          description: "Target framework template format.",
+        },
+        title: { type: "string", description: "Site or product name." },
+        description: { type: "string", description: "Short site description." },
+        local: { type: "boolean", description: "Include LocalBusiness JSON-LD & Maps checklist." },
+      },
+      required: ["url"],
+    },
+  },
+  {
+    name: "geo_ping_indexnow",
+    description:
+      "Validate and optionally ping IndexNow (Bing, Edge Copilot, Yandex) with updated URLs. Defaults to dryRun=true for safety.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        host: { type: "string", description: "Hostname (e.g. example.com)." },
+        key: { type: "string", description: "IndexNow verification key (8-128 alphanumeric/hyphen chars)." },
+        urls: {
+          type: "array",
+          items: { type: "string" },
+          description: "List of updated canonical URLs to submit.",
+        },
+        keyLocation: { type: "string", description: "Optional explicit key file URL." },
+        dryRun: { type: "boolean", description: "If true (default), validate payload without sending HTTP POST." },
+      },
+      required: ["host", "key", "urls"],
+    },
+  },
+  {
+    name: "geo_list_skills",
+    description:
+      "List the bundled Turkish heritage SEO & AI visibility agent skills (fatih, alparslan, bilge, piri, ulak, gozcu, geo-visibility).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        lang: { type: "string", enum: ["en", "tr"], description: "Display language (en or tr)." },
+      },
+    },
+  },
+  {
+    name: "geo_citation_prompts",
+    description:
+      "Generate an 8-prompt buyer-intent AI citation test pack for evaluating brand visibility in ChatGPT Search, Perplexity, Claude Search, and Google AI Overviews.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        brand: { type: "string", description: "Brand or product name to test." },
+        siteUrl: { type: "string", description: "Optional canonical site URL." },
+        category: { type: "string", description: "Optional product/market category." },
+        lang: { type: "string", enum: ["en", "tr"], description: "Prompt language (en or tr)." },
+      },
+      required: ["brand"],
+    },
+  },
+];
+
+function jsonRpcResult(id, result) {
+  return { jsonrpc: "2.0", id, result };
+}
+
+function jsonRpcError(id, code, message) {
+  return { jsonrpc: "2.0", id, error: { code, message } };
+}
+
+function toolText(obj) {
+  return {
+    content: [
+      {
+        type: "text",
+        text: typeof obj === "string" ? obj : JSON.stringify(obj, null, 2),
+      },
+    ],
+  };
+}
+
+/**
+ * Pure async JSON-RPC 2.0 handler for MCP messages (easy to unit test without stdio).
+ * Returns null for notifications (messages without id).
+ * @param {object} msg
+ * @param {object} [deps]
+ */
+export async function handleMcpMessage(msg, deps = {}) {
+  if (!msg || typeof msg !== "object" || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") {
+    return jsonRpcError(msg?.id ?? null, -32600, "Invalid JSON-RPC 2.0 request.");
+  }
+
+  const hasId = Object.prototype.hasOwnProperty.call(msg, "id") && msg.id !== undefined;
+  const id = hasId ? msg.id : null;
+  const method = msg.method;
+  const params = msg.params || {};
+
+  // Notifications require no response
+  if (method.startsWith("notifications/") || !hasId) {
+    return null;
+  }
+
+  const services = {
+    auditSite: deps.auditSite || auditSite,
+    auditLocalProject: deps.auditLocalProject || auditLocalProject,
+    submitIndexNow: deps.submitIndexNow || submitIndexNow,
+    listBundledSkills: deps.listBundledSkills || listBundledSkills,
+  };
+
+  if (method === "initialize") {
+    return jsonRpcResult(id, {
+      protocolVersion: MCP_PROTOCOL_VERSION,
+      capabilities: { tools: {} },
+      serverInfo: {
+        name: "geo-check",
+        version: VERSION,
+      },
+    });
+  }
+
+  if (method === "ping") {
+    return jsonRpcResult(id, {});
+  }
+
+  if (method === "tools/list") {
+    return jsonRpcResult(id, { tools: MCP_TOOLS });
+  }
+
+  if (method === "tools/call") {
+    const name = params.name;
+    const args = params.arguments;
+    if (typeof name !== "string" || !name) {
+      return jsonRpcError(id, -32602, "Tool name is required.");
+    }
+    if (args !== undefined && (typeof args !== "object" || args === null || Array.isArray(args))) {
+      return jsonRpcError(id, -32602, "Tool arguments must be an object.");
+    }
+    const input = args || {};
+    const lang = input.lang === "tr" ? "tr" : "en";
+
+    try {
+      switch (name) {
+        case "geo_audit_url": {
+          if (!input.url || typeof input.url !== "string") {
+            return jsonRpcError(id, -32602, "Parameter 'url' is required.");
+          }
+          const primary = await services.auditSite(input.url, lang);
+          const crawl = Math.min(10, Math.max(0, Number(input.crawl || 0)));
+          if (crawl > 0 && Array.isArray(primary.internalUrls) && primary.internalUrls.length > 0) {
+            const extras = primary.internalUrls.filter((u) => u !== primary.url).slice(0, crawl);
+            const crawled = await Promise.all(extras.map((u) => services.auditSite(u, lang)));
+            return jsonRpcResult(id, toolText({ primary, crawled }));
+          }
+          return jsonRpcResult(id, toolText(primary));
+        }
+        case "geo_audit_project": {
+          if (!input.projectDir || typeof input.projectDir !== "string") {
+            return jsonRpcError(id, -32602, "Parameter 'projectDir' is required.");
+          }
+          const report = services.auditLocalProject(input.projectDir, lang);
+          return jsonRpcResult(id, toolText(report));
+        }
+        case "geo_compare_urls": {
+          if (!input.primaryUrl || !input.competitorUrl) {
+            return jsonRpcError(id, -32602, "Parameters 'primaryUrl' and 'competitorUrl' are required.");
+          }
+          const [primary, competitor] = await Promise.all([
+            services.auditSite(input.primaryUrl, lang),
+            services.auditSite(input.competitorUrl, lang),
+          ]);
+          const comparison = compareAudits(primary, competitor, lang);
+          return jsonRpcResult(
+            id,
+            toolText({
+              comparison,
+              markdown: formatCompareMarkdown(comparison, lang),
+            })
+          );
+        }
+        case "geo_generate_fixes": {
+          if (!input.url || typeof input.url !== "string") {
+            return jsonRpcError(id, -32602, "Parameter 'url' is required.");
+          }
+          const synthetic = {
+            url: input.url,
+            html: {
+              title: input.title || "",
+              description: input.description || "",
+            },
+          };
+          const framework = input.framework || "static";
+          const files = {
+            ...generateFrameworkFixes(synthetic, framework),
+            ...(input.local ? generateLocalPack(synthetic) : {}),
+          };
+          return jsonRpcResult(id, toolText({ framework, files }));
+        }
+        case "geo_ping_indexnow": {
+          if (!input.host || !input.key || !Array.isArray(input.urls)) {
+            return jsonRpcError(id, -32602, "Parameters 'host', 'key', and 'urls' array are required.");
+          }
+          const dryRun = input.dryRun === undefined ? true : Boolean(input.dryRun);
+          const res = await services.submitIndexNow({
+            host: input.host,
+            key: input.key,
+            keyLocation: input.keyLocation,
+            urls: input.urls,
+            dryRun,
+          });
+          return jsonRpcResult(id, toolText(res));
+        }
+        case "geo_list_skills": {
+          const skills = services.listBundledSkills().map((s) => ({
+            name: s.name,
+            title: lang === "tr" ? s.trTitle : s.title,
+            role: s.role,
+            description: lang === "tr" ? s.trDescription : s.description,
+            flagship: s.flagship,
+          }));
+          return jsonRpcResult(id, toolText({ skills }));
+        }
+        case "geo_citation_prompts": {
+          if (!input.brand || typeof input.brand !== "string") {
+            return jsonRpcError(id, -32602, "Parameter 'brand' is required.");
+          }
+          const pack = generateCitationPromptPack({
+            brand: input.brand,
+            siteUrl: input.siteUrl,
+            category: input.category,
+            lang,
+          });
+          return jsonRpcResult(id, toolText(pack));
+        }
+        default:
+          return jsonRpcError(id, -32602, `Unknown tool: ${name}`);
+      }
+    } catch (err) {
+      return jsonRpcResult(id, {
+        isError: true,
+        content: [{ type: "text", text: `Error: ${err?.message || String(err)}` }],
+      });
+    }
+  }
+
+  return jsonRpcError(id, -32601, `Method not found: ${method}`);
+}
+
+/**
+ * Start the newline-delimited JSON-RPC 2.0 MCP server on stdin/stdout.
+ * Never write non-JSON text to stdout.
+ */
+export function startMcpServer() {
+  const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
+  rl.on("line", async (line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+    let parsed;
+    try {
+      parsed = JSON.parse(trimmed);
+    } catch {
+      process.stdout.write(`${JSON.stringify(jsonRpcError(null, -32700, "Parse error."))}\n`);
+      return;
+    }
+    const response = await handleMcpMessage(parsed);
+    if (response !== null) {
+      process.stdout.write(`${JSON.stringify(response)}\n`);
+    }
+  });
+}

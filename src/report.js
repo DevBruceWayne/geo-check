@@ -3,6 +3,7 @@
  */
 
 import { generateFixes } from "./generators.js";
+import { VERSION } from "./version.js";
 
 function escapeHtml(str) {
   return String(str)
@@ -96,6 +97,14 @@ export function formatMarkdownReport(result, lang = "en") {
       : tr
         ? "- [x] Tum temel SEO & GEO kontrolleri gecti."
         : "- [x] All core SEO & GEO checks passed.";
+  const warningSection =
+    (result.warnings || []).length > 0
+      ? [
+          "",
+          tr ? "## Danışma Uyarıları (Skoru Etkilemez)" : "## Advisory Warnings (Non-Blocking)",
+          result.warnings.map((w) => `- [!] ${w}`).join("\n"),
+        ]
+      : [];
 
   return [
     tr ? "# SEO & GEO Denetim Raporu" : "# SEO & GEO Audit Report",
@@ -121,6 +130,7 @@ export function formatMarkdownReport(result, lang = "en") {
     "",
     tr ? "## Öncelikli Düzeltmeler" : "## Priority Fixes",
     fixLines,
+    ...warningSection,
   ].join("\n");
 }
 
@@ -194,6 +204,16 @@ export function renderHtmlAuditReport(report, lang = "en") {
   const emptyState = `<div class="ok-box">${
     tr ? "Tüm temel SEO & GEO kontrolleri geçti." : "All core SEO & GEO checks passed."
   }</div>`;
+  const warningHtml =
+    !isProject && (report.warnings || []).length > 0
+      ? `<h2>${tr ? "Danışma Uyarıları" : "Advisory Warnings"}</h2>` +
+        report.warnings
+          .map(
+            (w) =>
+              `<div class="finding"><div class="f-meta"><span class="sev sev-low">ADVISORY</span></div><div class="f-fix">${escapeHtml(w)}</div></div>`
+          )
+          .join("\n")
+      : "";
 
   return `<!doctype html>
 <html lang="${lang}">
@@ -392,7 +412,7 @@ export function renderHtmlAuditReport(report, lang = "en") {
 <body>
   <main>
     <div class="eyebrow">
-      <span>GEO-CHECK V1.0 · ${isProject ? (tr ? "PROJE DENETİM RAPORU" : "PROJECT AUDIT REPORT") : (tr ? "CANLI URL DENETİMİ" : "LIVE URL AUDIT")}</span>
+      <span>GEO-CHECK V${escapeHtml(VERSION)} · ${isProject ? (tr ? "PROJE DENETİM RAPORU" : "PROJECT AUDIT REPORT") : (tr ? "CANLI URL DENETİMİ" : "LIVE URL AUDIT")}</span>
       <span>${escapeHtml(isProject ? report.stack : (report.platforms || []).join(", "))}</span>
     </div>
 
@@ -412,6 +432,7 @@ export function renderHtmlAuditReport(report, lang = "en") {
 
     <h2>${tr ? "Tespitler & Hazır Çözümler" : "Findings & Ready Fixes"}</h2>
     ${rows.length > 0 ? rows.join("\n") : emptyState}
+    ${warningHtml}
 
     <footer>
       <span>github.com/DevBruceWayne/geo-check</span>

@@ -1,6 +1,8 @@
 /**
- * Programmatic API exports for geo-check v1.0.0.
+ * Programmatic API exports for geo-check.
  */
+
+export { VERSION } from "./version.js";
 
 export {
   AI_BOTS,
@@ -13,13 +15,42 @@ export {
 } from "./audit.js";
 
 export {
+  extractRobotsSitemaps,
+  parseSitemapXml,
+  parseXRobotsTag,
+  validateAgentCard,
+  validateLlmsTxt,
+} from "./sitemap.js";
+
+export {
+  compareAudits,
+  formatCompareMarkdown,
+  renderHtmlCompareReport,
+} from "./compare.js";
+
+export {
+  diffWithLastSnapshot,
+  loadGeoConfig,
+  saveAuditSnapshot,
+} from "./config.js";
+
+export {
+  generateCitationPromptPack,
   generateFixes,
+  generateFrameworkFixes,
   generateIndexNowKey,
   generateLocalPack,
   generateVisibilityPlaybook,
 } from "./generators.js";
 
 export { INDEXNOW_ENDPOINT, buildIndexNowPayload, submitIndexNow } from "./indexnow.js";
+
+export {
+  MCP_PROTOCOL_VERSION,
+  MCP_TOOLS,
+  handleMcpMessage,
+  startMcpServer,
+} from "./mcp.js";
 
 export {
   addAuditScriptToPackageJson,

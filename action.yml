@@ -1,0 +1,111 @@
+name: "geo-check SEO & AI Visibility Audit"
+description: "Zero-dependency audit, project scan, and competitor comparison for Google SEO and AI search visibility (ChatGPT, Perplexity, Claude)."
+author: "Bruce Wayne (@DevBruceWayne)"
+branding:
+  icon: "search"
+  color: "gray-dark"
+
+inputs:
+  mode:
+    description: "Run mode: audit, project, or compare"
+    required: false
+    default: "audit"
+  url:
+    description: "Target live URL (required for audit and compare modes)"
+    required: false
+    default: ""
+  competitor-url:
+    description: "Competitor live URL (required for compare mode)"
+    required: false
+    default: ""
+  project-dir:
+    description: "Local project directory (used in project mode)"
+    required: false
+    default: "."
+  crawl:
+    description: "Additional sitemap/internal pages to crawl (audit mode)"
+    required: false
+    default: "0"
+  min-score:
+    description: "Optional minimum passing score threshold (0-100)"
+    required: false
+    default: ""
+  lang:
+    description: "Report language: en or tr"
+    required: false
+    default: "en"
+  html-report:
+    description: "Output path for the editorial HTML report"
+    required: false
+    default: "./geo-audit-report.html"
+
+outputs:
+  score:
+    description: "Primary SEO & GEO score (0-100)"
+    value: ${{ steps.run-geo-check.outputs.score }}
+  report-path:
+    description: "Path to the generated HTML report"
+    value: ${{ steps.run-geo-check.outputs.report-path }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+
+    - name: Run geo-check
+      id: run-geo-check
+      shell: bash
+      env:
+        GEO_MODE: ${{ inputs.mode }}
+        GEO_URL: ${{ inputs.url }}
+        GEO_COMP_URL: ${{ inputs.competitor-url }}
+        GEO_PROJECT_DIR: ${{ inputs.project-dir }}
+        GEO_CRAWL: ${{ inputs.crawl }}
+        GEO_MIN_SCORE: ${{ inputs.min-score }}
+        GEO_LANG: ${{ inputs.lang }}
+        GEO_HTML: ${{ inputs.html-report }}
+      run: |
+        ACTION_BIN="${{ github.action_path }}/bin/geo-check.js"
+        echo "report-path=${GEO_HTML}" >> "$GITHUB_OUTPUT"
+
+        if [ "$GEO_MODE" = "compare" ]; then
+          if [ -z "$GEO_URL" ] || [ -z "$GEO_COMP_URL" ]; then
+            echo "::error::Both 'url' and 'competitor-url' are required for compare mode."
+            exit 1
+          fi
+          node "$ACTION_BIN" compare "$GEO_URL" "$GEO_COMP_URL" --html "$GEO_HTML" --md --lang "$GEO_LANG" > /tmp/geo-summary.md
+          SCORE=$(node "$ACTION_BIN" compare "$GEO_URL" "$GEO_COMP_URL" --json --lang "$GEO_LANG" | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.primary.score);")
+          echo "score=${SCORE}" >> "$GITHUB_OUTPUT"
+          cat /tmp/geo-summary.md >> "$GITHUB_STEP_SUMMARY"
+          cat /tmp/geo-summary.md
+          exit 0
+        fi
+
+        if [ "$GEO_MODE" = "project" ]; then
+          MIN_FLAG=""
+          if [ -n "$GEO_MIN_SCORE" ]; then MIN_FLAG="--min-score $GEO_MIN_SCORE"; fi
+          JSON_OUT=$(node "$ACTION_BIN" project "$GEO_PROJECT_DIR" --json --lang "$GEO_LANG")
+          SCORE=$(echo "$JSON_OUT" | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); const item = Array.isArray(d) ? d[0] : d; console.log(item.score ?? 0);")
+          echo "score=${SCORE}" >> "$GITHUB_OUTPUT"
+          echo "### geo-check Project Audit (\`${GEO_PROJECT_DIR}\`) — **${SCORE}/100**" >> "$GITHUB_STEP_SUMMARY"
+          node "$ACTION_BIN" project "$GEO_PROJECT_DIR" --html "$GEO_HTML" --lang "$GEO_LANG" $MIN_FLAG
+          exit 0
+        fi
+
+        if [ -z "$GEO_URL" ]; then
+          echo "::error::'url' is required for audit mode."
+          exit 1
+        fi
+        MIN_FLAG=""
+        if [ -n "$GEO_MIN_SCORE" ]; then MIN_FLAG="--min-score $GEO_MIN_SCORE"; fi
+        CRAWL_FLAG=""
+        if [ -n "$GEO_CRAWL" ] && [ "$GEO_CRAWL" != "0" ]; then CRAWL_FLAG="--crawl $GEO_CRAWL"; fi
+        node "$ACTION_BIN" audit "$GEO_URL" $CRAWL_FLAG --md --lang "$GEO_LANG" > /tmp/geo-summary.md
+        cat /tmp/geo-summary.md >> "$GITHUB_STEP_SUMMARY"
+        JSON_OUT=$(node "$ACTION_BIN" audit "$GEO_URL" --json --lang "$GEO_LANG")
+        SCORE=$(echo "$JSON_OUT" | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.score ?? 0);")
+        echo "score=${SCORE}" >> "$GITHUB_OUTPUT"
+        node "$ACTION_BIN" audit "$GEO_URL" $CRAWL_FLAG --html "$GEO_HTML" --lang "$GEO_LANG" $MIN_FLAG

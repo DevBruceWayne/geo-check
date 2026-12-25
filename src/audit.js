@@ -2,6 +2,14 @@
  * Core SEO & GEO (AI Search Visibility) live URL audit engine — zero external dependencies.
  */
 
+import {
+  extractRobotsSitemaps,
+  parseSitemapXml,
+  parseXRobotsTag,
+  validateAgentCard,
+  validateLlmsTxt,
+} from "./sitemap.js";
+
 export { generateFixes, generateLocalPack } from "./generators.js";
 export { formatMarkdownReport } from "./report.js";
 
@@ -113,14 +121,53 @@ export function detectPlatform(html, headers = {}) {
   return detected;
 }
 
+function collectJsonLd(node, types, flags) {
+  if (!node) return;
+  if (Array.isArray(node)) {
+    for (const item of node) collectJsonLd(item, types, flags);
+    return;
+  }
+  if (typeof node !== "object") return;
+
+  if (node["@type"]) {
+    const rawTypes = Array.isArray(node["@type"]) ? node["@type"] : [node["@type"]];
+    for (const t of rawTypes) {
+      if (t) types.push(String(t));
+    }
+  }
+
+  if (node.sameAs) {
+    if (Array.isArray(node.sameAs) && node.sameAs.some((u) => typeof u === "string" && u.trim())) {
+      flags.hasSameAs = true;
+    } else if (typeof node.sameAs === "string" && node.sameAs.trim()) {
+      flags.hasSameAs = true;
+    }
+  }
+
+  if (node.author || node.publisher) {
+    flags.hasAuthor = true;
+  }
+  if (node.datePublished || node.dateModified) {
+    flags.hasDates = true;
+  }
+
+  if (Array.isArray(node["@graph"])) {
+    collectJsonLd(node["@graph"], types, flags);
+  }
+}
+
 /**
- * Inspect raw HTML for SSR readability, meta tags, canonical, OG/Twitter tags, citability, and JSON-LD schema.
+ * Inspect raw HTML for SSR readability, meta tags, canonical, OG/Twitter tags,
+ * citability, author/date signals, lang/hreflang, and recursive @graph JSON-LD schema.
  * @param {string} html
  */
 export function analyzeHtml(html) {
   const title = extractFirst(/<title[^>]*>([\s\S]*?)<\/title>/i, html);
   const description = extractMeta("name", "description", html);
   const robotsMeta = extractMeta("name", "robots", html);
+  const authorMeta = extractMeta("name", "author", html);
+  const htmlLang = extractFirst(/<html[^>]+lang=["']([^"']+)["']/i, html);
+  const hreflangCount = (html.match(/<link[^>]+hreflang=["'][^"']+["']/gi) || []).length;
   const canonical =
     extractFirst(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']*)["']/i, html) ||
     extractFirst(/<link[^>]+href=["']([^"']*)["'][^>]+rel=["']canonical["']/i, html);
@@ -142,19 +189,18 @@ export function analyzeHtml(html) {
   const imgsWithAlt = imgTags.filter((tag) => /\balt=["'][^"']+["']/i.test(tag)).length;
 
   const jsonLdBlocks = [];
-  let hasSameAs = false;
+  const flags = { hasSameAs: false, hasAuthor: false, hasDates: false };
   for (const m of html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
     try {
       const parsed = JSON.parse(m[1].trim());
-      const items = Array.isArray(parsed) ? parsed : [parsed];
-      for (const item of items) {
-        if (item && item["@type"]) jsonLdBlocks.push(String(item["@type"]));
-        if (item && Array.isArray(item.sameAs) && item.sameAs.length > 0) hasSameAs = true;
-      }
+      collectJsonLd(parsed, jsonLdBlocks, flags);
     } catch {
       jsonLdBlocks.push("INVALID_JSON");
     }
   }
+
+  const hasAuthor = flags.hasAuthor || Boolean(authorMeta) || /\brel=["']author["']/i.test(html);
+  const hasDates = flags.hasDates || /<time[^>]+datetime=/i.test(html);
 
   const stripped = html
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
@@ -163,10 +209,15 @@ export function analyzeHtml(html) {
     .replace(/\s+/g, " ")
     .trim();
   const wordCount = stripped ? stripped.split(" ").length : 0;
+  const statMentions = (stripped.match(/\b\d+(?:\.\d+)?%|\$\d+|\b20[2-3]\d\b/g) || []).length;
 
   return {
     title,
+    titleLength: title.length,
     description,
+    descriptionLength: description.length,
+    lang: htmlLang,
+    hreflangCount,
     noindex: /noindex/i.test(robotsMeta),
     canonical,
     ogTitle,
@@ -180,9 +231,12 @@ export function analyzeHtml(html) {
     imgCount: imgTags.length,
     imgsWithAlt,
     wordCount,
+    statMentions,
+    hasAuthor,
+    hasDates,
     ssrReadable: wordCount >= 40 && (Boolean(title) || h1Matches.length > 0),
     jsonLdTypes: jsonLdBlocks,
-    hasSameAs,
+    hasSameAs: flags.hasSameAs,
   };
 }
 
@@ -224,6 +278,7 @@ export function discoverInternalUrls(html, baseUrl, limit = 5) {
  */
 export function scoreAudit(report, lang = "en") {
   const fixes = [];
+  const warnings = [];
   const tr = lang === "tr";
   const platforms = report.platforms || [];
 
@@ -279,25 +334,37 @@ export function scoreAudit(report, lang = "en") {
 
   // 2. No-JS Readability / SSR (20 pts)
   let readabilityPts = 0;
-  if (report.html?.ssrReadable && !report.html?.noindex) {
+  const hasHeaderNoindex = Boolean(report.xRobotsNoindex);
+  const hasMetaNoindex = Boolean(report.html?.noindex);
+  if (report.html?.ssrReadable && !hasMetaNoindex && !hasHeaderNoindex) {
     readabilityPts = 20;
-  } else if (report.html?.noindex) {
-    fixes.push(
-      tr
-        ? "Sayfada meta robots=noindex var; dizine girmesi icin kaldir."
-        : "Remove meta robots=noindex so search engines and AI can index this page."
-    );
   } else {
-    const spaHint = platforms.includes("Client-Side SPA")
-      ? tr
-        ? " (SPA tespit edildi: Astro/Next.js SSR veya pre-render ekle)"
-        : " (Client-Side SPA detected: add SSR/SSG pre-rendering)"
-      : "";
-    fixes.push(
-      tr
-        ? `Ham HTML icinde yalniz ${report.html?.wordCount || 0} kelime var; ana metni SSR/SSG ile sunucudan bas${spaHint}.`
-        : `Raw HTML only contains ${report.html?.wordCount || 0} words; server-render key copy${spaHint}.`
-    );
+    if (hasHeaderNoindex) {
+      fixes.push(
+        tr
+          ? "HTTP X-Robots-Tag basliginda noindex var; dizine girmesi icin kaldir."
+          : "HTTP X-Robots-Tag header contains noindex; remove it so search engines and AI can index this page."
+      );
+    }
+    if (hasMetaNoindex) {
+      fixes.push(
+        tr
+          ? "Sayfada meta robots=noindex var; dizine girmesi icin kaldir."
+          : "Remove meta robots=noindex so search engines and AI can index this page."
+      );
+    }
+    if (!hasHeaderNoindex && !hasMetaNoindex) {
+      const spaHint = platforms.includes("Client-Side SPA")
+        ? tr
+          ? " (SPA tespit edildi: Astro/Next.js SSR veya pre-render ekle)"
+          : " (Client-Side SPA detected: add SSR/SSG pre-rendering)"
+        : "";
+      fixes.push(
+        tr
+          ? `Ham HTML icinde yalniz ${report.html?.wordCount || 0} kelime var; ana metni SSR/SSG ile sunucudan bas${spaHint}.`
+          : `Raw HTML only contains ${report.html?.wordCount || 0} words; server-render key copy${spaHint}.`
+      );
+    }
   }
 
   // 3. Structured Data / Schema (15 pts)
@@ -329,19 +396,67 @@ export function scoreAudit(report, lang = "en") {
   else fixes.push(tr ? '<meta name="description"> etiketi eksik.' : 'Missing <meta name="description"> tag.');
   if (report.html?.canonical) technicalPts += 4;
   else fixes.push(tr ? '<link rel="canonical"> etiketi eksik.' : 'Missing <link rel="canonical"> tag.');
-  if (report.sitemapStatus === 200) technicalPts += 4;
-  else fixes.push(tr ? "/sitemap.xml bulunamadi veya erisilemiyor." : "/sitemap.xml not found or unreachable.");
+
+  const sitemapOk = report.sitemap ? report.sitemap.valid : report.sitemapStatus === 200;
+  if (sitemapOk) {
+    technicalPts += 4;
+  } else if (report.sitemap?.isSoft404Html) {
+    fixes.push(
+      tr
+        ? "/sitemap.xml HTML (sahte HTTP 200 / SPA soft-404) donuyor; gercek XML sitemap sun."
+        : "/sitemap.xml returned HTML (SPA soft-404 HTTP 200); serve real XML sitemap."
+    );
+  } else {
+    fixes.push(tr ? "/sitemap.xml bulunamadi veya erisilemiyor." : "/sitemap.xml not found or unreachable.");
+  }
+
   if (report.html?.ogTitle || report.html?.ogImage) technicalPts += 4;
   else fixes.push(tr ? "Open Graph (og:title / og:image) etiketleri eksik." : "Missing Open Graph (og:title / og:image) tags.");
 
   // 5. AI-Native Discovery (15 pts)
   let aiNativePts = 0;
-  if (report.llmsTxtStatus === 200) aiNativePts += 7;
-  else fixes.push(tr ? "/llms.txt bulunamadi (geo-check fix ile uretilebilir)." : "Missing /llms.txt for AI agents (generate with geo-check fix).");
-  if (report.llmsFullTxtStatus === 200) aiNativePts += 4;
-  else fixes.push(tr ? "/llms-full.txt bulunamadi." : "Missing /llms-full.txt expanded AI context file.");
-  if (report.agentCardStatus === 200) aiNativePts += 4;
-  else fixes.push(tr ? "/.well-known/agent-card.json bulunamadi." : "Missing /.well-known/agent-card.json discovery descriptor.");
+  const llmsOk = report.llmsValidation ? report.llmsValidation.valid : report.llmsTxtStatus === 200;
+  if (llmsOk) {
+    aiNativePts += 7;
+  } else if (report.llmsValidation?.isSoft404Html) {
+    fixes.push(
+      tr
+        ? "/llms.txt HTML (sahte HTTP 200 / SPA soft-404) donuyor; gercek Markdown dosyasi sun."
+        : "/llms.txt returned HTML (SPA soft-404 HTTP 200); serve real Markdown content."
+    );
+  } else {
+    fixes.push(tr ? "/llms.txt bulunamadi (geo-check fix ile uretilebilir)." : "Missing /llms.txt for AI agents (generate with geo-check fix).");
+  }
+
+  const llmsFullOk = report.llmsFullValidation
+    ? report.llmsFullValidation.valid
+    : report.llmsFullTxtStatus === 200;
+  if (llmsFullOk) {
+    aiNativePts += 4;
+  } else if (report.llmsFullValidation?.isSoft404Html) {
+    fixes.push(
+      tr
+        ? "/llms-full.txt HTML (sahte HTTP 200 / SPA soft-404) donuyor; gercek Markdown dosyasi sun."
+        : "/llms-full.txt returned HTML (SPA soft-404 HTTP 200); serve real Markdown content."
+    );
+  } else {
+    fixes.push(tr ? "/llms-full.txt bulunamadi." : "Missing /llms-full.txt expanded AI context file.");
+  }
+
+  const agentCardOk = report.agentCardValidation
+    ? report.agentCardValidation.valid
+    : report.agentCardStatus === 200;
+  if (agentCardOk) {
+    aiNativePts += 4;
+  } else if (report.agentCardValidation?.isSoft404Html) {
+    fixes.push(
+      tr
+        ? "/.well-known/agent-card.json HTML (sahte HTTP 200 / SPA soft-404) donuyor; gercek JSON sun."
+        : "/.well-known/agent-card.json returned HTML (SPA soft-404 HTTP 200); serve valid JSON."
+    );
+  } else {
+    fixes.push(tr ? "/.well-known/agent-card.json bulunamadi." : "Missing /.well-known/agent-card.json discovery descriptor.");
+  }
 
   // 6. Citability (10 pts)
   let citabilityPts = 0;
@@ -366,6 +481,63 @@ export function scoreAudit(report, lang = "en") {
     );
   }
 
+  // Advisory warnings (do not affect 100-point score)
+  if (report.html) {
+    if ("lang" in report.html && !report.html.lang) {
+      warnings.push(tr ? "<html> etiketinde lang ozelligi eksik." : "Missing lang attribute on <html> element.");
+    }
+    if (typeof report.html.h1Count === "number") {
+      if (report.html.h1Count === 0) {
+        warnings.push(tr ? "Sayfada <h1> basligi bulunamadi." : "No <h1> heading found on page.");
+      } else if (report.html.h1Count > 1) {
+        warnings.push(
+          tr
+            ? `Sayfada ${report.html.h1Count} adet <h1> var; tekil <h1> tercih edilir.`
+            : `Found ${report.html.h1Count} <h1> headings; prefer a single primary <h1>.`
+        );
+      }
+    }
+    if (report.html.title && (report.html.title.length < 10 || report.html.title.length > 70)) {
+      warnings.push(
+        tr
+          ? `<title> uzunlugu ${report.html.title.length} karakter (onerilen: 10-70).`
+          : `<title> length is ${report.html.title.length} chars (recommended: 10-70).`
+      );
+    }
+    if (
+      report.html.description &&
+      (report.html.description.length < 50 || report.html.description.length > 170)
+    ) {
+      warnings.push(
+        tr
+          ? `<meta name="description"> uzunlugu ${report.html.description.length} karakter (onerilen: 50-170).`
+          : `<meta name="description"> length is ${report.html.description.length} chars (recommended: 50-170).`
+      );
+    }
+    if (report.url && report.html.canonical) {
+      try {
+        const pageOrigin = new URL(report.url).origin;
+        const canonicalOrigin = new URL(report.html.canonical, report.url).origin;
+        if (pageOrigin !== canonicalOrigin) {
+          warnings.push(
+            tr
+              ? `Canonical farkli bir alan adini gosteriyor (${canonicalOrigin} != ${pageOrigin}).`
+              : `Canonical origin differs from page origin (${canonicalOrigin} != ${pageOrigin}).`
+          );
+        }
+      } catch {
+        // ignore invalid URL
+      }
+    }
+  }
+  if (report.robots?.found && Array.isArray(report.robots.sitemaps) && report.robots.sitemaps.length === 0) {
+    warnings.push(
+      tr
+        ? "robots.txt icinde Sitemap: satiri eksik."
+        : "robots.txt is missing a Sitemap: declaration."
+    );
+  }
+
   const score = crawlerPts + readabilityPts + schemaPts + technicalPts + aiNativePts + citabilityPts;
   return {
     score,
@@ -378,6 +550,7 @@ export function scoreAudit(report, lang = "en") {
       citability: { score: citabilityPts, max: 10 },
     },
     fixes,
+    warnings,
   };
 }
 
@@ -429,23 +602,54 @@ export async function auditSite(targetUrl, lang = "en") {
   const htmlReport = analyzeHtml(pageRes.text || "");
   const platforms = detectPlatform(pageRes.text || "", pageRes.headers || {});
 
+  const robotsSitemaps = robotsRes.status === 200 ? extractRobotsSitemaps(robotsRes.text) : [];
+  const xRobots = parseXRobotsTag(pageRes.headers?.["x-robots-tag"] || "");
+  const sitemap =
+    sitemapRes.status === 200
+      ? parseSitemapXml(sitemapRes.text, origin, sitemapRes.headers?.["content-type"] || "")
+      : { valid: false, type: "invalid", isSoft404Html: false, count: 0, urls: [], sameOriginUrls: [] };
+  const llmsValidation =
+    llmsRes.status === 200
+      ? validateLlmsTxt(llmsRes.text, llmsRes.headers?.["content-type"] || "")
+      : { valid: false, isSoft404Html: false, hasHeading: false, linkCount: 0, wordCount: 0 };
+  const llmsFullValidation =
+    llmsFullRes.status === 200
+      ? validateLlmsTxt(llmsFullRes.text, llmsFullRes.headers?.["content-type"] || "")
+      : { valid: false, isSoft404Html: false, hasHeading: false, linkCount: 0, wordCount: 0 };
+  const agentCardValidation =
+    agentCardRes.status === 200
+      ? validateAgentCard(agentCardRes.text, agentCardRes.headers?.["content-type"] || "")
+      : { valid: false, isSoft404Html: false, name: "", skillCount: 0 };
+
+  const htmlInternal = discoverInternalUrls(pageRes.text || "", normalized, 20);
+  const mergedUrls = [...new Set([...sitemap.sameOriginUrls, ...htmlInternal])]
+    .filter((u) => u !== parsed.href)
+    .slice(0, 20);
+
   const report = {
     url: normalized,
     platforms,
     pageStatus: pageRes.status,
+    xRobotsTag: xRobots.raw,
+    xRobotsNoindex: xRobots.noindex,
     aiFetchStatus: aiRes.status,
     perplexityFetchStatus: pplxRes.status,
     claudeFetchStatus: claudeRes.status,
     robots: {
       found: robotsRes.status === 200,
       bots,
+      sitemaps: robotsSitemaps,
     },
     sitemapStatus: sitemapRes.status,
+    sitemap,
     llmsTxtStatus: llmsRes.status,
+    llmsValidation,
     llmsFullTxtStatus: llmsFullRes.status,
+    llmsFullValidation,
     agentCardStatus: agentCardRes.status,
+    agentCardValidation,
     html: htmlReport,
-    internalUrls: discoverInternalUrls(pageRes.text || "", normalized, 10),
+    internalUrls: mergedUrls,
   };
 
   return { ...report, ...scoreAudit(report, lang) };

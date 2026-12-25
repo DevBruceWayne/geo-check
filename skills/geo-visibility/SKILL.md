@@ -32,9 +32,12 @@ Umbrella router for all 6 specialist skills installed alongside it.
    | **`ulak`** | Instant Indexing & Live Signal Dispatch | Generating IndexNow keys, sending post-deploy pings, and adding `--min-score` CI/CD gates. |
    | **`gozcu`** | Analytics, Citation Monitoring & Recon | Running recurring `--crawl` audits, tracking GA4 `AI Assistant` traffic, and weekly AI citation checks. |
 
-3. **Run One-Command Onboarding**
+3. **Run One-Command Onboarding, Competitor Diff, or MCP Server**
    ```bash
    npx geo-check init --site-url https://example.com --apply
+   npx geo-check compare https://example.com https://competitor.com --md
+   npx geo-check prompts "YourBrand" --site-url https://example.com
+   npx geo-check mcp
    ```
 
 ## References

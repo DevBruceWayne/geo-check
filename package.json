@@ -1,7 +1,7 @@
 {
   "name": "geo-check",
-  "version": "1.2.0",
-  "description": "Zero-dependency CLI & AI Agent toolkit to audit, fix, and monitor Google SEO and AI search visibility (ChatGPT, Perplexity, Claude, Bing, Yandex).",
+  "version": "2.0.0",
+  "description": "Zero-dependency CLI, MCP server, GitHub Action & AI Agent skill suite to audit, compare, fix, and monitor Google SEO and AI search visibility (ChatGPT, Perplexity, Claude, Bing, Yandex).",
   "type": "module",
   "main": "./src/index.js",
   "exports": {
@@ -14,11 +14,20 @@
     "bin/",
     "src/",
     "skills/",
+    ".claude-plugin/",
+    ".cursor-plugin/",
+    "gemini-extension.json",
+    ".mcp.json",
+    "action.yml",
+    "AGENTS.md",
+    "CLAUDE.md",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "validate:skills": "node ./bin/geo-check.js skills validate"
   },
   "keywords": [
     "seo",
@@ -30,8 +39,14 @@
     "llms-txt",
     "agent-discovery",
     "indexnow",
+    "mcp",
+    "mcp-server",
+    "github-action",
     "claude-code",
+    "cursor",
     "codex",
+    "gemini-cli",
+    "competitor-analysis",
     "cli"
   ],
   "author": "Bruce Wayne (@DevBruceWayne)",

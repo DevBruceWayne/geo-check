@@ -1,0 +1,15 @@
+{
+  "name": "geo-check",
+  "version": "2.0.0",
+  "description": "Zero-dependency SEO & AI Search Visibility (GEO) toolkit with 7 native MCP tools and 6 specialist Turkish heritage agent skills (fatih, alparslan, bilge, piri, ulak, gozcu).",
+  "author": {
+    "name": "Bruce Wayne (@DevBruceWayne)",
+    "url": "https://github.com/DevBruceWayne"
+  },
+  "repository": "https://github.com/DevBruceWayne/geo-check",
+  "homepage": "https://github.com/DevBruceWayne/geo-check",
+  "license": "MIT",
+  "keywords": ["seo", "geo", "aeo", "ai-search", "llms-txt", "mcp", "indexnow", "schema"],
+  "skills": "./skills",
+  "mcpServers": "./.mcp.json"
+}

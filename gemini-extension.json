@@ -1,0 +1,12 @@
+{
+  "name": "geo-check",
+  "version": "2.0.0",
+  "description": "Zero-dependency SEO & AI Search Visibility (GEO) toolkit with 7 native MCP tools and 6 specialist skills.",
+  "contextFileName": "AGENTS.md",
+  "mcpServers": {
+    "geo-check": {
+      "command": "node",
+      "args": ["${extensionPath}/bin/geo-check.js", "mcp"]
+    }
+  }
+}

@@ -15,14 +15,15 @@ description: AI Knowledge, Citability & llms.txt Architect — creates llms.txt,
 
 ## Workflow
 
-1. **Generate AI-Native Discovery Files**
+1. **Generate AI-Native Discovery Files (Framework-Aware)**
    ```bash
    npx geo-check project . --apply --site-url https://example.com
+   npx geo-check fix https://example.com --framework next --out-dir ./geo-next
    ```
    Review and enrich `llms.txt`, `llms-full.txt`, and `/.well-known/agent-card.json` using factual product descriptions and canonical links. On GitHub Pages, add an empty `.nojekyll` file so `.well-known/` is served cleanly.
 
-2. **Add Valid Entity `JSON-LD` with `sameAs`**
-   Pick the matching template from `references/schema-llms-citability.md` and embed only facts that are visibly present on the page (never invent reviews, ratings, or prices).
+2. **Add Valid Entity `JSON-LD` with `sameAs` (or `@graph`)**
+   Pick the matching template from `references/schema-llms-citability.md` or `references/schema-templates.md` and embed only facts that are visibly present on the page (never invent reviews, ratings, or prices).
 
 3. **Structure Copy for Direct AI Quotation**
    - Put a concise 1–2 sentence direct answer right under each question-based `<h2>`/`<h3>` (`?`).
@@ -36,6 +37,7 @@ description: AI Knowledge, Citability & llms.txt Architect — creates llms.txt,
 
 ## References
 - `references/schema-llms-citability.md` — Copy-paste `JSON-LD` templates, `llms.txt` / `llms-full.txt` / `agent-card.json` specs, GitHub Pages `.nojekyll` note, and citability rules.
+- `references/schema-templates.md` — Ready-to-use `Organization`, `SoftwareApplication`, `@graph`, `FAQPage`, `Article`, `BreadcrumbList`, and `LocalBusiness` blueprints.
 
 ## Done Criteria
 - `/llms.txt`, `/llms-full.txt`, and `/.well-known/agent-card.json` all return `HTTP 200` (or exist as Next.js App Router `route.ts` handlers).
