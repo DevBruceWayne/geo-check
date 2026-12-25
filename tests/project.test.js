@@ -9,7 +9,7 @@ import {
   auditLocalProject,
   discoverMonorepoWebApps,
 } from "../src/project.js";
-import { installAgentSkills } from "../src/skills.js";
+import { installAgentSkills, listBundledSkills } from "../src/skills.js";
 
 test("auditLocalProject detects Next.js App Router route handlers, JSON-LD, and webmaster files", () => {
   const dir = mkdtempSync(join(tmpdir(), "geo-next-"));
@@ -83,13 +83,35 @@ test("applyProjectFixes creates missing files safely and preserves existing ones
   }
 });
 
-test("installAgentSkills installs geo-visibility skill for Claude and Codex/Agents", () => {
+test("listBundledSkills validates all 7 skills and YAML frontmatter", () => {
+  const skills = listBundledSkills();
+  assert.equal(skills.length, 7);
+  const names = skills.map((s) => s.name);
+  for (const expected of ["fatih", "alparslan", "bilge", "piri", "ulak", "gozcu", "geo-visibility"]) {
+    assert.ok(names.includes(expected), `Missing skill: ${expected}`);
+  }
+  const fatih = skills.find((s) => s.name === "fatih");
+  assert.equal(fatih.flagship, true);
+
+  for (const s of skills) {
+    assert.equal(s.exists, true, `SKILL.md missing for ${s.name}`);
+    const content = readFileSync(join(s.sourceDir, "SKILL.md"), "utf8");
+    assert.ok(content.startsWith("---\n"), `${s.name} missing YAML frontmatter start`);
+    assert.ok(content.includes(`name: ${s.name}\n`), `${s.name} frontmatter name mismatch`);
+    assert.ok(content.includes("description: "), `${s.name} missing frontmatter description`);
+  }
+});
+
+test("installAgentSkills installs full 7-skill suite and supports selective installs", () => {
   const dir = mkdtempSync(join(tmpdir(), "geo-skills-"));
   try {
     const first = installAgentSkills(dir);
-    assert.equal(first.installedPaths.length, 2);
-    assert.ok(existsSync(join(dir, ".claude", "skills", "geo-visibility", "SKILL.md")));
-    assert.ok(existsSync(join(dir, ".agents", "skills", "geo-visibility", "SKILL.md")));
+    assert.equal(first.installedPaths.length, 14);
+    assert.equal(first.skillsInstalled.length, 7);
+    assert.ok(existsSync(join(dir, ".claude", "skills", "fatih", "SKILL.md")));
+    assert.ok(existsSync(join(dir, ".agents", "skills", "fatih", "SKILL.md")));
+    assert.ok(existsSync(join(dir, ".claude", "skills", "piri", "SKILL.md")));
+    assert.ok(existsSync(join(dir, ".agents", "skills", "gozcu", "SKILL.md")));
     assert.ok(
       existsSync(
         join(dir, ".claude", "skills", "geo-visibility", "references", "search-console-bing-yandex.md")
@@ -98,9 +120,23 @@ test("installAgentSkills installs geo-visibility skill for Claude and Codex/Agen
 
     const second = installAgentSkills(dir);
     assert.equal(second.installedPaths.length, 0);
-    assert.equal(second.skippedPaths.length, 2);
+    assert.equal(second.skippedPaths.length, 14);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+
+  const subsetDir = mkdtempSync(join(tmpdir(), "geo-skills-only-"));
+  try {
+    const subset = installAgentSkills(subsetDir, { only: ["fatih", "piri"] });
+    assert.equal(subset.installedPaths.length, 4);
+    assert.deepEqual(subset.skillsInstalled, ["fatih", "piri"]);
+    assert.ok(existsSync(join(subsetDir, ".claude", "skills", "fatih", "SKILL.md")));
+    assert.ok(existsSync(join(subsetDir, ".agents", "skills", "piri", "SKILL.md")));
+    assert.equal(existsSync(join(subsetDir, ".claude", "skills", "ulak", "SKILL.md")), false);
+
+    assert.throws(() => installAgentSkills(subsetDir, { only: ["nonexistent"] }), /Unknown skill/);
+  } finally {
+    rmSync(subsetDir, { recursive: true, force: true });
   }
 });
 

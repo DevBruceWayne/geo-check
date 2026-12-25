@@ -30,4 +30,10 @@ export {
 
 export { formatMarkdownReport, renderHtmlAuditReport } from "./report.js";
 
-export { BUNDLED_SKILL_DIR, installAgentSkills } from "./skills.js";
+export {
+  BUNDLED_SKILLS_ROOT,
+  BUNDLED_SKILL_DIR,
+  SKILL_CATALOG,
+  installAgentSkills,
+  listBundledSkills,
+} from "./skills.js";

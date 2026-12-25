@@ -1,7 +1,7 @@
 # geo-check
 
 [![CI](https://github.com/DevBruceWayne/geo-check/actions/workflows/ci.yml/badge.svg)](https://github.com/DevBruceWayne/geo-check/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-1.0.0-161514)
+![Version](https://img.shields.io/badge/version-1.1.0-161514)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-0F766E)
 ![License](https://img.shields.io/badge/license-MIT-57534E)
 
@@ -22,7 +22,8 @@ npx geo-check init --site-url https://mysite.com --apply
 ## Subcommands
 | Command | Purpose |
 | --- | --- |
-| `geo-check init [dir]` | Installs `.claude/skills/geo-visibility/` & `.agents/skills/geo-visibility/`, adds `geo:audit` script, writes `GEO-PLAYBOOK.md` & `geo-audit-report.html`, and safely applies missing files with `--apply`. |
+| `geo-check init [dir]` | Installs the full 6-skill visibility suite + `geo-visibility` router into `.claude/skills/` & `.agents/skills/`, adds `geo:audit`, writes `GEO-PLAYBOOK.md` & `geo-audit-report.html`, and applies missing files with `--apply`. |
+| `geo-check skills [list\|install]` | Lists or selectively installs bundled Turkish heritage SEO & AI Visibility agent skills (`--skill fatih,piri`, `--lang tr`). |
 | `geo-check audit <url...>` | Audits live URLs across 10 crawlers (`OAI-SearchBot`, `PerplexityBot`, `Claude-SearchBot`, etc.), SSR readability, JSON-LD, OG/Twitter tags, `llms.txt`, `llms-full.txt`, and `/.well-known/agent-card.json`. Supports `--crawl <n>`, `--min-score <n>`, `--html`, `--md`, `--json`. |
 | `geo-check project [dir]` | Scans a local codebase or monorepo (including Next.js App Router `route.ts` handlers, Astro, Nuxt, Vite SPA, Static HTML), recursive component `JSON-LD`, and `Bing` / `Yandex` / `Google` / `IndexNow` verification files. |
 | `geo-check fix <url>` | Generates ready-to-paste `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt`, `agent-card.json`, `json-ld.html`, and (`--local`) `LocalBusiness` + Google/Bing/Yandex Maps checklist. |
@@ -38,13 +39,28 @@ npx geo-check init --site-url https://mysite.com --apply
 | **AI-Native Discovery** | `15` | `/llms.txt`, `/llms-full.txt`, and `/.well-known/agent-card.json` (static files or App Router `route.ts` handlers). |
 | **Citability & Webmaster** | `10` | Question headings (`h2`/`h3 ?`), lists/tables, image `alt` ratio (`>= 80%`), or verified Bing/Yandex/Google/IndexNow files. |
 
-## Built-In AI Agent Skills (`Claude Code`, `Codex`, `Cursor`, `Antigravity`)
-Running `geo-check init` copies the bundled `geo-visibility` skill pack into:
-- `.claude/skills/geo-visibility/SKILL.md`
-- `.agents/skills/geo-visibility/SKILL.md`
-- `references/search-console-bing-yandex.md`
+## The 6-Skill Visibility Suite (Turkish Heritage Edition)
+Running `geo-check init` (or `geo-check skills install`) copies all 6 specialist skills plus the `geo-visibility` umbrella router into `.claude/skills/` (Claude Code) and `.agents/skills/` (Codex, Cursor, Antigravity):
 
-Hand your repo to Claude Code, Codex, or your browser agent and ask it to run the `geo-visibility` skill — it will audit, fix code findings, and guide you through **Google Search Console**, **Bing Webmaster Tools**, **IndexNow**, **Yandex Webmaster**, and **Local Maps NAP sync**.
+| Skill | Role | What It Owns |
+| --- | --- | --- |
+| **`fatih`** *(Flagship)* | Supreme SEO & AI Ranking Commander | End-to-end Google & AI ranking orchestration, priority queue, high-intent landing/comparison/FAQ strategy, delegating to all 5 specialists. |
+| **`alparslan`** | Crawler Gatekeeper & Technical Breakthrough | `robots.txt` for 10 bots, Cloudflare/WAF `403` fixes, client-side SPA -> SSR/SSG raw HTML, canonical & `noindex` cleanup. |
+| **`bilge`** | AI Knowledge, Citability & `llms.txt` Architect | `llms.txt`, `llms-full.txt`, `/.well-known/agent-card.json`, `JSON-LD` + `sameAs`, question headings, tables, and image `alt` ratio. |
+| **`piri`** | Maps, Local Search & Webmaster Cartography | Google Search Console, Bing Webmaster Tools, Yandex Webmaster, and exact-NAP Google/Bing/Yandex Maps registration. |
+| **`ulak`** | Instant Indexing & Live Signal Dispatch | 32-char IndexNow key generation, post-deploy live pings (`geo-check indexnow`), and `--min-score` CI/CD deploy gates. |
+| **`gozcu`** | Analytics, Citation Monitoring & Recon | Multi-page `--crawl` audits, GA4 `AI Assistant` channel tracking, Bing AI citations, and weekly buyer-intent prompt checks. |
+
+```bash
+# Preview all bundled skills in Turkish or English
+npx github:DevBruceWayne/geo-check skills list --lang tr
+
+# Install the full suite or pick specific skills
+npx github:DevBruceWayne/geo-check skills install .
+npx github:DevBruceWayne/geo-check skills install . --skill fatih,piri
+```
+
+Hand your repo to Claude Code, Codex, or your browser agent and invoke **`fatih`** — it coordinates the entire suite and guides you through **Google Search Console**, **Bing Webmaster Tools**, **IndexNow**, **Yandex Webmaster**, and **Local Maps NAP sync**.
 
 ## Examples
 ```bash

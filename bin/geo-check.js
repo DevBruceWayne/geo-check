@@ -16,10 +16,10 @@ import {
   discoverMonorepoWebApps,
   renderHtmlAuditReport,
 } from "../src/project.js";
-import { installAgentSkills } from "../src/skills.js";
+import { installAgentSkills, listBundledSkills } from "../src/skills.js";
 
 const rawArgs = process.argv.slice(2);
-const SUBCOMMANDS = new Set(["init", "audit", "project", "fix", "indexnow"]);
+const SUBCOMMANDS = new Set(["init", "audit", "project", "fix", "indexnow", "skills"]);
 const hasSubcommand = rawArgs.length > 0 && SUBCOMMANDS.has(rawArgs[0]);
 const subcommand = hasSubcommand ? rawArgs[0] : "";
 const args = hasSubcommand ? rawArgs.slice(1) : rawArgs;
@@ -46,6 +46,7 @@ const VALUE_FLAGS = [
   "--host",
   "--key",
   "--key-location",
+  "--skill",
 ];
 
 function getFlagValue(flag) {
@@ -82,12 +83,16 @@ for (const flag of [...VALUE_FLAGS, "--url"]) {
 const positionals = args.filter((a, idx) => !a.startsWith("-") && !skipIndices.has(idx));
 
 function printHelp() {
-  console.log(`geo-check v1.0.0 — Zero-dependency SEO & AI Search Visibility (GEO) Toolkit
+  console.log(`geo-check v1.1.0 — Zero-dependency SEO & AI Search Visibility (GEO) Toolkit
 
 Subcommands:
-  geo-check init [dir] [--site-url <url>] [--apply] [--html <file>] [--lang en|tr]
-      Install AI agent skills (.claude/skills + .agents/skills), write GEO-PLAYBOOK.md,
+  geo-check init [dir] [--site-url <url>] [--apply] [--skill <names>] [--html <file>] [--lang en|tr]
+      Install the 6-skill Turkish heritage visibility suite (fatih, alparslan, bilge, piri, ulak, gozcu)
+      + geo-visibility router into .claude/skills and .agents/skills, write GEO-PLAYBOOK.md,
       add "geo:audit" script, optionally apply missing discovery files, and generate HTML report.
+
+  geo-check skills [list|install] [dir] [--skill <names>] [--force] [--json] [--lang en|tr]
+      List or install bundled SEO & AI Visibility agent skills.
 
   geo-check audit <url...> [--crawl <n>] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]
       Audit one or more live URLs across 6 categories (100 pts).
@@ -204,14 +209,64 @@ if (args.includes("--help") || args.includes("-h") || (!hasSubcommand && !projec
   process.exit(args.includes("--help") || args.includes("-h") ? 0 : 1);
 }
 
+const skillFilterRaw = getFlagValue("--skill");
+const skillFilter = skillFilterRaw
+  ? skillFilterRaw.split(",").map((s) => s.trim()).filter(Boolean)
+  : null;
+
+// --- Subcommand: skills ---
+if (subcommand === "skills") {
+  const action = positionals[0] || "list";
+  if (action === "list") {
+    const skills = listBundledSkills();
+    if (asJson) {
+      console.log(JSON.stringify(skills, null, 2));
+    } else {
+      const tr = lang === "tr";
+      console.log(
+        tr
+          ? "\n=== geo-check Turk Toresi SEO & AI Gorunurluk Skill Paketi ===\n"
+          : "\n=== geo-check Turkish Heritage SEO & AI Visibility Skill Suite ===\n"
+      );
+      for (const s of skills) {
+        const badge = s.flagship ? (tr ? " [ANA SKILL]" : " [FLAGSHIP]") : "";
+        console.log(`- ${s.name}${badge}: ${tr ? s.trTitle : s.title}`);
+        console.log(`    ${tr ? s.trDescription : s.description}`);
+      }
+      console.log(
+        tr
+          ? "\nKurulum: npx geo-check skills install . [--skill fatih,piri]"
+          : "\nInstall: npx geo-check skills install . [--skill fatih,piri]"
+      );
+    }
+    process.exit(0);
+  }
+  if (action === "install") {
+    const targetDir = resolve(positionals[1] || ".");
+    try {
+      const res = installAgentSkills(targetDir, { force, only: skillFilter });
+      console.log(
+        `Skills installed: ${res.installedPaths.length} created, ${res.skippedPaths.length} existing preserved.`
+      );
+      for (const p of res.installedPaths) console.log(`  [skill] ${p}`);
+      process.exit(0);
+    } catch (err) {
+      console.error(`Skills error: ${err.message}`);
+      process.exit(1);
+    }
+  }
+  console.error(`Unknown skills action: ${action}. Use "list" or "install".`);
+  process.exit(1);
+}
+
 // --- Subcommand: init ---
 if (subcommand === "init") {
   const targetDir = resolve(positionals[0] || ".");
   mkdirSync(targetDir, { recursive: true });
 
-  const skillRes = installAgentSkills(targetDir, { force });
+  const skillRes = installAgentSkills(targetDir, { force, only: skillFilter });
   console.log(
-    `AI Agent skills installed: ${skillRes.installedPaths.length} created, ${skillRes.skippedPaths.length} existing preserved.`
+    `AI Agent skills installed: ${skillRes.installedPaths.length} created, ${skillRes.skippedPaths.length} existing preserved (${skillRes.skillsInstalled.join(", ") || "already installed"}).`
   );
   for (const p of skillRes.installedPaths) console.log(`  [skill] ${p}`);
 

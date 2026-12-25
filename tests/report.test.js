@@ -42,6 +42,9 @@ test("generateLocalPack and generateVisibilityPlaybook include all major platfor
   assert.ok(pb.includes("IndexNow"));
   assert.ok(pb.includes("Claude Code"));
   assert.ok(pb.includes("Codex"));
+  for (const skillName of ["fatih", "alparslan", "bilge", "piri", "ulak", "gozcu"]) {
+    assert.ok(pb.includes(skillName), `Playbook missing skill reference: ${skillName}`);
+  }
 });
 
 test("renderHtmlAuditReport renders cream editorial 6-category report with copy snippets and print styles", () => {
