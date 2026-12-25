@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { analyzeHtml, parseRobotsTxt, scoreAudit } from "../src/audit.js";
+import { analyzeHtml, formatMarkdownReport, generateFixes, parseRobotsTxt, scoreAudit } from "../src/audit.js";
 
 test("parseRobotsTxt detects blocked AI bots and allowed search bots", () => {
   const robots = `
@@ -22,17 +22,20 @@ test("analyzeHtml distinguishes SSR pages from empty JS SPA shells", () => {
   assert.equal(spaRes.ssrReadable, false);
 
   const words = Array.from({ length: 45 }, (_, i) => `word${i}`).join(" ");
-  const ssr = `<html><head><title>Site</title><meta name="description" content="Desc"><link rel="canonical" href="https://a.com"><script type="application/ld+json">{"@type":"Organization","sameAs":["https://x.com/DevBruceWayne"]}</script></head><body><h1>Baslik</h1><p>${words}</p></body></html>`;
+  const ssr = `<html><head><title>Site</title><meta name="description" content="Desc"><link rel="canonical" href="https://a.com"><meta property="og:title" content="OG"><script type="application/ld+json">{"@type":"Organization","sameAs":["https://x.com/DevBruceWayne"]}</script></head><body><h1>Baslik</h1><p>${words}</p></body></html>`;
   const ssrRes = analyzeHtml(ssr);
   assert.equal(ssrRes.ssrReadable, true);
   assert.deepEqual(ssrRes.jsonLdTypes, ["Organization"]);
   assert.equal(ssrRes.hasSameAs, true);
+  assert.equal(ssrRes.ogTitle, "OG");
 });
 
 test("scoreAudit gives 100/100 for fully compliant SEO & GEO site", () => {
   const report = {
     aiFetchStatus: 200,
+    perplexityFetchStatus: 200,
     sitemapStatus: 200,
+    llmsTxtStatus: 200,
     robots: {
       bots: {
         "OAI-SearchBot": "allowed",
@@ -55,4 +58,34 @@ test("scoreAudit gives 100/100 for fully compliant SEO & GEO site", () => {
   const scored = scoreAudit(report);
   assert.equal(scored.score, 100);
   assert.equal(scored.fixes.length, 0);
+});
+
+test("generateFixes and formatMarkdownReport produce valid outputs", () => {
+  const sample = {
+    url: "https://example.com/",
+    pageStatus: 200,
+    aiFetchStatus: 200,
+    perplexityFetchStatus: 200,
+    sitemapStatus: 404,
+    llmsTxtStatus: 404,
+    score: 85,
+    fixes: ["Add sitemap"],
+    robots: { bots: { "OAI-SearchBot": "allowed" } },
+    html: {
+      title: "Example App",
+      description: "Fast app",
+      wordCount: 90,
+      ssrReadable: true,
+      jsonLdTypes: [],
+    },
+  };
+  const fixes = generateFixes(sample);
+  assert.ok(fixes["robots.txt"].includes("OAI-SearchBot"));
+  assert.ok(fixes["sitemap.xml"].includes("https://example.com/"));
+  assert.ok(fixes["llms.txt"].includes("Example App"));
+  assert.ok(fixes["json-ld.html"].includes("application/ld+json"));
+
+  const md = formatMarkdownReport(sample);
+  assert.ok(md.includes("**85/100**"));
+  assert.ok(md.includes("Add sitemap"));
 });

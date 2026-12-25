@@ -76,24 +76,28 @@ function extractFirst(regex, text) {
   return m ? m[1].replace(/\s+/g, " ").trim() : "";
 }
 
+function extractMeta(attrName, attrValue, html) {
+  const esc = attrValue.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return (
+    extractFirst(new RegExp(`<meta[^>]+${attrName}=["']${esc}["'][^>]+content=["']([^"']*)["']`, "i"), html) ||
+    extractFirst(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]+${attrName}=["']${esc}["']`, "i"), html)
+  );
+}
+
 /**
- * Inspect raw HTML for SSR readability, meta tags, canonical, and JSON-LD schema.
+ * Inspect raw HTML for SSR readability, meta tags, canonical, OG tags, and JSON-LD schema.
  * @param {string} html
  */
 export function analyzeHtml(html) {
   const title = extractFirst(/<title[^>]*>([\s\S]*?)<\/title>/i, html);
-  const description =
-    extractFirst(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["']/i, html) ||
-    extractFirst(/<meta[^>]+content=["']([^"']*)["'][^>]+name=["']description["']/i, html);
-  const robotsMeta =
-    extractFirst(/<meta[^>]+name=["']robots["'][^>]+content=["']([^"']*)["']/i, html) ||
-    extractFirst(/<meta[^>]+content=["']([^"']*)["'][^>]+name=["']robots["']/i, html);
+  const description = extractMeta("name", "description", html);
+  const robotsMeta = extractMeta("name", "robots", html);
   const canonical =
     extractFirst(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']*)["']/i, html) ||
     extractFirst(/<link[^>]+href=["']([^"']*)["'][^>]+rel=["']canonical["']/i, html);
-  const ogTitle =
-    extractFirst(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']*)["']/i, html) ||
-    extractFirst(/<meta[^>]+content=["']([^"']*)["'][^>]+property=["']og:title["']/i, html);
+  const ogTitle = extractMeta("property", "og:title", html);
+  const ogDescription = extractMeta("property", "og:description", html);
+  const ogImage = extractMeta("property", "og:image", html);
 
   const h1Matches = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/gi)].map((m) =>
     m[1].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim()
@@ -128,6 +132,8 @@ export function analyzeHtml(html) {
     noindex: /noindex/i.test(robotsMeta),
     canonical,
     ogTitle,
+    ogDescription,
+    ogImage,
     h1Count: h1Matches.length,
     firstH1: h1Matches[0] || "",
     wordCount,
@@ -155,10 +161,15 @@ export function scoreAudit(report) {
     fixes.push(`robots.txt icinde su arama botlarini ac: ${blockedSearchBots.join(", ")}`);
   }
 
-  if (report.aiFetchStatus === 200) {
+  if (report.aiFetchStatus === 200 && (report.perplexityFetchStatus === undefined || report.perplexityFetchStatus === 200)) {
     score += 15;
   } else {
-    fixes.push(`OAI-SearchBot istegi HTTP ${report.aiFetchStatus || "ERR"} dondu; WAF/Cloudflare kuralini kontrol et.`);
+    if (report.aiFetchStatus !== 200) {
+      fixes.push(`OAI-SearchBot istegi HTTP ${report.aiFetchStatus || "ERR"} dondu; WAF/Cloudflare kuralini kontrol et.`);
+    }
+    if (report.perplexityFetchStatus !== undefined && report.perplexityFetchStatus !== 200) {
+      fixes.push(`PerplexityBot istegi HTTP ${report.perplexityFetchStatus || "ERR"} dondu; WAF/Cloudflare kuralini kontrol et.`);
+    }
   }
 
   if (report.html?.ssrReadable && !report.html?.noindex) {
@@ -189,7 +200,70 @@ export function scoreAudit(report) {
   else fixes.push("/sitemap.xml bulunamadi veya erisilemiyor.");
   score += tech;
 
+  if (report.llmsTxtStatus !== undefined && report.llmsTxtStatus !== 200) {
+    fixes.push("Opsiyonel onerilen: AI ajanlari icin kok dizine /llms.txt ekle.");
+  }
+
   return { score, fixes };
+}
+
+/**
+ * Generate ready-to-use robots.txt, sitemap.xml, llms.txt, and JSON-LD snippets.
+ * @param {object} report
+ */
+export function generateFixes(report) {
+  const origin = new URL(report.url).origin;
+  const siteName = report.html?.title || new URL(report.url).hostname;
+  const desc = report.html?.description || `${siteName} official website.`;
+  const today = new Date().toISOString().slice(0, 10);
+
+  return {
+    "robots.txt": `User-agent: *\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Claude-SearchBot\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`,
+    "sitemap.xml": `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${origin}/</loc>\n    <lastmod>${today}</lastmod>\n    <priority>1.0</priority>\n  </url>\n</urlset>\n`,
+    "llms.txt": `# ${siteName}\n\n> ${desc}\n\n## Key Pages\n- [Home](${origin}/): Main overview and product details.\n`,
+    "json-ld.html": `<link rel="canonical" href="${origin}/" />\n<script type="application/ld+json">\n${JSON.stringify(
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: siteName,
+        url: `${origin}/`,
+        description: desc,
+        sameAs: [],
+      },
+      null,
+      2
+    )}\n</script>\n`,
+  };
+}
+
+/**
+ * Format an audit report as shareable Markdown.
+ * @param {object} result
+ */
+export function formatMarkdownReport(result) {
+  const botLines = Object.entries(result.robots?.bots || {})
+    .map(([bot, status]) => `- **${bot}:** \`${status}\``)
+    .join("\n");
+  const fixLines =
+    result.fixes.length > 0
+      ? result.fixes.map((f) => `- [ ] ${f}`).join("\n")
+      : "- [x] Temel SEO & GEO kontrollerinin tamami gecti.";
+
+  return [
+    `# SEO & GEO Denetim Raporu`,
+    ``,
+    `- **URL:** ${result.url}`,
+    `- **Skor:** **${result.score}/100**`,
+    `- **HTTP Durumları:** Sayfa \`${result.pageStatus}\` | OAI-SearchBot \`${result.aiFetchStatus}\` | PerplexityBot \`${result.perplexityFetchStatus ?? "-"}\` | Sitemap \`${result.sitemapStatus}\` | llms.txt \`${result.llmsTxtStatus ?? "-"}\``,
+    `- **Ham HTML Kelime:** ${result.html.wordCount} | **SSR Okunabilir:** ${result.html.ssrReadable ? "EVET" : "HAYIR"}`,
+    `- **JSON-LD Schema:** ${result.html.jsonLdTypes.length ? result.html.jsonLdTypes.join(", ") : "(yok)"}`,
+    ``,
+    `## AI Bot İzinleri (robots.txt)`,
+    botLines,
+    ``,
+    `## Öncelikli Düzeltmeler`,
+    fixLines,
+  ].join("\n");
 }
 
 async function safeFetch(url, headers = {}) {
@@ -215,11 +289,13 @@ export async function auditSite(targetUrl) {
   const parsed = new URL(normalized);
   const origin = parsed.origin;
 
-  const [pageRes, aiRes, robotsRes, sitemapRes] = await Promise.all([
-    safeFetch(normalized, { "User-Agent": "Mozilla/5.0 (compatible; geo-check/0.1)" }),
+  const [pageRes, aiRes, pplxRes, robotsRes, sitemapRes, llmsRes] = await Promise.all([
+    safeFetch(normalized, { "User-Agent": "Mozilla/5.0 (compatible; geo-check/0.2)" }),
     safeFetch(normalized, { "User-Agent": "OAI-SearchBot/1.0" }),
+    safeFetch(normalized, { "User-Agent": "PerplexityBot/1.0" }),
     safeFetch(`${origin}/robots.txt`),
     safeFetch(`${origin}/sitemap.xml`),
+    safeFetch(`${origin}/llms.txt`),
   ]);
 
   const bots = robotsRes.status === 200 ? parseRobotsTxt(robotsRes.text) : Object.fromEntries(AI_BOTS.map((b) => [b, "allowed"]));
@@ -229,11 +305,13 @@ export async function auditSite(targetUrl) {
     url: normalized,
     pageStatus: pageRes.status,
     aiFetchStatus: aiRes.status,
+    perplexityFetchStatus: pplxRes.status,
     robots: {
       found: robotsRes.status === 200,
       bots,
     },
     sitemapStatus: sitemapRes.status,
+    llmsTxtStatus: llmsRes.status,
     html: htmlReport,
   };
 
