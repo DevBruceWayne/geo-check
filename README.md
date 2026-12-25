@@ -19,6 +19,14 @@ npm i -D github:DevBruceWayne/geo-check
 
 # Audit your local codebase (Next.js, Vite SPA, Astro, Static) before deploying
 npx geo-check --project . --html ./geo-audit-report.html
+
+# Auto-create missing robots.txt, sitemap.xml & llms.txt + add "npm run geo:audit"
+npx geo-check --project . --apply --site-url https://mysite.com --init-script
+```
+
+## Crawl Internal Subpages Automatically (`--crawl`)
+```bash
+npx github:DevBruceWayne/geo-check https://mysite.com --crawl 5
 ```
 
 ## Auto-Generate Fixes & Local Maps Pack

@@ -6,13 +6,19 @@ import { join } from "node:path";
 import {
   analyzeHtml,
   detectPlatform,
+  discoverInternalUrls,
   formatMarkdownReport,
   generateFixes,
   generateLocalPack,
   parseRobotsTxt,
   scoreAudit,
 } from "../src/audit.js";
-import { auditLocalProject, renderHtmlAuditReport } from "../src/project.js";
+import {
+  addAuditScriptToPackageJson,
+  applyProjectFixes,
+  auditLocalProject,
+  renderHtmlAuditReport,
+} from "../src/project.js";
 
 test("parseRobotsTxt detects blocked AI bots and allowed search bots", () => {
   const robots = `
@@ -134,7 +140,24 @@ test("auditLocalProject scans a codebase and renderHtmlAuditReport generates sta
     assert.ok(htmlReport.includes("AI Crawler Access"));
     assert.ok(htmlReport.includes("copySnip("));
     assert.ok(htmlReport.includes("@media print"));
+
+    const applied = applyProjectFixes(dir, { siteUrl: "https://demo.dev" });
+    assert.equal(applied.created.length, 3);
+    assert.equal(applied.skipped.length, 0);
+
+    // Re-running without force preserves existing files
+    const secondRun = applyProjectFixes(dir, { siteUrl: "https://demo.dev" });
+    assert.equal(secondRun.created.length, 0);
+    assert.equal(secondRun.skipped.length, 3);
+
+    assert.equal(addAuditScriptToPackageJson(dir), true);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("discoverInternalUrls extracts same-origin page links and ignores assets", () => {
+  const html = '<a href="/pricing">Pricing</a><a href="/logo.png">Img</a><a href="https://other.com/x">Out</a><a href="/about">About</a>';
+  const urls = discoverInternalUrls(html, "https://mysite.com/", 5);
+  assert.deepEqual(urls, ["https://mysite.com/pricing", "https://mysite.com/about"]);
 });

@@ -2,13 +2,20 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { auditSite, formatMarkdownReport, generateFixes, generateLocalPack } from "../src/audit.js";
-import { auditLocalProject, renderHtmlAuditReport } from "../src/project.js";
+import {
+  addAuditScriptToPackageJson,
+  applyProjectFixes,
+  auditLocalProject,
+  renderHtmlAuditReport,
+} from "../src/project.js";
 
 const args = process.argv.slice(2);
 const asJson = args.includes("--json");
 const asMd = args.includes("--md");
 const withFix = args.includes("--fix");
 const withLocal = args.includes("--local");
+const withApply = args.includes("--apply");
+const withInitScript = args.includes("--init-script");
 
 function getFlagValue(flag) {
   const idx = args.indexOf(flag);
@@ -18,12 +25,15 @@ function getFlagValue(flag) {
 const outDir = getFlagValue("--out-dir");
 const projectDir = getFlagValue("--project");
 const htmlOut = getFlagValue("--html");
+const siteUrl = getFlagValue("--site-url");
+const crawlRaw = getFlagValue("--crawl");
+const crawlLimit = crawlRaw ? Math.max(0, Number(crawlRaw)) : 0;
 const lang = getFlagValue("--lang") === "tr" ? "tr" : "en";
 const minScoreRaw = getFlagValue("--min-score");
 const minScore = minScoreRaw ? Number(minScoreRaw) : null;
 
 const skipIndices = new Set();
-for (const flag of ["--out-dir", "--lang", "--min-score", "--project", "--html"]) {
+for (const flag of ["--out-dir", "--lang", "--min-score", "--project", "--html", "--site-url", "--crawl"]) {
   const idx = args.indexOf(flag);
   if (idx !== -1) skipIndices.add(idx + 1);
 }
@@ -34,11 +44,15 @@ if ((targets.length === 0 && !projectDir) || args.includes("--help") || args.inc
 
 Usage:
   npx github:DevBruceWayne/geo-check <url...> [options]
-  npx github:DevBruceWayne/geo-check --project <dir> [--html <report.html>]
+  npx github:DevBruceWayne/geo-check --project <dir> [options]
 
 Options:
   --project <dir>      Audit a local codebase (Next.js, Vite SPA, Astro, Static) before deploy
-  --html <file.html>   Write a standalone Developer HTML Audit Report
+  --apply              Safely write missing robots.txt, sitemap.xml & llms.txt into project
+  --site-url <url>     Canonical site URL used when generating files with --apply
+  --init-script        Add "geo:audit" npm script to package.json
+  --crawl <n>          Discover & audit up to N internal pages from the start URL
+  --html <file.html>   Write a standalone editorial HTML Developer Audit Report
   --fix                Generate ready-to-paste robots.txt, sitemap.xml, llms.txt & JSON-LD
   --local              Generate LocalBusiness JSON-LD & Google/Bing/Yandex Maps checklist
   --out-dir <dir>      Write generated --fix / --local files to a directory
@@ -50,6 +64,24 @@ Options:
 }
 
 if (projectDir) {
+  if (withApply) {
+    const applied = applyProjectFixes(projectDir, { siteUrl: siteUrl || "https://example.com" });
+    console.log(
+      lang === "tr"
+        ? `Eksik dosyalar yazildi (${applied.created.length} olusturuldu, ${applied.skipped.length} mevcut dosya korundu):`
+        : `Applied fixes (${applied.created.length} created, ${applied.skipped.length} existing preserved):`
+    );
+    for (const f of applied.created) console.log(`  [+] ${f}`);
+  }
+  if (withInitScript) {
+    const ok = addAuditScriptToPackageJson(projectDir);
+    console.log(
+      ok
+        ? 'Added "geo:audit" script to package.json'
+        : "No package.json found; skipped --init-script"
+    );
+  }
+
   const proj = auditLocalProject(projectDir, lang);
   if (htmlOut) {
     mkdirSync(dirname(htmlOut), { recursive: true });
@@ -73,7 +105,17 @@ if (projectDir) {
   process.exit(0);
 }
 
-const results = await Promise.all(targets.map((url) => auditSite(url, lang)));
+let results = await Promise.all(targets.map((url) => auditSite(url, lang)));
+
+if (crawlLimit > 0 && results.length > 0) {
+  const extraUrls = (results[0].internalUrls || [])
+    .filter((u) => !targets.includes(u))
+    .slice(0, crawlLimit);
+  if (extraUrls.length > 0) {
+    const extraResults = await Promise.all(extraUrls.map((url) => auditSite(url, lang)));
+    results = [...results, ...extraResults];
+  }
+}
 
 if (htmlOut) {
   mkdirSync(dirname(htmlOut), { recursive: true });

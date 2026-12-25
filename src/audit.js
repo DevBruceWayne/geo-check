@@ -179,6 +179,37 @@ export function analyzeHtml(html) {
 }
 
 /**
+ * Extract unique same-origin internal page URLs from raw HTML.
+ * @param {string} html
+ * @param {string} baseUrl
+ * @param {number} limit
+ * @returns {string[]}
+ */
+export function discoverInternalUrls(html, baseUrl, limit = 5) {
+  const origin = new URL(baseUrl).origin;
+  const seen = new Set([new URL(baseUrl).href]);
+  const found = [];
+
+  for (const m of html.matchAll(/<a[^>]+href=["']([^"'#?]+)["']/gi)) {
+    const raw = m[1].trim();
+    if (!raw || raw.startsWith("mailto:") || raw.startsWith("tel:") || raw.startsWith("javascript:")) continue;
+    try {
+      const resolved = new URL(raw, origin);
+      if (resolved.origin !== origin) continue;
+      if (/\.(png|jpe?g|gif|svg|webp|ico|css|js|pdf|zip|xml|txt)$/i.test(resolved.pathname)) continue;
+      if (!seen.has(resolved.href)) {
+        seen.add(resolved.href);
+        found.push(resolved.href);
+        if (found.length >= limit) break;
+      }
+    } catch {
+      // ignore invalid href
+    }
+  }
+  return found;
+}
+
+/**
  * Score an audit report from 0 to 100 and emit actionable, platform-aware fixes.
  * @param {object} report
  * @param {"en" | "tr"} lang
@@ -447,6 +478,7 @@ export async function auditSite(targetUrl, lang = "en") {
     sitemapStatus: sitemapRes.status,
     llmsTxtStatus: llmsRes.status,
     html: htmlReport,
+    internalUrls: discoverInternalUrls(pageRes.text || "", normalized, 10),
   };
 
   return { ...report, ...scoreAudit(report, lang) };

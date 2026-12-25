@@ -2,7 +2,7 @@
  * Local project codebase scanner & standalone HTML Developer Audit Report generator.
  */
 
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { analyzeHtml, generateFixes, parseRobotsTxt } from "./audit.js";
 
@@ -261,6 +261,53 @@ export function auditLocalProject(projectDir, lang = "en") {
     entryFile: htmlPath || layoutPath || null,
     findings,
   };
+}
+
+/**
+ * Safely apply missing robots.txt, sitemap.xml, and llms.txt into a local project.
+ * Never overwrites existing files unless force=true.
+ * @param {string} projectDir
+ * @param {{ siteUrl?: string, force?: boolean }} opts
+ * @returns {{ targetDir: string, created: string[], skipped: string[] }}
+ */
+export function applyProjectFixes(projectDir, opts = {}) {
+  const root = resolve(projectDir);
+  const proj = auditLocalProject(root);
+  const targetDir = existsSync(join(root, "public")) ? join(root, "public") : root;
+  mkdirSync(targetDir, { recursive: true });
+
+  const siteUrl = opts.siteUrl || "https://example.com";
+  const generated = generateFixes({
+    url: siteUrl,
+    html: { title: proj.name || "Site", description: `${proj.name || "Site"} official website.` },
+  });
+
+  const created = [];
+  const skipped = [];
+  for (const fileName of ["robots.txt", "sitemap.xml", "llms.txt"]) {
+    const dest = join(targetDir, fileName);
+    if (existsSync(dest) && !opts.force) {
+      skipped.push(dest);
+    } else {
+      writeFileSync(dest, generated[fileName], "utf8");
+      created.push(dest);
+    }
+  }
+  return { targetDir, created, skipped };
+}
+
+/**
+ * Add "geo:audit" script to package.json if present.
+ * @param {string} projectDir
+ */
+export function addAuditScriptToPackageJson(projectDir) {
+  const pkgPath = join(resolve(projectDir), "package.json");
+  if (!existsSync(pkgPath)) return false;
+  const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+  pkg.scripts = pkg.scripts || {};
+  pkg.scripts["geo:audit"] = "geo-check --project . --html ./geo-audit-report.html";
+  writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`, "utf8");
+  return true;
 }
 
 function buildCategories(report) {
