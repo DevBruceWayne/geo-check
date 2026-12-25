@@ -285,7 +285,7 @@ function buildCategories(report) {
 }
 
 /**
- * Render a standalone, executive-grade HTML Developer Audit Report with copy-paste fixes & print PDF support.
+ * Render a standalone, Swiss/editorial-grade HTML Developer Audit Report (zero AI-slop dark neon).
  * @param {object} report
  * @param {"en" | "tr"} lang
  */
@@ -295,26 +295,25 @@ export function renderHtmlAuditReport(report, lang = "en") {
   const targetLabel = isProject ? report.projectDir : report.url;
   const score = report.score ?? 0;
   const grade = score >= 90 ? "A+" : score >= 80 ? "A" : score >= 65 ? "B" : score >= 50 ? "C" : "D";
-  const scoreColor = score >= 80 ? "#10B981" : score >= 60 ? "#F59E0B" : "#EF4444";
+  const scoreColor = score >= 80 ? "#0F766E" : score >= 60 ? "#B45309" : "#B91C1C";
   const cats = buildCategories(report);
 
   const syntheticUrl = isProject ? "https://example.com/" : report.url;
   const snippets = generateFixes({ url: syntheticUrl, html: report.html || { title: report.name || "Site" } });
 
-  const catCards = [
+  const catRows = [
     [tr ? "AI Bot Erişimi" : "AI Crawler Access", cats.crawlers],
     [tr ? "No-JS Okunabilirlik" : "No-JS Readability", cats.readability],
     [tr ? "Yapısal Veri (Schema)" : "Structured Data", cats.schema],
     [tr ? "Teknik & llms.txt" : "Technical & llms.txt", cats.technical],
   ]
-    .map(([label, c]) => {
-      const pct = Math.round((c.score / c.max) * 100);
-      return `
-      <div class="cat-card">
-        <div class="cat-top"><span>${escapeHtml(label)}</span><strong>${c.score}/${c.max}</strong></div>
-        <div class="bar"><div class="fill" style="width:${pct}%"></div></div>
-      </div>`;
-    })
+    .map(
+      ([label, c]) => `
+      <div class="cat-cell">
+        <div class="cat-lbl">${escapeHtml(label)}</div>
+        <div class="cat-val">${c.score}<span class="cat-max">/${c.max}</span></div>
+      </div>`
+    )
     .join("\n");
 
   const rows = isProject
@@ -324,9 +323,9 @@ export function renderHtmlAuditReport(report, lang = "en") {
           ? `<div class="snip-wrap"><div class="snip-bar"><span>${escapeHtml(f.snippetKey)}</span><button onclick="copySnip(${idx})">${tr ? "Kopyala" : "Copy"}</button></div><pre id="snip-${idx}">${escapeHtml(snippet)}</pre></div>`
           : "";
         return `
-      <div class="finding ${escapeHtml(f.severity)}">
-        <div class="f-head">
-          <span class="sev">${escapeHtml(f.severity.toUpperCase())}</span>
+      <div class="finding">
+        <div class="f-meta">
+          <span class="sev sev-${escapeHtml(f.severity)}">${escapeHtml(f.severity.toUpperCase())}</span>
           <code class="path">${escapeHtml(f.file)}</code>
         </div>
         <div class="f-issue">${escapeHtml(f.issue)}</div>
@@ -336,14 +335,14 @@ export function renderHtmlAuditReport(report, lang = "en") {
       })
     : (report.fixes || []).map(
         (fix) => `
-      <div class="finding medium">
-        <div class="f-head"><span class="sev">ACTION</span></div>
+      <div class="finding">
+        <div class="f-meta"><span class="sev sev-medium">ACTION</span></div>
         <div class="f-issue">${escapeHtml(fix)}</div>
       </div>`
       );
 
   const emptyState = `<div class="ok-box">${
-    tr ? "Harika! Temel SEO & GEO kontrollerinin tamamı geçti." : "All core SEO & GEO checks passed."
+    tr ? "Tüm temel SEO & GEO kontrolleri geçti." : "All core SEO & GEO checks passed."
   }</div>`;
 
   return `<!doctype html>
@@ -354,81 +353,199 @@ export function renderHtmlAuditReport(report, lang = "en") {
 <title>geo-check Audit Report — ${escapeHtml(targetLabel)}</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #0B0B0E; color: #F4F4F5; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; padding: 48px 20px; line-height: 1.5; }
-  main { max-width: 900px; margin: 0 auto; }
-  .top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 24px; border-bottom: 1px solid #24242C; margin-bottom: 28px; gap: 20px; flex-wrap: wrap; }
-  .eyebrow { font-family: "SF Mono", Menlo, monospace; font-size: 12px; color: #A1A1AA; letter-spacing: 0.12em; text-transform: uppercase; }
-  h1 { font-size: 26px; margin-top: 6px; word-break: break-all; }
-  .score-box { background: #141419; border: 1px solid #272730; border-radius: 16px; padding: 16px 24px; text-align: center; min-width: 140px; }
-  .score-val { font-size: 36px; font-weight: 800; color: ${scoreColor}; }
-  .score-lbl { font-family: "SF Mono", Menlo, monospace; font-size: 12px; color: #A1A1AA; }
-  .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 28px; }
-  .cat-card { background: #141419; border: 1px solid #24242C; border-radius: 12px; padding: 14px 16px; }
-  .cat-top { display: flex; justify-content: space-between; font-size: 13px; color: #D4D4D8; margin-bottom: 10px; }
-  .bar { height: 6px; background: #27272F; border-radius: 999px; overflow: hidden; }
-  .fill { height: 100%; background: #10B981; border-radius: 999px; }
-  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 28px; }
-  .meta-card { background: #141419; border: 1px solid #24242C; border-radius: 12px; padding: 14px 16px; }
-  .m-k { font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #71717A; text-transform: uppercase; }
-  .m-v { font-size: 15px; font-weight: 600; margin-top: 4px; color: #E4E4E7; }
-  h2 { font-size: 15px; font-family: "SF Mono", Menlo, monospace; color: #A1A1AA; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px; }
-  .finding { background: #141419; border: 1px solid #272730; border-left: 4px solid #F59E0B; border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; }
-  .finding.high { border-left-color: #EF4444; }
-  .finding.low { border-left-color: #3B82F6; }
-  .f-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
-  .sev { font-family: "SF Mono", Menlo, monospace; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #27272A; }
-  .path { font-family: "SF Mono", Menlo, monospace; font-size: 12px; color: #A1A1AA; }
-  .f-issue { font-size: 15px; font-weight: 600; color: #FAFAFA; }
-  .f-fix { font-size: 14px; color: #A1A1AA; margin-top: 4px; }
-  .snip-wrap { margin-top: 12px; background: #0C0C10; border: 1px solid #25252E; border-radius: 10px; overflow: hidden; }
-  .snip-bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; background: #17171D; border-bottom: 1px solid #25252E; font-family: "SF Mono", Menlo, monospace; font-size: 12px; color: #A1A1AA; }
-  .snip-bar button { background: #27272F; color: #F4F4F5; border: 1px solid #3F3F46; border-radius: 6px; padding: 3px 10px; font-size: 11px; cursor: pointer; }
-  .snip-wrap pre { padding: 12px; font-family: "SF Mono", Menlo, monospace; font-size: 12px; color: #D4D4D8; overflow-x: auto; }
-  .ok-box { background: rgba(16, 185, 129, 0.1); border: 1px solid #10B981; color: #34D399; padding: 18px; border-radius: 12px; font-weight: 600; }
-  footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid #24242C; font-family: "SF Mono", Menlo, monospace; font-size: 12px; color: #71717A; display: flex; justify-content: space-between; }
+  body {
+    background: #F4F0E8;
+    color: #161514;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    padding: 52px 24px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 880px; margin: 0 auto; }
+  .eyebrow {
+    display: flex;
+    justify-content: space-between;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #6B665E;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #161514;
+    margin-bottom: 22px;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #D8D1C5;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 36px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    word-break: break-all;
+  }
+  .sub-meta {
+    margin-top: 8px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 13px;
+    color: #57534E;
+  }
+  .score-box { text-align: right; flex-shrink: 0; }
+  .score-val {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 46px;
+    font-weight: 700;
+    line-height: 1;
+    color: ${scoreColor};
+  }
+  .score-lbl {
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    color: #6B665E;
+    margin-top: 4px;
+  }
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 1px solid #D8D1C5;
+    background: #FAF8F3;
+    border-radius: 10px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .cat-cell {
+    padding: 16px 18px;
+    border-right: 1px solid #E5DFD3;
+  }
+  .cat-cell:last-child { border-right: none; }
+  .cat-lbl { font-size: 12px; color: #6B665E; margin-bottom: 6px; }
+  .cat-val { font-size: 22px; font-weight: 700; color: #161514; font-variant-numeric: tabular-nums; }
+  .cat-max { font-size: 14px; font-weight: 400; color: #78716C; }
+  h2 {
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #6B665E;
+    margin-bottom: 14px;
+  }
+  .finding {
+    background: #FAF8F3;
+    border: 1px solid #DDD6C9;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+  }
+  .f-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .sev {
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid #D6D3D1;
+    background: #F4F0E8;
+    color: #292524;
+  }
+  .sev-high { border-color: #FECACA; background: #FEF2F2; color: #991B1B; }
+  .sev-medium { border-color: #FDE68A; background: #FFFBEB; color: #92400E; }
+  .sev-low { border-color: #BFDBFE; background: #EFF6FF; color: #1E40AF; }
+  .path { font-family: "SF Mono", Menlo, monospace; font-size: 12px; color: #57534E; }
+  .f-issue { font-size: 16px; font-weight: 700; color: #161514; }
+  .f-fix { font-size: 14px; color: #44403C; margin-top: 4px; }
+  .snip-wrap {
+    margin-top: 12px;
+    background: #18181B;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .snip-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 12px;
+    background: #27272A;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    color: #D4D4D8;
+  }
+  .snip-bar button {
+    background: #3F3F46;
+    color: #FAFAFA;
+    border: none;
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .snip-wrap pre {
+    padding: 12px 14px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 12.5px;
+    color: #E4E4E7;
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+  .ok-box {
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    color: #065F46;
+    padding: 16px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  footer {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid #D8D1C5;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    color: #6B665E;
+    display: flex;
+    justify-content: space-between;
+  }
+  @media (max-width: 680px) {
+    .cat-grid { grid-template-columns: repeat(2, 1fr); }
+  }
   @media print {
-    body { background: #FFFFFF; color: #111827; padding: 20px; }
-    .score-box, .cat-card, .meta-card, .finding, .snip-wrap { background: #F9FAFB; border-color: #E5E7EB; color: #111827; }
-    .f-issue, .m-v { color: #111827; }
+    body { background: #FFFFFF; padding: 16px; }
     .snip-bar button { display: none; }
   }
 </style>
 </head>
 <body>
   <main>
+    <div class="eyebrow">
+      <span>GEO-CHECK · ${isProject ? "PROJE DENETİM RAPORU" : "CANLI URL DENETİMİ"}</span>
+      <span>${escapeHtml(isProject ? report.stack : (report.platforms || []).join(", "))}</span>
+    </div>
+
     <div class="top">
       <div>
-        <div class="eyebrow">geo-check · ${isProject ? "Developer Project Audit" : "Live URL Audit"}</div>
-        <h1>${escapeHtml(targetLabel)}</h1>
+        <h1>${escapeHtml(isProject ? report.name : targetLabel)}</h1>
+        <div class="sub-meta">${escapeHtml(targetLabel)}</div>
       </div>
       <div class="score-box">
         <div class="score-val">${score}/100</div>
-        <div class="score-lbl">GRADE ${grade}</div>
+        <div class="score-lbl">NOT ${grade}</div>
       </div>
     </div>
 
-    <div class="cat-grid">${catCards}</div>
+    <div class="cat-grid">${catRows}</div>
 
-    <div class="meta-grid">
-      <div class="meta-card"><div class="m-k">Stack</div><div class="m-v">${escapeHtml(
-        isProject ? report.stack : (report.platforms || []).join(", ")
-      )}</div></div>
-      <div class="meta-card"><div class="m-k">robots.txt</div><div class="m-v">${
-        isProject ? (report.robotsFile ? "Present" : "Missing") : report.robots?.found ? "200 OK" : "Missing"
-      }</div></div>
-      <div class="meta-card"><div class="m-k">sitemap.xml</div><div class="m-v">${
-        isProject ? (report.sitemapFile ? "Present" : "Missing") : report.sitemapStatus === 200 ? "200 OK" : "Missing"
-      }</div></div>
-      <div class="meta-card"><div class="m-k">llms.txt</div><div class="m-v">${
-        isProject ? (report.llmsFile ? "Present" : "Missing") : report.llmsTxtStatus === 200 ? "200 OK" : "Missing"
-      }</div></div>
-    </div>
-
-    <h2>${tr ? "Tespitler & Çözümler" : "Findings & Fixes"}</h2>
+    <h2>${tr ? "Tespitler & Hazır Çözümler" : "Findings & Ready Fixes"}</h2>
     ${rows.length > 0 ? rows.join("\n") : emptyState}
 
     <footer>
-      <span>Generated by github.com/DevBruceWayne/geo-check</span>
+      <span>github.com/DevBruceWayne/geo-check</span>
       <span>@DevBruceWayne</span>
     </footer>
   </main>

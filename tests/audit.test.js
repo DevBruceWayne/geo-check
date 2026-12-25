@@ -130,7 +130,6 @@ test("auditLocalProject scans a codebase and renderHtmlAuditReport generates sta
     assert.ok(proj.findings.length >= 3);
 
     const htmlReport = renderHtmlAuditReport(proj, "en");
-    assert.ok(htmlReport.includes("Developer Project Audit"));
     assert.ok(htmlReport.includes("Vite Client-Side SPA"));
     assert.ok(htmlReport.includes("AI Crawler Access"));
     assert.ok(htmlReport.includes("copySnip("));
