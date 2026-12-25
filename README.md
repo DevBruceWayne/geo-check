@@ -9,7 +9,7 @@
 
 Zero-dependency **Full-Stack SEO, GEO, Blog & Backlink Operating System** — CLI, **11-tool stdio MCP server**, **local web studio**, **live GitHub Pages Playground**, **GitHub Action**, **BYOK AI citation checker**, and **9 specialist agent skills** in one package. No monthly SaaS bills, no heavy frameworks, no dependencies.
 
-**[Open Live Playground &rarr;](https://devbrucewayne.github.io/geo-check/)**
+**[Open Live Playground &rarr;](https://devbrucewayne.github.io/geo-check/)** · **[2026 Live Benchmark (18 Sites) &rarr;](BENCHMARKS.md)** · **[HTML Leaderboard &rarr;](https://devbrucewayne.github.io/geo-check/benchmarks.html)**
 
 ![geo-check v3.0 Social Preview](docs/social-preview.png)
 

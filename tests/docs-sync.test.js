@@ -47,3 +47,25 @@ test("GitHub Pages docs/ dogfoods discovery files to 100/100", () => {
   });
   assert.equal(report.score, 100, `Expected docs/ score 100, got ${report.score}: ${JSON.stringify(report.findings)}`);
 });
+
+test("CLI help and 18-site benchmark artifacts stay in sync", () => {
+  const cli = readFileSync(join(REPO_ROOT, "bin", "geo-check.js"), "utf8");
+  assert.match(cli, /9-skill Turkish heritage visibility suite/);
+
+  const sitesPath = join(REPO_ROOT, "benchmarks", "sites.txt");
+  const jsonPath = join(REPO_ROOT, "benchmarks", "latest.json");
+  const mdPath = join(REPO_ROOT, "BENCHMARKS.md");
+  const htmlPath = join(DOCS_DIR, "benchmarks.html");
+
+  for (const p of [sitesPath, jsonPath, mdPath, htmlPath]) {
+    assert.equal(existsSync(p), true, `Missing benchmark artifact: ${p}`);
+  }
+
+  const expectedSites = readFileSync(sitesPath, "utf8")
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith("#"));
+  const dataset = JSON.parse(readFileSync(jsonPath, "utf8"));
+  assert.equal(dataset.results.length, expectedSites.length);
+  assert.equal(expectedSites.length, 18);
+});

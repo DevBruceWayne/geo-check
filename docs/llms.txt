@@ -6,6 +6,7 @@ Install all skills in one line: `npx skills add DevBruceWayne/geo-check`
 
 ## Core Links
 - [Live Playground](https://devbrucewayne.github.io/geo-check/): Interactive browser generator for discovery files, blog blueprints, backlink checklists, prompts, MCP configs, and official specs.
+- [2026 Live Benchmark Leaderboard (18 Sites)](https://devbrucewayne.github.io/geo-check/benchmarks.html): Reproducible geo-check batch audit across 12 global/AI dev platforms and 6 major Turkish brands.
 - [GitHub Repository](https://github.com/DevBruceWayne/geo-check): Source code, CLI, MCP server, GitHub Action, and 9 specialist skills (MIT license, zero runtime dependencies).
 - [v3.1.0 Release Notes](https://github.com/DevBruceWayne/geo-check/releases/tag/v3.1.0): Official primary-source rules engine (`kanun` skill) and 11th MCP tool (`geo_official_rules`).
 - [Full Reference (llms-full.txt)](https://devbrucewayne.github.io/geo-check/llms-full.txt): Expanded Markdown guide covering all 16 subcommands, 11 MCP tools, 9 skills, and 7 official primary sources.

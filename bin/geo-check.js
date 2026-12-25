@@ -172,7 +172,7 @@ function printHelp() {
 
 Subcommands:
   geo-check init [dir] [--site-url <url>] [--apply] [--skill <names>] [--html <file>] [--lang en|tr]
-      Install the 8-skill Turkish heritage visibility suite + geo-visibility router into .claude/skills and .agents/skills.
+      Install the 9-skill Turkish heritage visibility suite + geo-visibility router into .claude/skills and .agents/skills.
 
   geo-check blog [dir] [--site-url <url>] [--audience <text>] [--write-drafts <outDir>] [--lint] [--md] [--json] [--lang en|tr]
       Read the codebase to build a 12-article 4-cluster blog blueprint, scaffold MDX drafts, or lint Markdown for AI citability.

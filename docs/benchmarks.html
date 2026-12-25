@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>geo-check Leaderboard</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #F4F0E8; color: #161514; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; padding: 52px 24px; line-height: 1.5; }
+  main { max-width: 1020px; margin: 0 auto; }
+  .eyebrow { display: flex; justify-content: space-between; font-family: "SF Mono", Menlo, monospace; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #6B665E; padding-bottom: 12px; border-bottom: 2px solid #161514; margin-bottom: 24px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 40px; font-weight: 400; letter-spacing: -0.02em; margin-bottom: 22px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .kpi { background: #FAF8F3; border: 1px solid #D8D1C5; border-radius: 10px; padding: 14px 16px; }
+  .kpi-lbl { font-family: "SF Mono", Menlo, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B665E; margin-bottom: 6px; }
+  .kpi-val { font-family: Georgia, serif; font-size: 28px; font-weight: 700; color: #161514; line-height: 1.1; }
+  .kpi-sub { font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #78716C; margin-top: 4px; word-break: break-all; }
+  table { width: 100%; border-collapse: collapse; background: #FAF8F3; border: 1px solid #D8D1C5; border-radius: 10px; overflow: hidden; }
+  th, td { padding: 12px 14px; border-bottom: 1px solid #E5DFD3; text-align: left; font-size: 13.5px; vertical-align: top; }
+  th { font-family: "SF Mono", Menlo, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B665E; background: #EFECE4; }
+  tr:last-child td { border-bottom: none; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; font-family: "SF Mono", Menlo, monospace; white-space: nowrap; }
+  .rank { font-weight: 700; color: #57534E; }
+  .url { font-weight: 600; word-break: break-all; }
+  .gap { color: #44403C; font-size: 13px; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 4px; border: 1px solid; font-weight: 700; font-size: 12px; }
+  footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #D8D1C5; font-family: "SF Mono", Menlo, monospace; font-size: 12px; color: #6B665E; display: flex; justify-content: space-between; }
+  @media (max-width: 780px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  @media print { body { background: #FFFFFF; padding: 16px; } }
+</style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">
+      <span>GEO-CHECK V3.1.0 · MULTI-SITE LEADERBOARD</span>
+      <span>18 SITES</span>
+    </div>
+    <h1>SEO &amp; AI Visibility Leaderboard</h1>
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-lbl">SITES AUDITED</div>
+        <div class="kpi-val">18</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">AVERAGE SCORE</div>
+        <div class="kpi-val">77/100</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">HIGHEST</div>
+        <div class="kpi-val">96</div>
+        <div class="kpi-sub">https://cloudflare.com</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">LOWEST</div>
+        <div class="kpi-val">30</div>
+        <div class="kpi-sub">https://lovable.dev</div>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th class="num">#</th>
+          <th>URL</th>
+          <th class="num">Score</th>
+          <th class="num">Crawlers</th>
+          <th class="num">Schema</th>
+          <th class="num">AI-Native</th>
+          <th>Top Gap</th>
+        </tr>
+      </thead>
+      <tbody><tr>
+        <td class="num rank">1</td>
+        <td class="url">https://cloudflare.com</td>
+        <td class="num"><span class="pill" style="background:#ECFDF5;color:#065F46;border-color:#A7F3D0;">96/100</span></td>
+        <td class="num">20/20</td>
+        <td class="num">15/15</td>
+        <td class="num">11/15</td>
+        <td class="gap">Missing /.well-known/agent-card.json discovery descriptor.</td>
+      </tr>
+<tr>
+        <td class="num rank">2</td>
+        <td class="url">https://ikas.com</td>
+        <td class="num"><span class="pill" style="background:#ECFDF5;color:#065F46;border-color:#A7F3D0;">92/100</span></td>
+        <td class="num">20/20</td>
+        <td class="num">15/15</td>
+        <td class="num">7/15</td>
+        <td class="gap">Missing /llms-full.txt expanded AI context file.</td>
+      </tr>
+<tr>
+        <td class="num rank">3</td>
+        <td class="url">https://supabase.com</td>
+        <td class="num"><span class="pill" style="background:#ECFDF5;color:#065F46;border-color:#A7F3D0;">91/100</span></td>
+        <td class="num">20/20</td>
+        <td class="num">15/15</td>
+        <td class="num">11/15</td>
+        <td class="gap">Missing /.well-known/agent-card.json discovery descriptor.</td>
+      </tr>
+<tr>
+        <td class="num rank">4</td>
+        <td class="url">https://www.enuygun.com</td>
+        <td class="num"><span class="pill" style="background:#ECFDF5;color:#065F46;border-color:#A7F3D0;">91/100</span></td>
+        <td class="num">20/20</td>
+        <td class="num">15/15</td>
+        <td class="num">11/15</td>
+        <td class="gap">Missing /llms-full.txt expanded AI context file.</td>
+      </tr>
+<tr>
+        <td class="num rank">5</td>
+        <td class="url">https://cursor.com</td>
+        <td class="num"><span class="pill" style="background:#ECFDF5;color:#065F46;border-color:#A7F3D0;">87/100</span></td>
+        <td class="num">20/20</td>
+        <td class="num">15/15</td>
+        <td class="num">7/15</td>
+        <td class="gap">/llms-full.txt returned HTML (SPA soft-404 HTTP 200); serve real Markdown content.</td>
+      </tr>
+<tr>
+        <td class="num rank">6</td>
+        <td class="url">https://stripe.com</td>
+        <td class="num"><span class="pill" style="background:#ECFDF5;color:#065F46;border-color:#A7F3D0;">87/100</span></td>
+        <td class="num">20/20</td>
+        <td class="num">15/15</td>
+        <td class="num">7/15</td>
+        <td class="gap">Missing /llms-full.txt expanded AI context file.</td>
+      </tr>
+<tr>
+        <td class="num rank">7</td>
+        <td class="url">https://vercel.com</td>
+        <td class="num"><span class="pill" style="background:#ECFDF5;color:#065F46;border-color:#A7F3D0;">87/100</span></td>
+        <td class="num">20/20</td>
+        <td class="num">15/15</td>
+        <td class="num">7/15</td>
+        <td class="gap">Missing /llms-full.txt expanded AI context file.</td>
+      </tr>
+<tr>
+        <td class="num rank">8</td>
+        <td class="url">https://www.obilet.com</td>
+        <td class="num"><span class="pill" style="background:#ECFDF5;color:#065F46;border-color:#A7F3D0;">85/100</span></td>
+        <td class="num">20/20</td>
+        <td class="num">15/15</td>
+        <td class="num">0/15</td>
+        <td class="gap">Missing /llms.txt for AI agents (generate with geo-check fix).</td>
+      </tr>
+<tr>
+        <td class="num rank">9</td>
+        <td class="url">https://anthropic.com</td>
+        <td class="num"><span class="pill" style="background:#FFFBEB;color:#92400E;border-color:#FDE68A;">80/100</span></td>
+        <td class="num">20/20</td>
+        <td class="num">15/15</td>
+        <td class="num">0/15</td>
+        <td class="gap">Missing /llms.txt for AI agents (generate with geo-check fix).</td>
+      </tr>
+<tr>
+        <td class="num rank">10</td>
+        <td class="url">https://github.com</td>
+        <td class="num"><span class="pill" style="background:#FFFBEB;color:#92400E;border-color:#FDE68A;">76/100</span></td>
+        <td class="num">20/20</td>
+        <td class="num">0/15</td>
+        <td class="num">11/15</td>
+        <td class="gap">Add Organization or SoftwareApplication JSON-LD schema to the page.</td>
+      </tr>
+<tr>
+        <td class="num rank">11</td>
+        <td class="url">https://shopify.com</td>
+        <td class="num"><span class="pill" style="background:#FFFBEB;color:#92400E;border-color:#FDE68A;">76/100</span></td>
+        <td class="num">20/20</td>
+        <td class="num">0/15</td>
+        <td class="num">11/15</td>
+        <td class="gap">Add Organization or SoftwareApplication JSON-LD schema to the page.</td>
+      </tr>
+<tr>
+        <td class="num rank">12</td>
+        <td class="url">https://figma.com</td>
+        <td class="num"><span class="pill" style="background:#FFFBEB;color:#92400E;border-color:#FDE68A;">75/100</span></td>
+        <td class="num">10/20</td>
+        <td class="num">15/15</td>
+        <td class="num">0/15</td>
+        <td class="gap">Allow search crawlers in robots.txt: OAI-SearchBot, PerplexityBot, Claude-SearchBot</td>
+      </tr>
+<tr>
+        <td class="num rank">13</td>
+        <td class="url">https://linear.app</td>
+        <td class="num"><span class="pill" style="background:#FFFBEB;color:#92400E;border-color:#FDE68A;">72/100</span></td>
+        <td class="num">20/20</td>
+        <td class="num">0/15</td>
+        <td class="num">7/15</td>
+        <td class="gap">Add Organization or SoftwareApplication JSON-LD schema to the page.</td>
+      </tr>
+<tr>
+        <td class="num rank">14</td>
+        <td class="url">https://openai.com</td>
+        <td class="num"><span class="pill" style="background:#FFFBEB;color:#92400E;border-color:#FDE68A;">70/100</span></td>
+        <td class="num">20/20</td>
+        <td class="num">0/15</td>
+        <td class="num">0/15</td>
+        <td class="gap">Add Organization or SoftwareApplication JSON-LD schema to the page.</td>
+      </tr>
+<tr>
+        <td class="num rank">15</td>
+        <td class="url">https://www.migros.com.tr</td>
+        <td class="num"><span class="pill" style="background:#FFFBEB;color:#92400E;border-color:#FDE68A;">67/100</span></td>
+        <td class="num">20/20</td>
+        <td class="num">0/15</td>
+        <td class="num">7/15</td>
+        <td class="gap">Add Organization or SoftwareApplication JSON-LD schema to the page.</td>
+      </tr>
+<tr>
+        <td class="num rank">16</td>
+        <td class="url">https://www.hepsiburada.com</td>
+        <td class="num"><span class="pill" style="background:#FFFBEB;color:#92400E;border-color:#FDE68A;">66/100</span></td>
+        <td class="num">10/20</td>
+        <td class="num">15/15</td>
+        <td class="num">0/15</td>
+        <td class="gap">OAI-SearchBot returned HTTP 403.</td>
+      </tr>
+<tr>
+        <td class="num rank">17</td>
+        <td class="url">https://www.iyzico.com</td>
+        <td class="num"><span class="pill" style="background:#FFFBEB;color:#92400E;border-color:#FDE68A;">66/100</span></td>
+        <td class="num">20/20</td>
+        <td class="num">0/15</td>
+        <td class="num">0/15</td>
+        <td class="gap">Add Organization or SoftwareApplication JSON-LD schema to the page.</td>
+      </tr>
+<tr>
+        <td class="num rank">18</td>
+        <td class="url">https://lovable.dev</td>
+        <td class="num"><span class="pill" style="background:#FEF2F2;color:#991B1B;border-color:#FECACA;">30/100</span></td>
+        <td class="num">10/20</td>
+        <td class="num">0/15</td>
+        <td class="num">7/15</td>
+        <td class="gap">OAI-SearchBot returned HTTP 403 (Add an exception in Cloudflare Security -&gt; Bots).</td>
+      </tr></tbody>
+    </table>
+    <footer>
+      <span>github.com/DevBruceWayne/geo-check</span>
+      <span>@DevBruceWayne</span>
+    </footer>
+  </main>
+</body>
+</html>
