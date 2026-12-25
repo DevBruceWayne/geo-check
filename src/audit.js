@@ -1,14 +1,21 @@
 /**
- * Core SEO & GEO (AI Search Visibility) audit logic — zero external dependencies.
+ * Core SEO & GEO (AI Search Visibility) live URL audit engine — zero external dependencies.
  */
+
+export { generateFixes, generateLocalPack } from "./generators.js";
+export { formatMarkdownReport } from "./report.js";
 
 export const AI_BOTS = [
   "OAI-SearchBot",
   "GPTBot",
+  "ChatGPT-User",
   "PerplexityBot",
   "Claude-SearchBot",
   "ClaudeBot",
+  "Applebot-Extended",
+  "Google-Extended",
   "Googlebot",
+  "Bingbot",
 ];
 
 /**
@@ -107,7 +114,7 @@ export function detectPlatform(html, headers = {}) {
 }
 
 /**
- * Inspect raw HTML for SSR readability, meta tags, canonical, OG tags, citability, and JSON-LD schema.
+ * Inspect raw HTML for SSR readability, meta tags, canonical, OG/Twitter tags, citability, and JSON-LD schema.
  * @param {string} html
  */
 export function analyzeHtml(html) {
@@ -120,6 +127,7 @@ export function analyzeHtml(html) {
   const ogTitle = extractMeta("property", "og:title", html);
   const ogDescription = extractMeta("property", "og:description", html);
   const ogImage = extractMeta("property", "og:image", html);
+  const twitterCard = extractMeta("name", "twitter:card", html);
 
   const h1Matches = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/gi)].map((m) =>
     m[1].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim()
@@ -128,8 +136,7 @@ export function analyzeHtml(html) {
     m[1].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim()
   );
   const questionHeadings = headingMatches.filter((h) => h.includes("?")).length;
-  const listOrTableCount =
-    (html.match(/<(ul|ol|table)\b/gi) || []).length;
+  const listOrTableCount = (html.match(/<(ul|ol|table)\b/gi) || []).length;
 
   const imgTags = [...html.matchAll(/<img\b[^>]*>/gi)].map((m) => m[0]);
   const imgsWithAlt = imgTags.filter((tag) => /\balt=["'][^"']+["']/i.test(tag)).length;
@@ -165,6 +172,7 @@ export function analyzeHtml(html) {
     ogTitle,
     ogDescription,
     ogImage,
+    twitterCard,
     h1Count: h1Matches.length,
     firstH1: h1Matches[0] || "",
     questionHeadings,
@@ -210,22 +218,23 @@ export function discoverInternalUrls(html, baseUrl, limit = 5) {
 }
 
 /**
- * Score an audit report from 0 to 100 and emit actionable, platform-aware fixes.
+ * Score an audit report across 6 transparent categories totaling 100 points.
  * @param {object} report
  * @param {"en" | "tr"} lang
  */
 export function scoreAudit(report, lang = "en") {
-  let score = 0;
   const fixes = [];
   const tr = lang === "tr";
   const platforms = report.platforms || [];
 
+  // 1. AI Crawler & WAF Access (20 pts)
+  let crawlerPts = 0;
   const bots = report.robots?.bots || {};
   const blockedSearchBots = ["OAI-SearchBot", "PerplexityBot", "Claude-SearchBot", "Googlebot"].filter(
     (b) => bots[b] === "blocked"
   );
   if (blockedSearchBots.length === 0) {
-    score += 25;
+    crawlerPts += 10;
   } else {
     fixes.push(
       tr
@@ -234,32 +243,44 @@ export function scoreAudit(report, lang = "en") {
     );
   }
 
-  if (report.aiFetchStatus === 200 && (report.perplexityFetchStatus === undefined || report.perplexityFetchStatus === 200)) {
-    score += 15;
+  const aiOk = report.aiFetchStatus === 200;
+  const pplxOk = report.perplexityFetchStatus === undefined || report.perplexityFetchStatus === 200;
+  const claudeOk = report.claudeFetchStatus === undefined || report.claudeFetchStatus === 200;
+  if (aiOk && pplxOk && claudeOk) {
+    crawlerPts += 10;
   } else {
     const cfHint = platforms.includes("Cloudflare")
       ? tr
         ? " (Cloudflare Security -> Bots altinda AI search bot istisnasi ekle)"
         : " (Add an exception in Cloudflare Security -> Bots)"
       : "";
-    if (report.aiFetchStatus !== 200) {
+    if (!aiOk) {
       fixes.push(
         tr
           ? `OAI-SearchBot istegi HTTP ${report.aiFetchStatus || "ERR"} dondu${cfHint}.`
           : `OAI-SearchBot returned HTTP ${report.aiFetchStatus || "ERR"}${cfHint}.`
       );
     }
-    if (report.perplexityFetchStatus !== undefined && report.perplexityFetchStatus !== 200) {
+    if (!pplxOk) {
       fixes.push(
         tr
           ? `PerplexityBot istegi HTTP ${report.perplexityFetchStatus || "ERR"} dondu${cfHint}.`
           : `PerplexityBot returned HTTP ${report.perplexityFetchStatus || "ERR"}${cfHint}.`
       );
     }
+    if (!claudeOk) {
+      fixes.push(
+        tr
+          ? `Claude-SearchBot istegi HTTP ${report.claudeFetchStatus || "ERR"} dondu${cfHint}.`
+          : `Claude-SearchBot returned HTTP ${report.claudeFetchStatus || "ERR"}${cfHint}.`
+      );
+    }
   }
 
+  // 2. No-JS Readability / SSR (20 pts)
+  let readabilityPts = 0;
   if (report.html?.ssrReadable && !report.html?.noindex) {
-    score += 25;
+    readabilityPts = 20;
   } else if (report.html?.noindex) {
     fixes.push(
       tr
@@ -279,9 +300,13 @@ export function scoreAudit(report, lang = "en") {
     );
   }
 
+  // 3. Structured Data / Schema (15 pts)
+  let schemaPts = 0;
   if ((report.html?.jsonLdTypes || []).length > 0 && !report.html.jsonLdTypes.includes("INVALID_JSON")) {
-    score += 15;
-    if (!report.html.hasSameAs) {
+    schemaPts += 10;
+    if (report.html.hasSameAs) {
+      schemaPts += 5;
+    } else {
       fixes.push(
         tr
           ? "JSON-LD icine X/GitHub/LinkedIn baglantilari icin sameAs dizisi ekle."
@@ -296,132 +321,64 @@ export function scoreAudit(report, lang = "en") {
     );
   }
 
-  let tech = 0;
-  if (report.html?.title) tech += 5;
+  // 4. Technical Basics (20 pts)
+  let technicalPts = 0;
+  if (report.html?.title) technicalPts += 4;
   else fixes.push(tr ? "<title> etiketi eksik." : "Missing <title> tag.");
-  if (report.html?.description) tech += 5;
-  else fixes.push(tr ? "<meta name=\"description\"> etiketi eksik." : "Missing <meta name=\"description\"> tag.");
-  if (report.html?.canonical) tech += 5;
-  else fixes.push(tr ? "<link rel=\"canonical\"> etiketi eksik." : "Missing <link rel=\"canonical\"> tag.");
-  if (report.sitemapStatus === 200) tech += 5;
+  if (report.html?.description) technicalPts += 4;
+  else fixes.push(tr ? '<meta name="description"> etiketi eksik.' : 'Missing <meta name="description"> tag.');
+  if (report.html?.canonical) technicalPts += 4;
+  else fixes.push(tr ? '<link rel="canonical"> etiketi eksik.' : 'Missing <link rel="canonical"> tag.');
+  if (report.sitemapStatus === 200) technicalPts += 4;
   else fixes.push(tr ? "/sitemap.xml bulunamadi veya erisilemiyor." : "/sitemap.xml not found or unreachable.");
-  score += tech;
+  if (report.html?.ogTitle || report.html?.ogImage) technicalPts += 4;
+  else fixes.push(tr ? "Open Graph (og:title / og:image) etiketleri eksik." : "Missing Open Graph (og:title / og:image) tags.");
 
-  if (report.llmsTxtStatus !== undefined && report.llmsTxtStatus !== 200) {
+  // 5. AI-Native Discovery (15 pts)
+  let aiNativePts = 0;
+  if (report.llmsTxtStatus === 200) aiNativePts += 7;
+  else fixes.push(tr ? "/llms.txt bulunamadi (geo-check fix ile uretilebilir)." : "Missing /llms.txt for AI agents (generate with geo-check fix).");
+  if (report.llmsFullTxtStatus === 200) aiNativePts += 4;
+  else fixes.push(tr ? "/llms-full.txt bulunamadi." : "Missing /llms-full.txt expanded AI context file.");
+  if (report.agentCardStatus === 200) aiNativePts += 4;
+  else fixes.push(tr ? "/.well-known/agent-card.json bulunamadi." : "Missing /.well-known/agent-card.json discovery descriptor.");
+
+  // 6. Citability (10 pts)
+  let citabilityPts = 0;
+  if ((report.html?.questionHeadings || 0) > 0 || (report.html?.listOrTableCount || 0) > 0) {
+    citabilityPts += 5;
+  } else {
     fixes.push(
       tr
-        ? "Onerilen: AI ajanlari icin kok dizine /llms.txt ekle (--fix ile uretilebilir)."
-        : "Recommended: Add /llms.txt at site root for AI agents (generate with --fix)."
+        ? "AI alintilanabilirligi icin soru basliklari (h2/h3 ?) veya liste/tablo ekle."
+        : "Add question headings (h2/h3 ?) or structured lists/tables to improve AI citability."
+    );
+  }
+  const imgCount = report.html?.imgCount || 0;
+  const imgRatio = imgCount === 0 ? 1 : (report.html?.imgsWithAlt || 0) / imgCount;
+  if (imgRatio >= 0.8) {
+    citabilityPts += 5;
+  } else {
+    fixes.push(
+      tr
+        ? `Gorsellerin %${Math.round(imgRatio * 100)}'inde alt metni var; en az %80'ine aciklayici alt ekle.`
+        : `Only ${Math.round(imgRatio * 100)}% of images have alt text; target >= 80%.`
     );
   }
 
-  return { score, fixes };
-}
-
-/**
- * Generate ready-to-use robots.txt, sitemap.xml, llms.txt, and JSON-LD snippets.
- * @param {object} report
- */
-export function generateFixes(report) {
-  const origin = new URL(report.url).origin;
-  const siteName = report.html?.title || new URL(report.url).hostname;
-  const desc = report.html?.description || `${siteName} official website.`;
-  const today = new Date().toISOString().slice(0, 10);
-
+  const score = crawlerPts + readabilityPts + schemaPts + technicalPts + aiNativePts + citabilityPts;
   return {
-    "robots.txt": `User-agent: *\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Claude-SearchBot\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`,
-    "sitemap.xml": `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${origin}/</loc>\n    <lastmod>${today}</lastmod>\n    <priority>1.0</priority>\n  </url>\n</urlset>\n`,
-    "llms.txt": `# ${siteName}\n\n> ${desc}\n\n## Key Pages\n- [Home](${origin}/): Main overview and product details.\n`,
-    "json-ld.html": `<link rel="canonical" href="${origin}/" />\n<script type="application/ld+json">\n${JSON.stringify(
-      {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        name: siteName,
-        url: `${origin}/`,
-        description: desc,
-        sameAs: [],
-      },
-      null,
-      2
-    )}\n</script>\n`,
-  };
-}
-
-/**
- * Generate LocalBusiness JSON-LD & Google/Bing/Yandex Maps checklist.
- * @param {object} report
- * @param {{ name?: string, city?: string, phone?: string, mapUrl?: string }} opts
- */
-export function generateLocalPack(report, opts = {}) {
-  const origin = new URL(report.url).origin;
-  const name = opts.name || report.html?.title || new URL(report.url).hostname;
-  const city = opts.city || "Istanbul";
-  const phone = opts.phone || "+90-555-000-0000";
-  const mapUrl = opts.mapUrl || "https://maps.google.com/?q=...";
-
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name,
-    url: `${origin}/`,
-    telephone: phone,
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: city,
-      addressCountry: "TR",
+    score,
+    categories: {
+      crawlers: { score: crawlerPts, max: 20 },
+      readability: { score: readabilityPts, max: 20 },
+      schema: { score: schemaPts, max: 15 },
+      technical: { score: technicalPts, max: 20 },
+      aiNative: { score: aiNativePts, max: 15 },
+      citability: { score: citabilityPts, max: 10 },
     },
-    hasMap: mapUrl,
-    sameAs: [],
+    fixes,
   };
-
-  return {
-    "local-business.html": `<script type="application/ld+json">\n${JSON.stringify(schema, null, 2)}\n</script>\n`,
-    "maps-checklist.md": [
-      `# Yerel Gorunurluk Kontrol Listesi (${name})`,
-      ``,
-      `Altin Kural: Isletme Adi, Adres ve Telefon (NAP) her 3 platformda harfi harfine ayni olmali.`,
-      ``,
-      `- [ ] **Google Business Profile (Google Maps + Gemini):** https://business.google.com`,
-      `- [ ] **Bing Places (Edge + ChatGPT Arama):** https://www.bingplaces.com (Google profilinden tek tikla ice aktarilabilir)`,
-      `- [ ] **Yandex Business (Yandex Maps):** https://yandex.com/business`,
-      `- [ ] **Web Sitesi:** \`local-business.html\` JSON-LD blokunu ana sayfa \`<head>\` icine ekle.`,
-    ].join("\n"),
-  };
-}
-
-/**
- * Format an audit report as shareable Markdown.
- * @param {object} result
- * @param {"en" | "tr"} lang
- */
-export function formatMarkdownReport(result, lang = "en") {
-  const tr = lang === "tr";
-  const botLines = Object.entries(result.robots?.bots || {})
-    .map(([bot, status]) => `- **${bot}:** \`${status}\``)
-    .join("\n");
-  const fixLines =
-    result.fixes.length > 0
-      ? result.fixes.map((f) => `- [ ] ${f}`).join("\n")
-      : tr
-        ? "- [x] Temel SEO & GEO kontrollerinin tamami gecti."
-        : "- [x] All core SEO & GEO checks passed.";
-
-  return [
-    tr ? `# SEO & GEO Denetim Raporu` : `# SEO & GEO Audit Report`,
-    ``,
-    `- **URL:** ${result.url}`,
-    `- **${tr ? "Skor" : "Score"}:** **${result.score}/100**`,
-    `- **${tr ? "Platform" : "Stack"}:** ${(result.platforms || []).join(", ")}`,
-    `- **HTTP:** Page \`${result.pageStatus}\` | OAI-SearchBot \`${result.aiFetchStatus}\` | PerplexityBot \`${result.perplexityFetchStatus ?? "-"}\` | Sitemap \`${result.sitemapStatus}\` | llms.txt \`${result.llmsTxtStatus ?? "-"}\``,
-    `- **${tr ? "Ham HTML Kelime" : "Raw HTML Words"}:** ${result.html.wordCount} | **SSR:** ${result.html.ssrReadable ? "YES" : "NO"}`,
-    `- **JSON-LD:** ${result.html.jsonLdTypes.length ? result.html.jsonLdTypes.join(", ") : "(none)"}`,
-    ``,
-    tr ? `## AI Bot İzinleri (robots.txt)` : `## AI Bot Access (robots.txt)`,
-    botLines,
-    ``,
-    tr ? `## Öncelikli Düzeltmeler` : `## Priority Fixes`,
-    fixLines,
-  ].join("\n");
 }
 
 async function safeFetch(url, headers = {}) {
@@ -452,16 +409,23 @@ export async function auditSite(targetUrl, lang = "en") {
   const parsed = new URL(normalized);
   const origin = parsed.origin;
 
-  const [pageRes, aiRes, pplxRes, robotsRes, sitemapRes, llmsRes] = await Promise.all([
-    safeFetch(normalized, { "User-Agent": "Mozilla/5.0 (compatible; geo-check/0.4)" }),
-    safeFetch(normalized, { "User-Agent": "OAI-SearchBot/1.0" }),
-    safeFetch(normalized, { "User-Agent": "PerplexityBot/1.0" }),
-    safeFetch(`${origin}/robots.txt`),
-    safeFetch(`${origin}/sitemap.xml`),
-    safeFetch(`${origin}/llms.txt`),
-  ]);
+  const [pageRes, aiRes, pplxRes, claudeRes, robotsRes, sitemapRes, llmsRes, llmsFullRes, agentCardRes] =
+    await Promise.all([
+      safeFetch(normalized, { "User-Agent": "Mozilla/5.0 (compatible; geo-check/1.0)" }),
+      safeFetch(normalized, { "User-Agent": "OAI-SearchBot/1.0" }),
+      safeFetch(normalized, { "User-Agent": "PerplexityBot/1.0" }),
+      safeFetch(normalized, { "User-Agent": "Claude-SearchBot/1.0" }),
+      safeFetch(`${origin}/robots.txt`),
+      safeFetch(`${origin}/sitemap.xml`),
+      safeFetch(`${origin}/llms.txt`),
+      safeFetch(`${origin}/llms-full.txt`),
+      safeFetch(`${origin}/.well-known/agent-card.json`),
+    ]);
 
-  const bots = robotsRes.status === 200 ? parseRobotsTxt(robotsRes.text) : Object.fromEntries(AI_BOTS.map((b) => [b, "allowed"]));
+  const bots =
+    robotsRes.status === 200
+      ? parseRobotsTxt(robotsRes.text)
+      : Object.fromEntries(AI_BOTS.map((b) => [b, "allowed"]));
   const htmlReport = analyzeHtml(pageRes.text || "");
   const platforms = detectPlatform(pageRes.text || "", pageRes.headers || {});
 
@@ -471,12 +435,15 @@ export async function auditSite(targetUrl, lang = "en") {
     pageStatus: pageRes.status,
     aiFetchStatus: aiRes.status,
     perplexityFetchStatus: pplxRes.status,
+    claudeFetchStatus: claudeRes.status,
     robots: {
       found: robotsRes.status === 200,
       bots,
     },
     sitemapStatus: sitemapRes.status,
     llmsTxtStatus: llmsRes.status,
+    llmsFullTxtStatus: llmsFullRes.status,
+    agentCardStatus: agentCardRes.status,
     html: htmlReport,
     internalUrls: discoverInternalUrls(pageRes.text || "", normalized, 10),
   };

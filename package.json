@@ -1,11 +1,22 @@
 {
   "name": "geo-check",
-  "version": "0.1.0",
-  "description": "Zero-dependency CLI to audit any website for Google SEO and AI search visibility (ChatGPT, Perplexity, Claude).",
+  "version": "1.0.0",
+  "description": "Zero-dependency CLI & AI Agent toolkit to audit, fix, and monitor Google SEO and AI search visibility (ChatGPT, Perplexity, Claude, Bing, Yandex).",
   "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
   "bin": {
     "geo-check": "./bin/geo-check.js"
   },
+  "files": [
+    "bin/",
+    "src/",
+    "skills/",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "test": "node --test"
   },
@@ -16,6 +27,11 @@
     "ai-search",
     "robots-txt",
     "json-ld",
+    "llms-txt",
+    "agent-discovery",
+    "indexnow",
+    "claude-code",
+    "codex",
     "cli"
   ],
   "author": "Bruce Wayne (@DevBruceWayne)",
