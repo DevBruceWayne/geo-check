@@ -173,6 +173,8 @@ const VALID_SUBCOMMANDS = new Set([
   "compare",
   "mcp",
   "prompts",
+  "batch",
+  "badge",
 ]);
 const FORBIDDEN_TERMS = [/\befor\b/i, /\be4less\b/i];
 

@@ -1,9 +1,9 @@
 # geo-check
 
 [![CI](https://github.com/DevBruceWayne/geo-check/actions/workflows/ci.yml/badge.svg)](https://github.com/DevBruceWayne/geo-check/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-2.0.0-161514)
+![Version](https://img.shields.io/badge/version-2.1.0-161514)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-0F766E)
-![MCP Tools](https://img.shields.io/badge/MCP_tools-7-1D4ED8)
+![MCP Tools](https://img.shields.io/badge/MCP_tools-8-1D4ED8)
 ![License](https://img.shields.io/badge/license-MIT-57534E)
 
 Zero-dependency **SEO & AI Search Visibility (GEO) Operating System** — CLI, **native stdio MCP server**, **reusable GitHub Action**, **multi-IDE plugin manifests**, and **6 specialist agent skills** in one package. Audit live URLs and local codebases across 6 categories (`100` points), catch SPA soft-404 traps and `X-Robots-Tag: noindex`, benchmark competitors side by side, generate Next.js/Astro/Static discovery files, ping **IndexNow**, and render a clean cream-paper editorial HTML audit report.
@@ -21,7 +21,7 @@ npx github:DevBruceWayne/geo-check init --site-url https://example.com --apply
 npm i -D github:DevBruceWayne/geo-check
 ```
 
-### 2. Native Zero-Dependency MCP Server (7 Tools)
+### 2. Native Zero-Dependency MCP Server (8 Tools)
 Plug `geo-check` straight into **Claude Desktop**, **Cursor**, **Codex**, **VS Code**, or **Claude Code**:
 ```json
 {
@@ -33,7 +33,7 @@ Plug `geo-check` straight into **Claude Desktop**, **Cursor**, **Codex**, **VS C
   }
 }
 ```
-Exposed tools: `geo_audit_url`, `geo_audit_project`, `geo_compare_urls`, `geo_generate_fixes`, `geo_ping_indexnow` (`dryRun: true` by default), `geo_list_skills`, `geo_citation_prompts`. Ready-to-copy configs live in [`examples/mcp-configs/`](examples/mcp-configs/).
+Exposed tools: `geo_audit_url`, `geo_audit_project`, `geo_compare_urls`, `geo_batch_audit`, `geo_generate_fixes`, `geo_ping_indexnow` (`dryRun: true` by default), `geo_list_skills`, `geo_citation_prompts`. Ready-to-copy configs live in [`examples/mcp-configs/`](examples/mcp-configs/).
 
 ### 3. Reusable GitHub Action (`DevBruceWayne/geo-check@v2`)
 ```yaml
@@ -59,6 +59,8 @@ Writes a formatted Markdown scorecard directly to `$GITHUB_STEP_SUMMARY` and exp
 | `geo-check init [dir]` | Installs the 6-skill suite + `geo-visibility` router into `.claude/skills/` & `.agents/skills/`, adds `geo:audit`, writes `GEO-PLAYBOOK.md` & `geo-audit-report.html`, and applies missing files with `--apply`. |
 | `geo-check audit [url...]` | Live 6-category audit across 10 bots, `@graph` JSON-LD, `X-Robots-Tag`, soft-404 guard on `sitemap.xml`/`llms.txt`/`agent-card.json`, and sitemap-first `--crawl <n>`. Supports `--diff`, `--save-history`, `--min-score`, `--html`, `--md`, `--json`. |
 | `geo-check compare <url1> <url2>` | Side-by-side competitor comparison showing score delta, 6-category breakdown, actionable gaps, and cream editorial HTML report (`--html`). |
+| `geo-check batch [url...]` | Multi-site ranked leaderboard with bounded concurrency (`--concurrency`), `--file urls.txt`, `--min-score`, `--md`, `--json`, and cream editorial HTML report (`--html`). |
+| `geo-check badge <url\|dir>` | Generates a flat zero-dependency SVG score badge (`--out ./geo-badge.svg`, `--label "GEO Score"`) and Markdown embed snippet for READMEs. |
 | `geo-check project [dir]` | Scans a local codebase or monorepo (Next.js App Router `route.ts`, Astro, Nuxt, Vite SPA, Static HTML), recursive component `JSON-LD`, and `Bing` / `Yandex` / `Google` / `IndexNow` verification files. |
 | `geo-check fix <url>` | Generates ready-to-use files for `--framework static|next|astro` (`robots.ts`, `sitemap.ts`, `llms.txt/route.ts`, `JsonLd.tsx`, etc.) plus optional `--local` `LocalBusiness` & Maps checklist. |
 | `geo-check prompts <brand>` | Generates an 8-prompt buyer-intent AI citation test pack for ChatGPT Search, Perplexity, Claude Search, and Google AI Overviews (`--lang en\|tr`). |

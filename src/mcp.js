@@ -5,6 +5,7 @@
 
 import { createInterface } from "node:readline";
 import { auditSite } from "./audit.js";
+import { formatBatchMarkdown, runBatchAudit } from "./batch.js";
 import { compareAudits, formatCompareMarkdown } from "./compare.js";
 import {
   generateCitationPromptPack,
@@ -127,6 +128,27 @@ export const MCP_TOOLS = [
         lang: { type: "string", enum: ["en", "tr"], description: "Prompt language (en or tr)." },
       },
       required: ["brand"],
+    },
+  },
+  {
+    name: "geo_batch_audit",
+    description:
+      "Audit multiple live URLs with bounded concurrency and return a ranked SEO & GEO leaderboard with average score and top gaps.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        urls: {
+          type: "array",
+          items: { type: "string" },
+          description: "List of website URLs to audit and rank.",
+        },
+        concurrency: {
+          type: "number",
+          description: "Max concurrent audits (1-8, default 4).",
+        },
+        lang: { type: "string", enum: ["en", "tr"], description: "Report language (en or tr)." },
+      },
+      required: ["urls"],
     },
   },
 ];
@@ -301,6 +323,23 @@ export async function handleMcpMessage(msg, deps = {}) {
             lang,
           });
           return jsonRpcResult(id, toolText(pack));
+        }
+        case "geo_batch_audit": {
+          if (!Array.isArray(input.urls) || input.urls.length === 0) {
+            return jsonRpcError(id, -32602, "Parameter 'urls' must be a non-empty array.");
+          }
+          const batch = await runBatchAudit(input.urls, {
+            lang,
+            concurrency: input.concurrency,
+            auditImpl: services.auditSite,
+          });
+          return jsonRpcResult(
+            id,
+            toolText({
+              batch,
+              markdown: formatBatchMarkdown(batch, lang),
+            })
+          );
         }
         default:
           return jsonRpcError(id, -32602, `Unknown tool: ${name}`);

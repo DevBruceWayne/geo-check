@@ -2,6 +2,14 @@
 
 All notable changes to `geo-check` are documented in this file.
 
+## [2.1.0] - 2026-12-25
+### Added
+- **Multi-site batch leaderboard (`geo-check batch`)** with bounded concurrency (`--concurrency`), file input (`--file`), Markdown (`--md`), JSON (`--json`), `--min-score` gate, and warm cream editorial HTML leaderboard (`--html`).
+- **Zero-dependency SVG score badge (`geo-check badge`)** emitting flat `<label> | <score>/100` SVG badges + Markdown embed snippets for READMEs and dashboards.
+- **8th native MCP tool (`geo_batch_audit`)** for auditing and ranking multiple URLs inside Claude Desktop, Cursor, Codex, and Claude Code.
+- **Enterprise `robots.txt` non-root `Sitemap:` fallback** (`src/audit.js`) so sites declaring `sitemap_marketing.xml`, `crawled-sitemap.xml`, or `www.` apex sitemap indexes inside `robots.txt` are scored accurately.
+- **GitHub Action `mode: batch`** support in `action.yml` writing ranked leaderboards directly to `$GITHUB_STEP_SUMMARY`.
+
 ## [2.0.0] - 2026-12-25
 ### Added
 - **Zero-dependency native stdio MCP server (`geo-check mcp`)** + `.mcp.json` exposing 7 tools: `geo_audit_url`, `geo_audit_project`, `geo_compare_urls`, `geo_generate_fixes`, `geo_ping_indexnow`, `geo_list_skills`, and `geo_citation_prompts`.

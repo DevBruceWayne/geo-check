@@ -1,6 +1,6 @@
 {
   "name": "geo-check",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Zero-dependency CLI, MCP server, GitHub Action & AI Agent skill suite to audit, compare, fix, and monitor Google SEO and AI search visibility (ChatGPT, Perplexity, Claude, Bing, Yandex).",
   "type": "module",
   "main": "./src/index.js",

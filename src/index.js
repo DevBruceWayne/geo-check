@@ -29,6 +29,14 @@ export {
 } from "./compare.js";
 
 export {
+  formatBatchMarkdown,
+  renderHtmlBatchReport,
+  runBatchAudit,
+} from "./batch.js";
+
+export { buildBadgeMarkdown, renderScoreBadgeSvg } from "./badge.js";
+
+export {
   diffWithLastSnapshot,
   loadGeoConfig,
   saveAuditSnapshot,

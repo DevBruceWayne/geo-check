@@ -7,11 +7,15 @@ branding:
 
 inputs:
   mode:
-    description: "Run mode: audit, project, or compare"
+    description: "Run mode: audit, project, compare, or batch"
     required: false
     default: "audit"
   url:
     description: "Target live URL (required for audit and compare modes)"
+    required: false
+    default: ""
+  urls:
+    description: "Comma or newline separated URLs (required for batch mode)"
     required: false
     default: ""
   competitor-url:
@@ -61,6 +65,7 @@ runs:
       env:
         GEO_MODE: ${{ inputs.mode }}
         GEO_URL: ${{ inputs.url }}
+        GEO_URLS: ${{ inputs.urls }}
         GEO_COMP_URL: ${{ inputs.competitor-url }}
         GEO_PROJECT_DIR: ${{ inputs.project-dir }}
         GEO_CRAWL: ${{ inputs.crawl }}
@@ -70,6 +75,24 @@ runs:
       run: |
         ACTION_BIN="${{ github.action_path }}/bin/geo-check.js"
         echo "report-path=${GEO_HTML}" >> "$GITHUB_OUTPUT"
+
+        if [ "$GEO_MODE" = "batch" ]; then
+          if [ -z "$GEO_URLS" ]; then
+            echo "::error::'urls' is required for batch mode."
+            exit 1
+          fi
+          URL_ARGS=$(echo "$GEO_URLS" | tr ',' '\n' | sed '/^[[:space:]]*$/d')
+          MIN_FLAG=""
+          if [ -n "$GEO_MIN_SCORE" ]; then MIN_FLAG="--min-score $GEO_MIN_SCORE"; fi
+          # shellcheck disable=SC2086
+          node "$ACTION_BIN" batch $URL_ARGS --html "$GEO_HTML" --md --lang "$GEO_LANG" $MIN_FLAG > /tmp/geo-summary.md
+          # shellcheck disable=SC2086
+          SCORE=$(node "$ACTION_BIN" batch $URL_ARGS --json --lang "$GEO_LANG" | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.averageScore ?? 0);")
+          echo "score=${SCORE}" >> "$GITHUB_OUTPUT"
+          cat /tmp/geo-summary.md >> "$GITHUB_STEP_SUMMARY"
+          cat /tmp/geo-summary.md
+          exit 0
+        fi
 
         if [ "$GEO_MODE" = "compare" ]; then
           if [ -z "$GEO_URL" ] || [ -z "$GEO_COMP_URL" ]; then

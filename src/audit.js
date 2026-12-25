@@ -604,10 +604,36 @@ export async function auditSite(targetUrl, lang = "en") {
 
   const robotsSitemaps = robotsRes.status === 200 ? extractRobotsSitemaps(robotsRes.text) : [];
   const xRobots = parseXRobotsTag(pageRes.headers?.["x-robots-tag"] || "");
-  const sitemap =
+  let effectiveSitemapStatus = sitemapRes.status;
+  let sitemap =
     sitemapRes.status === 200
       ? parseSitemapXml(sitemapRes.text, origin, sitemapRes.headers?.["content-type"] || "")
       : { valid: false, type: "invalid", isSoft404Html: false, count: 0, urls: [], sameOriginUrls: [] };
+
+  if (sitemap.valid) {
+    sitemap.url = `${origin}/sitemap.xml`;
+  } else if (robotsSitemaps.length > 0) {
+    const stripWww = (h) => h.toLowerCase().replace(/^www\./, "");
+    const targetBare = stripWww(parsed.hostname);
+    const candidate = robotsSitemaps.find((u) => {
+      try {
+        const uHost = stripWww(new URL(u).hostname);
+        return uHost === targetBare;
+      } catch {
+        return false;
+      }
+    });
+    if (candidate) {
+      const fbRes = await safeFetch(candidate);
+      if (fbRes.status === 200) {
+        const fbParsed = parseSitemapXml(fbRes.text, origin, fbRes.headers?.["content-type"] || "");
+        if (fbParsed.valid) {
+          sitemap = { ...fbParsed, url: candidate, source: "robots.txt" };
+          effectiveSitemapStatus = fbRes.status;
+        }
+      }
+    }
+  }
   const llmsValidation =
     llmsRes.status === 200
       ? validateLlmsTxt(llmsRes.text, llmsRes.headers?.["content-type"] || "")
@@ -640,7 +666,7 @@ export async function auditSite(targetUrl, lang = "en") {
       bots,
       sitemaps: robotsSitemaps,
     },
-    sitemapStatus: sitemapRes.status,
+    sitemapStatus: effectiveSitemapStatus,
     sitemap,
     llmsTxtStatus: llmsRes.status,
     llmsValidation,

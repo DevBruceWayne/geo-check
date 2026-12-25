@@ -24,7 +24,7 @@ test("handleMcpMessage handles initialize, ping, notifications, tools/list, and 
 
   const list = await handleMcpMessage({ jsonrpc: "2.0", id: 3, method: "tools/list" });
   assert.equal(list.result.tools.length, MCP_TOOLS.length);
-  assert.equal(list.result.tools.length, 7);
+  assert.equal(list.result.tools.length, 8);
 
   const unknown = await handleMcpMessage({ jsonrpc: "2.0", id: 4, method: "nope/missing" });
   assert.equal(unknown.error.code, -32601);
@@ -83,6 +83,31 @@ test("handleMcpMessage executes geo_list_skills, geo_generate_fixes, geo_citatio
   assert.equal(idxPayload.dryRun, true);
   assert.equal(idxPayload.ok, true);
 
+  const batchRes = await handleMcpMessage(
+    {
+      jsonrpc: "2.0",
+      id: 15,
+      method: "tools/call",
+      params: { name: "geo_batch_audit", arguments: { urls: ["https://b.test", "https://a.test"], lang: "en" } },
+    },
+    {
+      auditSite: async (url) => ({
+        url,
+        score: url.includes("a.test") ? 94 : 61,
+        categories: {
+          crawlers: { score: 20, max: 20 },
+          schema: { score: url.includes("a.test") ? 15 : 0, max: 15 },
+          aiNative: { score: url.includes("a.test") ? 11 : 0, max: 15 },
+        },
+        fixes: url.includes("a.test") ? ["Missing agent-card.json"] : ["Missing JSON-LD"],
+      }),
+    }
+  );
+  const batchPayload = JSON.parse(batchRes.result.content[0].text);
+  assert.equal(batchPayload.batch.count, 2);
+  assert.equal(batchPayload.batch.results[0].url, "https://a.test");
+  assert.ok(batchPayload.markdown.includes("https://a.test"));
+
   const projRes = await handleMcpMessage({
     jsonrpc: "2.0",
     id: 14,
@@ -111,5 +136,5 @@ test("bin/geo-check.js mcp performs real stdio JSON-RPC handshake", () => {
   const lines = proc.stdout.trim().split("\n").map((l) => JSON.parse(l));
   assert.equal(lines.length, 2);
   assert.equal(lines[0].result.serverInfo.name, "geo-check");
-  assert.equal(lines[1].result.tools.length, 7);
+  assert.equal(lines[1].result.tools.length, 8);
 });

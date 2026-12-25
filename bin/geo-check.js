@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import {
   auditSite,
@@ -7,6 +7,12 @@ import {
   generateFixes,
   generateLocalPack,
 } from "../src/audit.js";
+import { buildBadgeMarkdown, renderScoreBadgeSvg } from "../src/badge.js";
+import {
+  formatBatchMarkdown,
+  renderHtmlBatchReport,
+  runBatchAudit,
+} from "../src/batch.js";
 import {
   compareAudits,
   formatCompareMarkdown,
@@ -45,6 +51,8 @@ const SUBCOMMANDS = new Set([
   "compare",
   "mcp",
   "prompts",
+  "batch",
+  "badge",
 ]);
 const hasSubcommand = rawArgs.length > 0 && SUBCOMMANDS.has(rawArgs[0]);
 const subcommand = hasSubcommand ? rawArgs[0] : "";
@@ -82,6 +90,10 @@ const VALUE_FLAGS = [
   "--skill",
   "--framework",
   "--category",
+  "--file",
+  "--concurrency",
+  "--out",
+  "--label",
 ];
 
 function getFlagValue(flag) {
@@ -140,6 +152,12 @@ Subcommands:
   geo-check compare <primaryUrl> <competitorUrl> [--html <file>] [--md] [--json] [--lang en|tr]
       Compare two live URLs side by side and highlight actionable SEO & GEO gaps.
 
+  geo-check batch [url...] [--file <urls.txt>] [--concurrency <n>] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]
+      Audit multiple live URLs in parallel and output a ranked SEO & GEO leaderboard.
+
+  geo-check badge <url-or-dir> [--project] [--out <file.svg>] [--label <text>] [--lang en|tr]
+      Generate a zero-dependency SVG score badge and Markdown embed snippet.
+
   geo-check project [dir] [--apply] [--with-indexnow-key] [--site-url <url>] [--html <file>] [--playbook] [--init-script] [--min-score <n>] [--diff] [--save-history] [--lang en|tr]
       Scan a local codebase or monorepo (Next.js App Router, Astro, Vite SPA, Static HTML).
 
@@ -156,7 +174,7 @@ Subcommands:
       List, install, or mechanically validate bundled SEO & AI Visibility agent skills.
 
   geo-check mcp
-      Start the zero-dependency native stdio MCP server (7 tools for Claude Desktop, Cursor, Codex, Claude Code).
+      Start the zero-dependency native stdio MCP server (8 tools for Claude Desktop, Cursor, Codex, Claude Code).
 
 Options:
   --version, -v   Print version (${VERSION})
@@ -378,6 +396,87 @@ if (subcommand === "mcp") {
       for (const p of pack.prompts) {
         console.log(`- [${p.stage}] ${p.prompt}`);
       }
+    }
+    process.exit(0);
+  }
+
+  // --- Subcommand: batch ---
+  if (subcommand === "batch") {
+    const filePath = getFlagValue("--file");
+    let urls = [...positionals];
+    if (filePath) {
+      if (!existsSync(filePath)) {
+        console.error(`URLs file not found: ${filePath}`);
+        process.exit(1);
+      }
+      const lines = readFileSync(filePath, "utf8")
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l && !l.startsWith("#"));
+      urls = [...urls, ...lines];
+    }
+    if (urls.length === 0 && Array.isArray(config?.urls)) {
+      urls = [...config.urls];
+    }
+    if (urls.length === 0) {
+      console.error("Usage: geo-check batch <url...> [--file <urls.txt>] [--concurrency <n>] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]");
+      process.exit(1);
+    }
+    const concurrency = Number(getFlagValue("--concurrency") || 4);
+    const batch = await runBatchAudit(urls, { lang, concurrency });
+
+    if (htmlOut) {
+      mkdirSync(dirname(htmlOut), { recursive: true });
+      writeFileSync(htmlOut, renderHtmlBatchReport(batch, lang), "utf8");
+      console.log(
+        lang === "tr"
+          ? `HTML Liderlik Raporu yazildi: ${htmlOut}`
+          : `HTML Leaderboard Report written to: ${htmlOut}`
+      );
+    }
+
+    if (asJson) {
+      console.log(JSON.stringify(batch, null, 2));
+    } else if (asMd) {
+      console.log(formatBatchMarkdown(batch, lang));
+    } else {
+      const tr = lang === "tr";
+      console.log(`\n=== ${tr ? "SEO & GEO Çoklu Site Liderlik Tablosu" : "SEO & GEO Multi-Site Leaderboard"} ===`);
+      console.log(
+        `${tr ? "Site Sayısı" : "Sites"}: ${batch.count} | ${tr ? "Ortalama" : "Average"}: ${batch.averageScore}/100`
+      );
+      for (const r of batch.results) {
+        console.log(`  #${r.rank}  ${r.score}/100  ${r.url}  (${r.topGap})`);
+      }
+    }
+    if (minScore !== null && batch.results.some((r) => r.score < minScore)) process.exit(1);
+    process.exit(0);
+  }
+
+  // --- Subcommand: badge ---
+  if (subcommand === "badge") {
+    const target = positionals[0] || siteUrl || ".";
+    const isProjectMode = args.includes("--project");
+    const outSvg = getFlagValue("--out");
+    const label = getFlagValue("--label") || "GEO Score";
+
+    let score = 0;
+    if (isProjectMode) {
+      const projList = scanProject(resolve(target));
+      score = projList[0]?.score ?? 0;
+    } else {
+      const res = await auditSite(target, lang);
+      score = res.score ?? 0;
+    }
+
+    const svg = renderScoreBadgeSvg(score, { label });
+    if (outSvg) {
+      mkdirSync(dirname(outSvg), { recursive: true });
+      writeFileSync(outSvg, svg, "utf8");
+      console.log(`SVG badge written to: ${outSvg}`);
+      console.log(buildBadgeMarkdown({ score, svgPath: outSvg }));
+    } else {
+      process.stdout.write(svg);
     }
     process.exit(0);
   }

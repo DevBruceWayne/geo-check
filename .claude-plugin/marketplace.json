@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Official marketplace for DevBruceWayne's open-source SEO & AI Search Visibility (GEO) toolkit.",
-    "version": "2.0.0"
+    "version": "2.1.0"
   },
   "plugins": [
     {
       "name": "geo-check",
       "source": "./",
-      "description": "Audit, compare, fix, and monitor Google SEO and AI search visibility (ChatGPT, Perplexity, Claude, Bing, Yandex) with 7 MCP tools and 6 specialist skills.",
-      "version": "2.0.0",
+      "description": "Audit, compare, fix, and monitor Google SEO and AI search visibility (ChatGPT, Perplexity, Claude, Bing, Yandex) with 8 MCP tools and 6 specialist skills.",
+      "version": "2.1.0",
       "author": {
         "name": "Bruce Wayne (@DevBruceWayne)",
         "url": "https://github.com/DevBruceWayne"
