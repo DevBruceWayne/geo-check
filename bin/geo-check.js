@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { auditSite, formatMarkdownReport, generateFixes } from "../src/audit.js";
+import { auditSite, formatMarkdownReport, generateFixes, generateLocalPack } from "../src/audit.js";
 
 const args = process.argv.slice(2);
 const asJson = args.includes("--json");
 const asMd = args.includes("--md");
 const withFix = args.includes("--fix");
+const withLocal = args.includes("--local");
 const outDirIdx = args.indexOf("--out-dir");
 const outDir = outDirIdx !== -1 ? args[outDirIdx + 1] : "";
 
@@ -16,28 +17,32 @@ if (!target || args.includes("--help") || args.includes("-h")) {
   console.log(`geo-check — Free SEO & GEO (AI Search) Audit CLI
 
 Usage:
-  npx github:DevBruceWayne/geo-check <url> [--json] [--md] [--fix] [--out-dir <dir>]
+  npx github:DevBruceWayne/geo-check <url> [--json] [--md] [--fix] [--local] [--out-dir <dir>]
 
 Examples:
   npx github:DevBruceWayne/geo-check https://devbrucewayne.github.io
   npx github:DevBruceWayne/geo-check https://siten.com --fix --out-dir ./geo-fixes
+  npx github:DevBruceWayne/geo-check https://siten.com --local --out-dir ./geo-local
   npx github:DevBruceWayne/geo-check https://siten.com --md`);
   process.exit(target ? 0 : 1);
 }
 
 const result = await auditSite(target);
 
-if (withFix) {
-  const fixes = generateFixes(result);
+if (withFix || withLocal) {
+  const generated = {
+    ...(withFix ? generateFixes(result) : {}),
+    ...(withLocal ? generateLocalPack(result) : {}),
+  };
   if (outDir) {
     mkdirSync(outDir, { recursive: true });
-    for (const [name, content] of Object.entries(fixes)) {
+    for (const [name, content] of Object.entries(generated)) {
       writeFileSync(join(outDir, name), content, "utf8");
     }
-    console.log(`Hazir duzeltme dosyalari yazildi: ${outDir}`);
+    console.log(`Hazir dosyalar yazildi: ${outDir}`);
   } else {
-    console.log("\n=== Hazir SEO & GEO Dosyalari (--fix) ===");
-    for (const [name, content] of Object.entries(fixes)) {
+    console.log("\n=== Hazir SEO, GEO & Harita Dosyalari ===");
+    for (const [name, content] of Object.entries(generated)) {
       console.log(`\n--- ${name} ---\n${content}`);
     }
   }

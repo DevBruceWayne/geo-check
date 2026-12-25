@@ -237,6 +237,48 @@ export function generateFixes(report) {
 }
 
 /**
+ * Generate LocalBusiness JSON-LD & Google/Bing/Yandex Maps checklist.
+ * @param {object} report
+ * @param {{ name?: string, city?: string, phone?: string, mapUrl?: string }} opts
+ */
+export function generateLocalPack(report, opts = {}) {
+  const origin = new URL(report.url).origin;
+  const name = opts.name || report.html?.title || new URL(report.url).hostname;
+  const city = opts.city || "Istanbul";
+  const phone = opts.phone || "+90-555-000-0000";
+  const mapUrl = opts.mapUrl || "https://maps.google.com/?q=...";
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name,
+    url: `${origin}/`,
+    telephone: phone,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: city,
+      addressCountry: "TR",
+    },
+    hasMap: mapUrl,
+    sameAs: [],
+  };
+
+  return {
+    "local-business.html": `<script type="application/ld+json">\n${JSON.stringify(schema, null, 2)}\n</script>\n`,
+    "maps-checklist.md": [
+      `# Yerel Gorunurluk Kontrol Listesi (${name})`,
+      ``,
+      `Altin Kural: Isletme Adi, Adres ve Telefon (NAP) her 3 platformda harfi harfine ayni olmali.`,
+      ``,
+      `- [ ] **Google Business Profile (Google Maps + Gemini):** https://business.google.com`,
+      `- [ ] **Bing Places (Edge + ChatGPT Arama):** https://www.bingplaces.com (Google profilinden tek tikla ice aktarilabilir)`,
+      `- [ ] **Yandex Business (Yandex Maps):** https://yandex.com/business`,
+      `- [ ] **Web Sitesi:** \`local-business.html\` JSON-LD blokunu ana sayfa \`<head>\` icine ekle.`,
+    ].join("\n"),
+  };
+}
+
+/**
  * Format an audit report as shareable Markdown.
  * @param {object} result
  */

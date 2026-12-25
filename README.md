@@ -9,9 +9,10 @@ Zero-dependency CLI that audits any website for **Google SEO** and **GEO / AI Se
 npx github:DevBruceWayne/geo-check https://devbrucewayne.github.io
 ```
 
-Auto-generate ready-to-paste fix files (`robots.txt`, `sitemap.xml`, `llms.txt`, `json-ld.html`):
+Auto-generate ready-to-paste fix files (`robots.txt`, `sitemap.xml`, `llms.txt`, `json-ld.html`) or local business + Maps checklists (`Google Maps`, `Bing Places`, `Yandex Maps`):
 ```bash
 npx github:DevBruceWayne/geo-check https://siten.com --fix --out-dir ./geo-fixes
+npx github:DevBruceWayne/geo-check https://siten.com --local --out-dir ./geo-local
 ```
 
 Markdown or JSON output for AI agents (`Claude Code`, `Cursor`, `Codex`) and client reports:

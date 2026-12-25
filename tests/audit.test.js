@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { analyzeHtml, formatMarkdownReport, generateFixes, parseRobotsTxt, scoreAudit } from "../src/audit.js";
+import { analyzeHtml, formatMarkdownReport, generateFixes, generateLocalPack, parseRobotsTxt, scoreAudit } from "../src/audit.js";
 
 test("parseRobotsTxt detects blocked AI bots and allowed search bots", () => {
   const robots = `
@@ -88,4 +88,9 @@ test("generateFixes and formatMarkdownReport produce valid outputs", () => {
   const md = formatMarkdownReport(sample);
   assert.ok(md.includes("**85/100**"));
   assert.ok(md.includes("Add sitemap"));
+
+  const local = generateLocalPack(sample, { name: "Kafe X", city: "Istanbul", phone: "+90-212-000-0000" });
+  assert.ok(local["local-business.html"].includes("LocalBusiness"));
+  assert.ok(local["maps-checklist.md"].includes("Google Business Profile"));
+  assert.ok(local["maps-checklist.md"].includes("Yandex Business"));
 });
