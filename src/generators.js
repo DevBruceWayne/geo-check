@@ -17,13 +17,15 @@ export function generateIndexNowKey() {
  * Generate ready-to-paste robots.txt, sitemap.xml, llms.txt, llms-full.txt,
  * /.well-known/agent-card.json, and JSON-LD snippets.
  * @param {object} report
+ * @param {{ policy?: "open" | "search-only" }} [opts]
  */
-export function generateFixes(report) {
+export function generateFixes(report, opts = {}) {
   const origin = new URL(report.url).origin;
   const hostname = new URL(report.url).hostname;
   const siteName = report.html?.title || hostname;
   const desc = report.html?.description || `${siteName} official website.`;
   const today = new Date().toISOString().slice(0, 10);
+  const policy = opts.policy === "search-only" ? "search-only" : "open";
 
   const agentCard = {
     name: siteName,
@@ -48,6 +50,31 @@ export function generateFixes(report) {
     ],
   };
 
+  const trainingRules =
+    policy === "search-only"
+      ? [
+          "# Block AI model training crawlers while keeping live AI search open",
+          "User-agent: GPTBot",
+          "Disallow: /",
+          "",
+          "User-agent: ClaudeBot",
+          "Disallow: /",
+          "",
+          "User-agent: Google-Extended",
+          "Disallow: /",
+          "",
+          "User-agent: Applebot-Extended",
+          "Disallow: /",
+          "",
+          "User-agent: CCBot",
+          "Disallow: /",
+          "",
+          "User-agent: Bytespider",
+          "Disallow: /",
+          "",
+        ]
+      : [];
+
   return {
     "robots.txt": [
       "User-agent: *",
@@ -71,6 +98,7 @@ export function generateFixes(report) {
       "User-agent: Bingbot",
       "Allow: /",
       "",
+      ...trainingRules,
       `Sitemap: ${origin}/sitemap.xml`,
       "",
     ].join("\n"),
@@ -246,23 +274,35 @@ export function generateVisibilityPlaybook(opts = {}) {
 
 /**
  * Generate framework-native SEO & AI-native discovery files.
- * Supports "static", "next" (Next.js App Router TypeScript), and "astro".
+ * Supports "static", "next", "astro", "nuxt", "sveltekit", and "wordpress".
  * @param {object} report
- * @param {"static" | "next" | "astro"} [framework]
+ * @param {"static" | "next" | "astro" | "nuxt" | "sveltekit" | "wordpress"} [framework]
+ * @param {{ policy?: "open" | "search-only" }} [opts]
  */
-export function generateFrameworkFixes(report, framework = "static") {
+export function generateFrameworkFixes(report, framework = "static", opts = {}) {
   const mode = String(framework || "static").toLowerCase();
+  const policy = opts.policy === "search-only" ? "search-only" : "open";
+  const baseFixes = generateFixes(report, { policy });
   if (mode === "static") {
-    return generateFixes(report);
+    return baseFixes;
   }
 
   const origin = new URL(report.url).origin;
   const hostname = new URL(report.url).hostname;
   const siteName = report.html?.title || hostname;
   const desc = report.html?.description || `${siteName} official website.`;
-  const baseFixes = generateFixes(report);
 
   if (mode === "next") {
+    const denyRules =
+      policy === "search-only"
+        ? `
+      { userAgent: "GPTBot", disallow: "/" },
+      { userAgent: "ClaudeBot", disallow: "/" },
+      { userAgent: "Google-Extended", disallow: "/" },
+      { userAgent: "Applebot-Extended", disallow: "/" },
+      { userAgent: "CCBot", disallow: "/" },
+      { userAgent: "Bytespider", disallow: "/" },`
+        : "";
     const robotsTs = `import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
@@ -274,7 +314,7 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: "PerplexityBot", allow: "/" },
       { userAgent: "Claude-SearchBot", allow: "/" },
       { userAgent: "Googlebot", allow: "/" },
-      { userAgent: "Bingbot", allow: "/" },
+      { userAgent: "Bingbot", allow: "/" },${denyRules}
     ],
     sitemap: "${origin}/sitemap.xml",
   };
@@ -373,7 +413,87 @@ export default defineConfig({
     };
   }
 
-  throw new Error(`Unsupported framework "${framework}". Use "static", "next", or "astro".`);
+  if (mode === "nuxt") {
+    return {
+      "public/robots.txt": baseFixes["robots.txt"],
+      "public/llms.txt": baseFixes["llms.txt"],
+      "public/llms-full.txt": baseFixes["llms-full.txt"],
+      "public/.well-known/agent-card.json": baseFixes["agent-card.json"],
+      "nuxt.geo-snippet.ts": `// Add inside nuxt.config.ts (with @nuxtjs/sitemap installed)
+export default defineNuxtConfig({
+  site: { url: "${origin}", name: ${JSON.stringify(siteName)} },
+  modules: ["@nuxtjs/sitemap"],
+  app: {
+    head: {
+      script: [{
+        type: "application/ld+json",
+        innerHTML: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: ${JSON.stringify(siteName)},
+          url: "${origin}/",
+          description: ${JSON.stringify(desc)},
+          sameAs: []
+        })
+      }]
+    }
+  }
+});
+`,
+    };
+  }
+
+  if (mode === "sveltekit") {
+    return {
+      "static/robots.txt": baseFixes["robots.txt"],
+      "static/llms.txt": baseFixes["llms.txt"],
+      "static/llms-full.txt": baseFixes["llms-full.txt"],
+      "static/.well-known/agent-card.json": baseFixes["agent-card.json"],
+      "src/lib/JsonLd.svelte": `<script lang="ts">
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: ${JSON.stringify(siteName)},
+    url: "${origin}/",
+    description: ${JSON.stringify(desc)},
+    sameAs: []
+  };
+</script>
+<svelte:head>
+  {@html '<script type="application/ld+json">' + JSON.stringify(data) + '</script>'}
+</svelte:head>
+`,
+    };
+  }
+
+  if (mode === "wordpress") {
+    return {
+      "robots.txt": baseFixes["robots.txt"],
+      "llms.txt": baseFixes["llms.txt"],
+      "llms-full.txt": baseFixes["llms-full.txt"],
+      ".well-known/agent-card.json": baseFixes["agent-card.json"],
+      "geo-check-wp-snippet.php": `<?php
+/**
+ * Add to your child theme's functions.php (or a mu-plugin).
+ * Emits Organization JSON-LD on the homepage without heavy SEO plugins.
+ */
+add_action('wp_head', function () {
+  if (!is_front_page()) return;
+  $data = [
+    '@context' => 'https://schema.org',
+    '@type' => 'Organization',
+    'name' => ${JSON.stringify(siteName)},
+    'url' => '${origin}/',
+    'description' => ${JSON.stringify(desc)},
+    'sameAs' => [],
+  ];
+  echo '<script type="application/ld+json">' . wp_json_encode($data, JSON_UNESCAPED_SLASHES) . '</script>' . "\\n";
+});
+`,
+    };
+  }
+
+  throw new Error(`Unsupported framework "${framework}". Use "static", "next", "astro", "nuxt", "sveltekit", or "wordpress".`);
 }
 
 /**

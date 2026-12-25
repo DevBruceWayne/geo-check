@@ -537,6 +537,13 @@ export function scoreAudit(report, lang = "en") {
         : "robots.txt is missing a Sitemap: declaration."
     );
   }
+  if (typeof report.ttfbMs === "number" && report.ttfbMs > 2500) {
+    warnings.push(
+      tr
+        ? `Sayfa yanit suresi yavas (${report.ttfbMs} ms > 2500 ms).`
+        : `Slow response time (${report.ttfbMs} ms > 2500 ms).`
+    );
+  }
 
   const score = crawlerPts + readabilityPts + schemaPts + technicalPts + aiNativePts + citabilityPts;
   return {
@@ -557,16 +564,35 @@ export function scoreAudit(report, lang = "en") {
 async function safeFetch(url, headers = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
+  const started = Date.now();
   try {
     const res = await fetch(url, { headers, redirect: "follow", signal: controller.signal });
+    const ttfbMs = Date.now() - started;
     const text = await res.text();
     const resHeaders = {};
     res.headers.forEach((v, k) => {
       resHeaders[k.toLowerCase()] = v;
     });
-    return { ok: res.ok, status: res.status, text, headers: resHeaders };
+    return {
+      ok: res.ok,
+      status: res.status,
+      text,
+      headers: resHeaders,
+      ttfbMs,
+      finalUrl: res.url || url,
+      redirected: Boolean(res.redirected),
+    };
   } catch (err) {
-    return { ok: false, status: 0, text: "", headers: {}, error: String(err?.message || err) };
+    return {
+      ok: false,
+      status: 0,
+      text: "",
+      headers: {},
+      ttfbMs: Date.now() - started,
+      finalUrl: url,
+      redirected: false,
+      error: String(err?.message || err),
+    };
   } finally {
     clearTimeout(timer);
   }
@@ -582,18 +608,27 @@ export async function auditSite(targetUrl, lang = "en") {
   const parsed = new URL(normalized);
   const origin = parsed.origin;
 
-  const [pageRes, aiRes, pplxRes, claudeRes, robotsRes, sitemapRes, llmsRes, llmsFullRes, agentCardRes] =
+  const [pageRes, aiRes, pplxRes, claudeRes, mdRes, robotsRes, sitemapRes, llmsRes, llmsFullRes, agentCardRes] =
     await Promise.all([
-      safeFetch(normalized, { "User-Agent": "Mozilla/5.0 (compatible; geo-check/1.0)" }),
+      safeFetch(normalized, { "User-Agent": "Mozilla/5.0 (compatible; geo-check/3.0)" }),
       safeFetch(normalized, { "User-Agent": "OAI-SearchBot/1.0" }),
       safeFetch(normalized, { "User-Agent": "PerplexityBot/1.0" }),
       safeFetch(normalized, { "User-Agent": "Claude-SearchBot/1.0" }),
+      safeFetch(normalized, {
+        "User-Agent": "OAI-SearchBot/1.0",
+        Accept: "text/markdown, text/plain;q=0.9, text/html;q=0.1",
+      }),
       safeFetch(`${origin}/robots.txt`),
       safeFetch(`${origin}/sitemap.xml`),
       safeFetch(`${origin}/llms.txt`),
       safeFetch(`${origin}/llms-full.txt`),
       safeFetch(`${origin}/.well-known/agent-card.json`),
     ]);
+
+  const supportsMarkdownForAgents =
+    mdRes.status === 200 && /text\/markdown/i.test(mdRes.headers?.["content-type"] || "");
+  const contentSignal =
+    pageRes.headers?.["content-signal"] || mdRes.headers?.["content-signal"] || "";
 
   const bots =
     robotsRes.status === 200
@@ -647,13 +682,32 @@ export async function auditSite(targetUrl, lang = "en") {
       ? validateAgentCard(agentCardRes.text, agentCardRes.headers?.["content-type"] || "")
       : { valid: false, isSoft404Html: false, name: "", skillCount: 0 };
 
+  let sitemapPageUrls = sitemap.sameOriginUrls;
+  if (sitemap.valid && sitemap.type === "sitemapindex" && sitemap.sameOriginUrls.length > 0) {
+    const childUrl = sitemap.sameOriginUrls[0];
+    const childRes = await safeFetch(childUrl);
+    if (childRes.status === 200) {
+      const childParsed = parseSitemapXml(childRes.text, origin, childRes.headers?.["content-type"] || "");
+      if (childParsed.valid && childParsed.type === "urlset" && childParsed.sameOriginUrls.length > 0) {
+        sitemapPageUrls = childParsed.sameOriginUrls;
+        sitemap.childSampleUrl = childUrl;
+        sitemap.childCount = childParsed.sameOriginUrls.length;
+      }
+    }
+  }
+
   const htmlInternal = discoverInternalUrls(pageRes.text || "", normalized, 20);
-  const mergedUrls = [...new Set([...sitemap.sameOriginUrls, ...htmlInternal])]
+  const mergedUrls = [...new Set([...sitemapPageUrls, ...htmlInternal])]
     .filter((u) => u !== parsed.href)
     .slice(0, 20);
 
   const report = {
     url: normalized,
+    finalUrl: pageRes.finalUrl || normalized,
+    redirected: Boolean(pageRes.redirected),
+    ttfbMs: pageRes.ttfbMs ?? null,
+    supportsMarkdownForAgents,
+    contentSignal,
     platforms,
     pageStatus: pageRes.status,
     xRobotsTag: xRobots.raw,

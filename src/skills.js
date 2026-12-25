@@ -78,14 +78,36 @@ export const SKILL_CATALOG = [
     flagship: false,
   },
   {
+    name: "kalem",
+    title: "Kalem — Content & Blog Architecture Master",
+    trTitle: "Kalem — Blog & İçerik Mimarisi Ustası",
+    role: "Codebase-First Blog & Citability",
+    description:
+      "Reads the codebase to plan 12-article 4-cluster blogs, scaffold MDX drafts with @graph JSON-LD, and lint for anti-AI-slop quality.",
+    trDescription:
+      "Projeyi okuyup 4 kümede 12 içerik planlar, @graph JSON-LD'li MDX taslaklar üretir ve AI-slop denetimi yapar.",
+    flagship: false,
+  },
+  {
+    name: "kale",
+    title: "Kale — Authority, Backlinks & Internal Link Architect",
+    trTitle: "Kale — Backlink, Otorite & İç Link Mimarı",
+    role: "White-Hat Directories & Link Graph",
+    description:
+      "Audits internal link graphs for orphan routes, builds 25-channel white-hat directory plans, linkable assets, and Show HN/PR templates.",
+    trDescription:
+      "İç link ağındaki yetim sayfaları bulur, 25 ücretsiz otoriteli dizin planı, link mıknatısı ve PR şablonları çıkarır.",
+    flagship: false,
+  },
+  {
     name: "geo-visibility",
     title: "GEO Visibility Suite Router",
     trTitle: "GEO Görünürlük Süit Yönlendiricisi",
     role: "Umbrella Router",
     description:
-      "Umbrella router connecting fatih, alparslan, bilge, piri, ulak, and gozcu with shared webmaster references.",
+      "Umbrella router connecting fatih, alparslan, bilge, piri, ulak, gozcu, kalem, and kale with shared webmaster references.",
     trDescription:
-      "fatih, alparslan, bilge, piri, ulak ve gozcu skill'lerini ortak webmaster rehberiyle tek çatı altında yönlendirir.",
+      "fatih, alparslan, bilge, piri, ulak, gozcu, kalem ve kale skill'lerini ortak webmaster rehberiyle tek çatı altında yönlendirir.",
     flagship: false,
   },
 ];
@@ -175,6 +197,10 @@ const VALID_SUBCOMMANDS = new Set([
   "prompts",
   "batch",
   "badge",
+  "blog",
+  "backlinks",
+  "cite",
+  "serve",
 ]);
 const FORBIDDEN_TERMS = [/\befor\b/i, /\be4less\b/i];
 

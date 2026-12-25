@@ -1,7 +1,7 @@
 {
   "name": "geo-check",
-  "version": "2.1.0",
-  "description": "Zero-dependency SEO & AI Search Visibility (GEO) toolkit with 8 native MCP tools and 6 specialist skills.",
+  "version": "3.0.0",
+  "description": "Zero-dependency SEO, GEO, Blog & Backlink OS with 10 native MCP tools and 8 specialist skills.",
   "contextFileName": "AGENTS.md",
   "mcpServers": {
     "geo-check": {

@@ -9,10 +9,22 @@ import {
 } from "../src/audit.js";
 import { buildBadgeMarkdown, renderScoreBadgeSvg } from "../src/badge.js";
 import {
+  formatBacklinkPlanMarkdown,
+  generateBacklinkArchitecture,
+  writeBacklinkPack,
+} from "../src/backlinks.js";
+import {
   formatBatchMarkdown,
   renderHtmlBatchReport,
   runBatchAudit,
 } from "../src/batch.js";
+import {
+  formatBlogPlanMarkdown,
+  generateBlogArchitecture,
+  lintBlogContent,
+  writeBlogScaffolds,
+} from "../src/blog.js";
+import { runCitationCheck } from "../src/cite.js";
 import {
   compareAudits,
   formatCompareMarkdown,
@@ -38,6 +50,8 @@ import {
   renderHtmlAuditReport,
 } from "../src/project.js";
 import { installAgentSkills, listBundledSkills, validateSkillSuite } from "../src/skills.js";
+import { formatSarifReport } from "../src/sarif.js";
+import { startDashboardServer } from "../src/server.js";
 import { VERSION } from "../src/version.js";
 
 const rawArgs = process.argv.slice(2);
@@ -53,6 +67,10 @@ const SUBCOMMANDS = new Set([
   "prompts",
   "batch",
   "badge",
+  "blog",
+  "backlinks",
+  "cite",
+  "serve",
 ]);
 const hasSubcommand = rawArgs.length > 0 && SUBCOMMANDS.has(rawArgs[0]);
 const subcommand = hasSubcommand ? rawArgs[0] : "";
@@ -65,6 +83,8 @@ if (rawArgs.includes("--version") || rawArgs.includes("-v")) {
 
 const asJson = args.includes("--json");
 const asMd = args.includes("--md");
+const asSarif = args.includes("--sarif");
+const withLint = args.includes("--lint");
 const withFix = args.includes("--fix");
 const withLocal = args.includes("--local");
 const withApply = args.includes("--apply");
@@ -94,6 +114,11 @@ const VALUE_FLAGS = [
   "--concurrency",
   "--out",
   "--label",
+  "--policy",
+  "--write-drafts",
+  "--provider",
+  "--port",
+  "--audience",
 ];
 
 function getFlagValue(flag) {
@@ -127,6 +152,8 @@ const minScore = minScoreRaw
     ? config.minScore
     : null;
 const framework = getFlagValue("--framework") || "";
+const policy = getFlagValue("--policy") === "search-only" ? "search-only" : "open";
+const audience = getFlagValue("--audience") || "";
 const category = getFlagValue("--category") || "";
 
 const skipIndices = new Set();
@@ -142,9 +169,19 @@ function printHelp() {
 
 Subcommands:
   geo-check init [dir] [--site-url <url>] [--apply] [--skill <names>] [--html <file>] [--lang en|tr]
-      Install the 6-skill Turkish heritage visibility suite (fatih, alparslan, bilge, piri, ulak, gozcu)
-      + geo-visibility router into .claude/skills and .agents/skills, write GEO-PLAYBOOK.md,
-      add "geo:audit" script, optionally apply missing discovery files, and generate HTML report.
+      Install the 8-skill Turkish heritage visibility suite + geo-visibility router into .claude/skills and .agents/skills.
+
+  geo-check blog [dir] [--site-url <url>] [--audience <text>] [--write-drafts <outDir>] [--lint] [--md] [--json] [--lang en|tr]
+      Read the codebase to build a 12-article 4-cluster blog blueprint, scaffold MDX drafts, or lint Markdown for AI citability.
+
+  geo-check backlinks [dir] [--site-url <url>] [--out-dir <dir>] [--md] [--json] [--lang en|tr]
+      Analyze internal link graph for orphan routes, build a 25-channel directory plan, linkable assets & outreach templates.
+
+  geo-check cite <brand> [--site-url <url>] [--category <cat>] [--provider auto|perplexity|openai] [--dry-run] [--json] [--lang en|tr]
+      Check real brand mentions and source citations across AI engines (BYOK API key, graceful dry-run fallback).
+
+  geo-check serve [--port <n>] [dir]
+      Launch the zero-dependency local web studio dashboard at http://127.0.0.1:4321.
 
   geo-check audit [url...] [--crawl <n>] [--html <file>] [--md] [--json] [--min-score <n>] [--diff] [--save-history] [--lang en|tr]
       Audit one or more live URLs across 6 categories (100 pts) with soft-404, X-Robots-Tag, and sitemap XML checks.
@@ -161,7 +198,7 @@ Subcommands:
   geo-check project [dir] [--apply] [--with-indexnow-key] [--site-url <url>] [--html <file>] [--playbook] [--init-script] [--min-score <n>] [--diff] [--save-history] [--lang en|tr]
       Scan a local codebase or monorepo (Next.js App Router, Astro, Vite SPA, Static HTML).
 
-  geo-check fix <url> [--framework static|next|astro] [--local] [--out-dir <dir>]
+  geo-check fix <url> [--framework static|next|astro|nuxt|sveltekit|wordpress] [--policy open|search-only] [--local] [--out-dir <dir>]
       Generate robots.txt, sitemap.xml, llms.txt, llms-full.txt, agent-card.json, JSON-LD & Maps checklist.
 
   geo-check prompts <brand> [--site-url <url>] [--category <cat>] [--json] [--lang en|tr]
@@ -174,7 +211,7 @@ Subcommands:
       List, install, or mechanically validate bundled SEO & AI Visibility agent skills.
 
   geo-check mcp
-      Start the zero-dependency native stdio MCP server (8 tools for Claude Desktop, Cursor, Codex, Claude Code).
+      Start the zero-dependency native stdio MCP server (10 tools for Claude Desktop, Cursor, Codex, Claude Code).
 
 Options:
   --version, -v   Print version (${VERSION})
@@ -395,6 +432,82 @@ if (subcommand === "mcp") {
       console.log(`${tr ? "Puanlama" : "Rubric"}: ${pack.rubric}\n`);
       for (const p of pack.prompts) {
         console.log(`- [${p.stage}] ${p.prompt}`);
+      }
+    }
+    process.exit(0);
+  }
+
+  // --- Subcommand: serve ---
+  if (subcommand === "serve") {
+    const port = Number(getFlagValue("--port") || 4321);
+    const defaultDir = resolve(positionals[0] || ".");
+    await startDashboardServer({ port, defaultDir });
+    // Keep event loop alive; do not fall through to audit mode.
+  } else {
+  if (subcommand === "blog") {
+    const targetDir = resolve(positionals[0] || ".");
+    if (withLint) {
+      const lintRes = lintBlogContent(targetDir, lang);
+      if (asJson) {
+        console.log(JSON.stringify(lintRes, null, 2));
+      } else {
+        console.log(`\n=== Blog Content Lint (${lintRes.filesChecked} file(s), avg ${lintRes.averageScore}/100) ===`);
+        for (const f of lintRes.files) {
+          console.log(`  ${f.score}/100  ${f.file} (${f.wordCount} words)`);
+          for (const i of f.issues) console.log(`    [ISSUE] ${i}`);
+          for (const w of f.warnings) console.log(`    [WARN]  ${w}`);
+        }
+      }
+      process.exit(0);
+    }
+    const plan = generateBlogArchitecture(targetDir, { siteUrl: siteUrl || "https://example.com", lang, audience });
+    const draftsDir = getFlagValue("--write-drafts");
+    if (draftsDir) {
+      const written = writeBlogScaffolds(plan, draftsDir, { siteUrl: plan.siteUrl, lang });
+      console.log(`MDX drafts: ${written.created.length} created, ${written.skipped.length} preserved in ${written.outDir}`);
+      for (const p of written.created) console.log(`  [+] ${p}`);
+    }
+    if (asJson) {
+      console.log(JSON.stringify(plan, null, 2));
+    } else if (asMd) {
+      console.log(formatBlogPlanMarkdown(plan, lang));
+    } else {
+      console.log(formatBlogPlanMarkdown(plan, lang));
+    }
+    process.exit(0);
+  } else if (subcommand === "backlinks") {
+    const targetDir = resolve(positionals[0] || ".");
+    const plan = generateBacklinkArchitecture(targetDir, { siteUrl: siteUrl || "https://example.com", lang });
+    if (outDir) {
+      const written = writeBacklinkPack(plan, outDir);
+      console.log(`Backlink pack written (${written.created.length} files) to: ${written.outDir}`);
+      for (const p of written.created) console.log(`  [+] ${p}`);
+    }
+    if (asJson) {
+      console.log(JSON.stringify(plan, null, 2));
+    } else {
+      console.log(formatBacklinkPlanMarkdown(plan, lang));
+    }
+    process.exit(0);
+  } else if (subcommand === "cite") {
+    const brand = positionals[0] || "";
+    if (!brand) {
+      console.error("Usage: geo-check cite <brand> [--site-url <url>] [--category <cat>] [--provider auto|perplexity|openai] [--dry-run] [--json] [--lang en|tr]");
+      process.exit(1);
+    }
+    const provider = getFlagValue("--provider") || "auto";
+    const res = await runCitationCheck({ brand, siteUrl, category, lang, provider, dryRun });
+    if (asJson) {
+      console.log(JSON.stringify(res, null, 2));
+    } else if (res.mode === "dry-run") {
+      console.log(`\n=== AI Citation Check (${brand}) — DRY RUN ===`);
+      console.log(res.instructions);
+      for (const p of res.prompts) console.log(`  - [${p.stage}] ${p.prompt}`);
+    } else {
+      console.log(`\n=== AI Citation Check (${brand} via ${res.provider}) ===`);
+      console.log(`Mention Rate: ${res.mentionRate}% (${res.mentionedCount}/${res.promptsChecked}) | Citation Rate: ${res.citationRate}% (${res.citedCount}/${res.promptsChecked})`);
+      for (const r of res.results) {
+        console.log(`  [${r.cited ? "CITED" : r.mentioned ? "MENTIONED" : "ABSENT"}] ${r.prompt}`);
       }
     }
     process.exit(0);
@@ -639,6 +752,12 @@ if (subcommand === "mcp") {
     }
     if (htmlOut) writeHtml(htmlOut, primary);
 
+    if (asSarif) {
+      console.log(JSON.stringify(formatSarifReport(primary), null, 2));
+      if (minScore !== null && projList.some((item) => item.score < minScore)) process.exit(1);
+      process.exit(0);
+    }
+
     printProjectResult(projList);
     if (minScore !== null && projList.some((item) => item.score < minScore)) process.exit(1);
     process.exit(0);
@@ -679,7 +798,11 @@ if (subcommand === "mcp") {
     let generated = {};
     try {
       generated = {
-        ...(doFix ? (framework ? generateFrameworkFixes(primary, framework) : generateFixes(primary)) : {}),
+        ...(doFix
+          ? framework
+            ? generateFrameworkFixes(primary, framework, { policy })
+            : generateFixes(primary, { policy })
+          : {}),
         ...(withLocal ? generateLocalPack(primary) : {}),
       };
     } catch (err) {
@@ -703,9 +826,16 @@ if (subcommand === "mcp") {
     if (!asJson && !asMd && minScore === null) process.exit(0);
   }
 
+  if (asSarif) {
+    console.log(JSON.stringify(formatSarifReport(results[0]), null, 2));
+    if (minScore !== null && results.some((r) => r.score < minScore)) process.exit(1);
+    process.exit(0);
+  }
+
   printLiveResults(results);
 
   if (minScore !== null && results.some((r) => r.score < minScore)) {
     process.exit(1);
+  }
   }
 }

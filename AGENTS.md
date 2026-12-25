@@ -24,6 +24,9 @@ Tools exposed:
 5. `geo_ping_indexnow` — IndexNow submission helper (`dryRun: true` by default).
 6. `geo_list_skills` — Lists the 6 specialist skills + `geo-visibility` router.
 7. `geo_citation_prompts` — 8-prompt buyer-intent AI citation test pack.
+8. `geo_batch_audit` — Multi-site ranked leaderboard with bounded concurrency.
+9. `geo_blog_plan` — Codebase-first 12-article 4-cluster blog blueprint.
+10. `geo_backlink_plan` — Orphan internal link detector, 25 free directories, linkable assets & PR templates.
 
 ## Specialist Skills (`skills/`)
 - **`fatih`** *(flagship)* — End-to-end SEO & AI ranking orchestrator.
@@ -31,8 +34,10 @@ Tools exposed:
 - **`bilge`** — `llms.txt`, `llms-full.txt`, `agent-card.json`, `@graph` `JSON-LD` + `sameAs`, citability.
 - **`piri`** — Google Search Console, Bing Webmaster, Yandex Webmaster, Google/Bing/Yandex Maps (NAP).
 - **`ulak`** — 32-char IndexNow keys, instant pings, `--min-score` CI deploy gates.
-- **`gozcu`** — Multi-page `--crawl`, history diffs, competitor tracking, GA4 AI traffic, citation prompts.
-- **`geo-visibility`** — Umbrella router across all 6 specialists.
+- **`gozcu`** — Multi-page `--crawl`, history diffs, competitor tracking, GA4 AI traffic, citation prompts, `geo-check cite`.
+- **`kalem`** — Codebase-first 12-article blog blueprints, MDX starters with `@graph` JSON-LD, anti-AI-slop linting.
+- **`kale`** — Internal orphan link analysis, 25 free white-hat directories, linkable assets, Show HN/PR templates.
+- **`geo-visibility`** — Umbrella router across all 8 specialists.
 
 ## Repository Rules
 - Keep **zero external dependencies** in `package.json`.

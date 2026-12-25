@@ -24,7 +24,7 @@ test("handleMcpMessage handles initialize, ping, notifications, tools/list, and 
 
   const list = await handleMcpMessage({ jsonrpc: "2.0", id: 3, method: "tools/list" });
   assert.equal(list.result.tools.length, MCP_TOOLS.length);
-  assert.equal(list.result.tools.length, 8);
+  assert.equal(list.result.tools.length, 10);
 
   const unknown = await handleMcpMessage({ jsonrpc: "2.0", id: 4, method: "nope/missing" });
   assert.equal(unknown.error.code, -32601);
@@ -46,7 +46,7 @@ test("handleMcpMessage executes geo_list_skills, geo_generate_fixes, geo_citatio
     params: { name: "geo_list_skills", arguments: { lang: "tr" } },
   });
   const skillsPayload = JSON.parse(skillsRes.result.content[0].text);
-  assert.equal(skillsPayload.skills.length, 7);
+  assert.equal(skillsPayload.skills.length, 9);
 
   const fixRes = await handleMcpMessage({
     jsonrpc: "2.0",
@@ -108,6 +108,30 @@ test("handleMcpMessage executes geo_list_skills, geo_generate_fixes, geo_citatio
   assert.equal(batchPayload.batch.results[0].url, "https://a.test");
   assert.ok(batchPayload.markdown.includes("https://a.test"));
 
+  const blogRes = await handleMcpMessage({
+    jsonrpc: "2.0",
+    id: 16,
+    method: "tools/call",
+    params: {
+      name: "geo_blog_plan",
+      arguments: { projectDir: resolve("examples/nextjs-app-router"), siteUrl: "https://example.com", lang: "en" },
+    },
+  });
+  const blogPayload = JSON.parse(blogRes.result.content[0].text);
+  assert.equal(blogPayload.plan.totalArticles, 12);
+
+  const blRes = await handleMcpMessage({
+    jsonrpc: "2.0",
+    id: 17,
+    method: "tools/call",
+    params: {
+      name: "geo_backlink_plan",
+      arguments: { projectDir: resolve("examples/nextjs-app-router"), siteUrl: "https://example.com", lang: "en" },
+    },
+  });
+  const blPayload = JSON.parse(blRes.result.content[0].text);
+  assert.ok(blPayload.plan.directoryCount >= 25);
+
   const projRes = await handleMcpMessage({
     jsonrpc: "2.0",
     id: 14,
@@ -136,5 +160,5 @@ test("bin/geo-check.js mcp performs real stdio JSON-RPC handshake", () => {
   const lines = proc.stdout.trim().split("\n").map((l) => JSON.parse(l));
   assert.equal(lines.length, 2);
   assert.equal(lines[0].result.serverInfo.name, "geo-check");
-  assert.equal(lines[1].result.tools.length, 8);
+  assert.equal(lines[1].result.tools.length, 10);
 });

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1280px;
+    height: 640px;
+    background: #F4F0E8;
+    color: #161514;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .canvas {
+    width: 1280px;
+    height: 640px;
+    padding: 56px 72px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background:
+      radial-gradient(circle at 88% 16%, rgba(15, 118, 110, 0.12), transparent 42%),
+      #F4F0E8;
+  }
+  .eyebrow {
+    display: flex;
+    justify-content: space-between;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 16px;
+    letter-spacing: 0.14em;
+    color: #6B665E;
+    text-transform: uppercase;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #161514;
+  }
+  .main { margin-top: 28px; }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 74px;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    font-weight: 400;
+  }
+  h1 em { font-style: italic; font-weight: 700; color: #0F766E; }
+  .sub {
+    margin-top: 20px;
+    font-size: 24px;
+    color: #4A4640;
+    max-width: 960px;
+    line-height: 1.35;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-top: 34px;
+  }
+  .stat {
+    background: #FAF8F3;
+    border: 1px solid #D8D1C5;
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .stat-val {
+    font-family: Georgia, serif;
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1;
+    color: #161514;
+  }
+  .stat-lbl {
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 13px;
+    color: #6B665E;
+    margin-top: 6px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 16px;
+    border-top: 1px solid #D5CEC2;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 16px;
+    color: #57534E;
+  }
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="eyebrow">
+      <span>GEO-CHECK V3.0 · OPEN SOURCE</span>
+      <span>MIT · NODE.JS >= 18 · 0 DEPS</span>
+    </div>
+    <div class="main">
+      <h1>seo, geo, <em>blog &amp; backlink</em> os</h1>
+      <p class="sub">Zero-dependency CLI, native MCP server, GitHub Action, local studio, and codebase-first content &amp; authority engine.</p>
+      <div class="stats">
+        <div class="stat"><div class="stat-val">0</div><div class="stat-lbl">Dependencies</div></div>
+        <div class="stat"><div class="stat-val">10</div><div class="stat-lbl">MCP Tools</div></div>
+        <div class="stat"><div class="stat-val">8</div><div class="stat-lbl">Expert Skills</div></div>
+        <div class="stat"><div class="stat-val">25+</div><div class="stat-lbl">Free Directories</div></div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>npx github:DevBruceWayne/geo-check init --apply</span>
+      <span style="font-weight:700;color:#161514;">@DevBruceWayne</span>
+    </div>
+  </div>
+</body>
+</html>

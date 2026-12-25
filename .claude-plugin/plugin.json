@@ -1,7 +1,7 @@
 {
   "name": "geo-check",
-  "version": "2.1.0",
-  "description": "Zero-dependency SEO & AI Search Visibility (GEO) toolkit with 8 native MCP tools and 6 specialist Turkish heritage agent skills (fatih, alparslan, bilge, piri, ulak, gozcu).",
+  "version": "3.0.0",
+  "description": "Zero-dependency SEO, GEO, Blog & Backlink OS with 10 native MCP tools and 8 specialist Turkish heritage agent skills (fatih, alparslan, bilge, piri, ulak, gozcu, kalem, kale).",
   "author": {
     "name": "Bruce Wayne (@DevBruceWayne)",
     "url": "https://github.com/DevBruceWayne"

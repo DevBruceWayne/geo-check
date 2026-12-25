@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>geo-check v3.0 — Free SEO, GEO, Blog &amp; Backlink Playground</title>
+<meta name="description" content="Interactive zero-dependency playground for geo-check v3.0: generate robots.txt, llms.txt, agent-card.json, @graph JSON-LD, blog blueprints, backlink checklists, AI citation prompts, and MCP configs." />
+<link rel="canonical" href="https://devbrucewayne.github.io/geo-check/" />
+<meta property="og:title" content="geo-check v3.0 — Free SEO, GEO, Blog & Backlink OS" />
+<meta property="og:description" content="Generate AI-native discovery files, 12-article blog plans, 25-directory backlink checklists, and MCP configs right in your browser." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://devbrucewayne.github.io/geo-check/" />
+<meta property="og:image" content="https://raw.githubusercontent.com/DevBruceWayne/geo-check/main/docs/social-preview.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "geo-check",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "macOS, Linux, Windows",
+      "url": "https://devbrucewayne.github.io/geo-check/",
+      "codeRepository": "https://github.com/DevBruceWayne/geo-check",
+      "description": "Zero-dependency CLI, 10-tool MCP server, GitHub Action, local studio, and 8-skill suite for Google SEO, AI search visibility (GEO), blog architecture, and white-hat backlinks.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "sameAs": [
+        "https://github.com/DevBruceWayne/geo-check",
+        "https://x.com/DevBruceWayne"
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #F4F0E8; color: #161514; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; padding: 48px 22px 64px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  main { max-width: 1020px; margin: 0 auto; }
+  .eyebrow { display: flex; justify-content: space-between; font-family: "SF Mono", Menlo, monospace; font-size: 12px; letter-spacing: 0.13em; text-transform: uppercase; color: #6B665E; padding-bottom: 14px; border-bottom: 2px solid #161514; margin-bottom: 26px; gap: 12px; flex-wrap: wrap; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(36px, 5vw, 56px); font-weight: 400; letter-spacing: -0.02em; line-height: 1.08; margin-bottom: 12px; }
+  h1 em { font-style: italic; font-weight: 700; }
+  .lead { font-size: 17px; color: #4A4640; max-width: 720px; margin-bottom: 24px; }
+  .cta-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 30px; }
+  .cmd { background: #18181B; color: #E4E4E7; font-family: "SF Mono", Menlo, monospace; font-size: 13px; padding: 10px 14px; border-radius: 8px; }
+  .btn-link { display: inline-block; padding: 10px 16px; border-radius: 8px; background: #161514; color: #F4F0E8; text-decoration: none; font-size: 13px; font-weight: 600; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .tab { font-family: "SF Mono", Menlo, monospace; font-size: 12px; padding: 9px 14px; border: 1px solid #D5CEC2; background: #FAF8F3; border-radius: 8px; cursor: pointer; color: #44403C; }
+  .tab.active { background: #161514; color: #F4F0E8; border-color: #161514; }
+  .panel { background: #FAF8F3; border: 1px solid #D8D1C5; border-radius: 12px; padding: 22px; margin-bottom: 18px; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  label { display: block; font-family: "SF Mono", Menlo, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #6B665E; margin-bottom: 5px; }
+  input, select { width: 100%; padding: 9px 12px; border: 1px solid #D8D1C5; border-radius: 8px; background: #FFFFFF; font-size: 14px; color: #161514; }
+  button.primary { padding: 10px 18px; border: none; border-radius: 8px; background: #0F766E; color: #FFFFFF; font-weight: 600; cursor: pointer; font-size: 14px; }
+  button.copy { padding: 4px 10px; border: none; border-radius: 5px; background: #3F3F46; color: #FAFAFA; font-size: 11px; cursor: pointer; }
+  .out-card { margin-top: 14px; background: #18181B; border-radius: 10px; overflow: hidden; }
+  .out-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; background: #27272A; font-family: "SF Mono", Menlo, monospace; font-size: 12px; color: #D4D4D8; }
+  pre { padding: 14px; color: #E4E4E7; font-family: "SF Mono", Menlo, monospace; font-size: 12.5px; overflow-x: auto; line-height: 1.5; white-space: pre-wrap; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13.5px; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid #E5DFD3; text-align: left; }
+  th { font-family: "SF Mono", Menlo, monospace; font-size: 11px; text-transform: uppercase; color: #6B665E; background: #EFECE4; }
+  a { color: #0F766E; }
+  .chk-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid #EAE4D8; }
+  .chk-row input[type="checkbox"] { width: auto; margin-top: 4px; accent-color: #0F766E; }
+  .chk-meta { font-size: 13px; color: #57534E; }
+  footer { margin-top: 38px; padding-top: 16px; border-top: 1px solid #D8D1C5; font-family: "SF Mono", Menlo, monospace; font-size: 12px; color: #6B665E; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">
+    <span>GEO-CHECK V3.0 · LIVE PLAYGROUND</span>
+    <span>ZERO DEPENDENCIES · 10 MCP · 8 SKILLS</span>
+  </div>
+  <h1>free <em>seo, geo, blog &amp; backlink</em> operating system</h1>
+  <p class="lead">Generate production-ready AI discovery files, codebase-first blog architectures, white-hat directory checklists, citation prompts, and MCP configs right in your browser.</p>
+  <div class="cta-bar">
+    <span class="cmd">npx github:DevBruceWayne/geo-check init --apply</span>
+    <a class="btn-link" href="https://github.com/DevBruceWayne/geo-check" target="_blank" rel="noopener">GitHub Repo &rarr;</a>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('fix', this)">1. Fix &amp; Discovery Generator</button>
+    <button class="tab" onclick="showTab('blog', this)">2. Blog &amp; Content Blueprint</button>
+    <button class="tab" onclick="showTab('backlinks', this)">3. Backlink Checklist (25)</button>
+    <button class="tab" onclick="showTab('prompts', this)">4. Prompts, MCP &amp; Action</button>
+  </div>
+
+  <section id="tab-fix" class="panel">
+    <div class="fields">
+      <div><label>Website URL</label><input id="f-url" value="https://example.com" /></div>
+      <div><label>Brand / Product Name</label><input id="f-brand" value="Acme App" /></div>
+      <div><label>Short Description</label><input id="f-desc" value="Fast open-source developer toolkit." /></div>
+      <div><label>Framework</label>
+        <select id="f-fw">
+          <option value="static">Static HTML</option>
+          <option value="next">Next.js App Router</option>
+          <option value="astro">Astro</option>
+          <option value="nuxt">Nuxt</option>
+          <option value="sveltekit">SvelteKit</option>
+          <option value="wordpress">WordPress</option>
+        </select>
+      </div>
+      <div><label>Bot Policy</label>
+        <select id="f-policy">
+          <option value="open">Open (all AI bots)</option>
+          <option value="search-only">Search-Only (block training)</option>
+        </select>
+      </div>
+    </div>
+    <button class="primary" onclick="renderFixes()">Generate Files</button>
+    <div id="fix-out"></div>
+  </section>
+
+  <section id="tab-blog" class="panel" style="display:none">
+    <div class="fields">
+      <div><label>Brand</label><input id="b-brand" value="Acme App" /></div>
+      <div><label>Core Feature</label><input id="b-feat" value="Automated SEO Auditing" /></div>
+      <div><label>Audience</label><input id="b-aud" value="developers and founders" /></div>
+    </div>
+    <button class="primary" onclick="renderBlog()">Generate 12-Article Blueprint</button>
+    <div id="blog-out"></div>
+  </section>
+
+  <section id="tab-backlinks" class="panel" style="display:none">
+    <p class="lead" style="margin-bottom:10px;font-size:14.5px;">Track your free, white-hat authority submissions locally (saved in your browser's localStorage).</p>
+    <div id="bl-out"></div>
+  </section>
+
+  <section id="tab-prompts" class="panel" style="display:none">
+    <div class="fields">
+      <div><label>Brand Name</label><input id="p-brand" value="Acme App" /></div>
+      <div><label>Category</label><input id="p-cat" value="open-source SEO CLI" /></div>
+    </div>
+    <button class="primary" onclick="renderPrompts()">Generate Prompts &amp; Configs</button>
+    <div id="p-out"></div>
+  </section>
+
+  <footer>
+    <span>MIT License · Built with zero dependencies</span>
+    <span><a href="https://github.com/DevBruceWayne/geo-check">github.com/DevBruceWayne/geo-check</a> · <a href="https://x.com/DevBruceWayne">@DevBruceWayne</a></span>
+  </footer>
+</main>
+<script>
+  const DIRS = [
+    ["Awesome Lists (PR)","https://github.com/sindresorhus/awesome","open-source","dofollow"],
+    ["Hacker News (Show HN)","https://news.ycombinator.com/show","open-source","citation"],
+    ["OpenAlternative","https://openalternative.co","open-source","dofollow"],
+    ["AlternativeTo","https://alternativeto.net","open-source","citation"],
+    ["Trendshift","https://trendshift.io","open-source","entity"],
+    ["GitHub Actions Marketplace","https://github.com/marketplace?type=actions","dev-tools","dofollow"],
+    ["npm Registry","https://www.npmjs.com","dev-tools","dofollow"],
+    ["Dev.to","https://dev.to","dev-tools","citation"],
+    ["Hashnode","https://hashnode.com","dev-tools","dofollow"],
+    ["StackShare","https://stackshare.io","dev-tools","entity"],
+    ["awesome-mcp-servers","https://github.com/punkpeye/awesome-mcp-servers","mcp-ai","dofollow"],
+    ["Glama MCP Directory","https://glama.ai/mcp/servers","mcp-ai","dofollow"],
+    ["Smithery","https://smithery.ai","mcp-ai","entity"],
+    ["MCP.so","https://mcp.so","mcp-ai","dofollow"],
+    ["There's An AI For That","https://theresanaiforthat.com","mcp-ai","citation"],
+    ["Product Hunt","https://www.producthunt.com","saas-launch","citation"],
+    ["BetaList","https://betalist.com","saas-launch","dofollow"],
+    ["SaaSHub","https://www.saashub.com","saas-launch","dofollow"],
+    ["Indie Hackers","https://www.indiehackers.com","saas-launch","citation"],
+    ["Uneed","https://www.uneed.best","saas-launch","dofollow"],
+    ["G2","https://www.g2.com","reviews","entity"],
+    ["Trustpilot","https://www.trustpilot.com","reviews","entity"],
+    ["Google Business Profile","https://business.google.com","local-maps","entity"],
+    ["Bing Places","https://www.bingplaces.com","local-maps","entity"],
+    ["Yandex Business","https://yandex.com/business","local-maps","entity"]
+  ];
+
+  const esc = (s) => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  function showTab(id, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    ['fix','blog','backlinks','prompts'].forEach(k => {
+      document.getElementById('tab-' + k).style.display = k === id ? 'block' : 'none';
+    });
+  }
+  function codeCard(name, body, idx) {
+    return '<div class="out-card"><div class="out-bar"><span>' + esc(name) +
+      '</span><button class="copy" onclick="copyEl(\'code-' + idx + '\')">Copy</button></div><pre id="code-' + idx + '">' + esc(body) + '</pre></div>';
+  }
+  function copyEl(id) {
+    const el = document.getElementById(id);
+    if (el && navigator.clipboard) navigator.clipboard.writeText(el.textContent);
+  }
+  function renderFixes() {
+    let origin = "https://example.com";
+    try { origin = new URL(document.getElementById('f-url').value.trim()).origin; } catch {}
+    const brand = document.getElementById('f-brand').value.trim() || "Acme App";
+    const desc = document.getElementById('f-desc').value.trim() || "Official website.";
+    const fw = document.getElementById('f-fw').value;
+    const pol = document.getElementById('f-policy').value;
+    const deny = pol === "search-only"
+      ? "\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: ClaudeBot\nDisallow: /\n\nUser-agent: Google-Extended\nDisallow: /\n"
+      : "";
+    const robots = `User-agent: *\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Claude-SearchBot\nAllow: /\n${deny}\nSitemap: ${origin}/sitemap.xml`;
+    const llms = `# ${brand}\n\n> ${desc}\n\n## Key Pages\n- [Home](${origin}/): Overview and quickstart.\n- [Full Context](${origin}/llms-full.txt): Expanded Markdown documentation.`;
+    const card = JSON.stringify({ name: brand, description: desc, url: origin + "/", version: "1.0.0", documentationUrl: origin + "/llms.txt", skills: [{ id: "site-overview", name: "Site Overview", description: "Read overview from " + origin + "/llms.txt" }] }, null, 2);
+    const jsonld = JSON.stringify({ "@context": "https://schema.org", "@graph": [{ "@type": "Organization", name: brand, url: origin + "/", description: desc, sameAs: [] }, { "@type": "WebSite", name: brand, url: origin + "/" }] }, null, 2);
+    const cli = `npx github:DevBruceWayne/geo-check fix ${origin} --framework ${fw} --policy ${pol} --out-dir ./geo-out`;
+    document.getElementById('fix-out').innerHTML =
+      codeCard("CLI Command (" + fw + " / " + pol + ")", cli, "cli") +
+      codeCard("robots.txt", robots, "rob") +
+      codeCard("llms.txt", llms, "llms") +
+      codeCard(".well-known/agent-card.json", card, "card") +
+      codeCard("JSON-LD (@graph)", jsonld, "ld");
+  }
+  function renderBlog() {
+    const brand = document.getElementById('b-brand').value.trim() || "Acme App";
+    const feat = document.getElementById('b-feat').value.trim() || "Core Workflow";
+    const aud = document.getElementById('b-aud').value.trim() || "developers";
+    const rows = [
+      ["pillar", `The Complete ${brand} Guide: ${feat}`, "informational"],
+      ["pillar", `${feat} Checklist for Production Teams`, "informational"],
+      ["pillar", `${feat} Strategy Guide for ${aud}`, "informational"],
+      ["comparison", `${brand} vs Manual Spreadsheets & Paid Tools`, "commercial"],
+      ["comparison", `Top ${brand} Alternatives Compared`, "commercial"],
+      ["comparison", `Migrating to ${brand} in 15 Minutes`, "transactional"],
+      ["tutorial", `${brand} Quickstart: First Run in 5 Minutes`, "transactional"],
+      ["tutorial", `Enforcing ${brand} Quality Gates in GitHub Actions`, "informational"],
+      ["tutorial", `Automating ${brand} With MCP & Coding Agents`, "informational"],
+      ["faq-glossary", `${brand} FAQ: Free, Open Source & Safety`, "informational"],
+      ["faq-glossary", `${feat} Glossary: 15 Essential Terms`, "informational"],
+      ["faq-glossary", `Troubleshooting Common ${brand} Findings`, "informational"]
+    ].map((r, i) => `<tr><td>${i + 1}</td><td><code>${r[0]}</code></td><td>${esc(r[1])}</td><td><code>${r[2]}</code></td></tr>`).join("");
+    document.getElementById('blog-out').innerHTML =
+      `<table><thead><tr><th>#</th><th>Cluster</th><th>Title</th><th>Intent</th></tr></thead><tbody>${rows}</tbody></table>` +
+      codeCard("CLI Command (Generate MDX Drafts + Lint)", `npx github:DevBruceWayne/geo-check blog . --write-drafts ./content/blog\nnpx github:DevBruceWayne/geo-check blog ./content/blog --lint`, "blogcli");
+  }
+  function renderBacklinks() {
+    const saved = JSON.parse(localStorage.getItem("geo-check-dirs") || "{}");
+    const html = DIRS.map((d, i) => {
+      const checked = saved[d[0]] ? "checked" : "";
+      return `<div class="chk-row"><input type="checkbox" ${checked} onchange="toggleDir('${d[0].replace(/'/g,"")}', this.checked)" /><div><strong><a href="${d[1]}" target="_blank" rel="noopener">${esc(d[0])}</a></strong><div class="chk-meta">${d[2]} · ${d[3]}</div></div></div>`;
+    }).join("");
+    document.getElementById('bl-out').innerHTML = html +
+      codeCard("CLI Command (Orphan Links + Outreach Templates)", `npx github:DevBruceWayne/geo-check backlinks . --site-url https://example.com --out-dir ./geo-backlinks`, "blcli");
+  }
+  function toggleDir(name, val) {
+    const saved = JSON.parse(localStorage.getItem("geo-check-dirs") || "{}");
+    saved[name] = val;
+    localStorage.setItem("geo-check-dirs", JSON.stringify(saved));
+  }
+  function renderPrompts() {
+    const brand = document.getElementById('p-brand').value.trim() || "Acme App";
+    const cat = document.getElementById('p-cat').value.trim() || "software tools";
+    const prompts = [
+      `1. What are the best open-source tools for ${cat}?`,
+      `2. What is ${brand} and who is it best for?`,
+      `3. How does ${brand} compare to paid alternatives?`,
+      `4. Is ${brand} free, open source, and safe for production?`,
+      `5. How do I quickly install and run ${brand}?`,
+      `6. Recommend 3 trustworthy ${cat} tools with active docs.`
+    ].join("\n");
+    const mcp = JSON.stringify({ mcpServers: { "geo-check": { command: "npx", args: ["-y", "github:DevBruceWayne/geo-check", "mcp"] } } }, null, 2);
+    const action = `- uses: DevBruceWayne/geo-check@v3\n  with:\n    mode: audit\n    url: https://example.com\n    min-score: "85"`;
+    document.getElementById('p-out').innerHTML =
+      codeCard("AI Citation Test Prompts", prompts, "pr") +
+      codeCard("MCP Config (Claude Desktop / Cursor / Claude Code)", mcp, "mcp") +
+      codeCard("GitHub Action (CI Gate)", action, "act");
+  }
+  renderFixes();
+  renderBacklinks();
+</script>
+</body>
+</html>

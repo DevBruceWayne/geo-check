@@ -5,7 +5,12 @@
 
 import { createInterface } from "node:readline";
 import { auditSite } from "./audit.js";
+import {
+  formatBacklinkPlanMarkdown,
+  generateBacklinkArchitecture,
+} from "./backlinks.js";
 import { formatBatchMarkdown, runBatchAudit } from "./batch.js";
+import { formatBlogPlanMarkdown, generateBlogArchitecture } from "./blog.js";
 import { compareAudits, formatCompareMarkdown } from "./compare.js";
 import {
   generateCitationPromptPack,
@@ -74,8 +79,13 @@ export const MCP_TOOLS = [
         url: { type: "string", description: "Site canonical URL (e.g. https://example.com)." },
         framework: {
           type: "string",
-          enum: ["static", "next", "astro"],
+          enum: ["static", "next", "astro", "nuxt", "sveltekit", "wordpress"],
           description: "Target framework template format.",
+        },
+        policy: {
+          type: "string",
+          enum: ["open", "search-only"],
+          description: "Bot policy: open (default) or search-only (blocks training bots, allows AI search).",
         },
         title: { type: "string", description: "Site or product name." },
         description: { type: "string", description: "Short site description." },
@@ -149,6 +159,35 @@ export const MCP_TOOLS = [
         lang: { type: "string", enum: ["en", "tr"], description: "Report language (en or tr)." },
       },
       required: ["urls"],
+    },
+  },
+  {
+    name: "geo_blog_plan",
+    description:
+      "Inspect a local codebase (package.json, README.md, llms.txt, routes) and generate a 12-article 4-cluster SEO & AI citation blog blueprint.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectDir: { type: "string", description: "Path to the repository directory." },
+        siteUrl: { type: "string", description: "Optional canonical site URL." },
+        audience: { type: "string", description: "Optional target audience." },
+        lang: { type: "string", enum: ["en", "tr"], description: "Plan language (en or tr)." },
+      },
+      required: ["projectDir"],
+    },
+  },
+  {
+    name: "geo_backlink_plan",
+    description:
+      "Analyze internal link graph for orphan routes and generate a 25-channel white-hat directory checklist, linkable assets, and Show HN / Awesome-List PR templates.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectDir: { type: "string", description: "Path to the repository directory." },
+        siteUrl: { type: "string", description: "Optional canonical site URL." },
+        lang: { type: "string", enum: ["en", "tr"], description: "Plan language (en or tr)." },
+      },
+      required: ["projectDir"],
     },
   },
 ];
@@ -282,11 +321,12 @@ export async function handleMcpMessage(msg, deps = {}) {
             },
           };
           const framework = input.framework || "static";
+          const policy = input.policy || "open";
           const files = {
-            ...generateFrameworkFixes(synthetic, framework),
+            ...generateFrameworkFixes(synthetic, framework, { policy }),
             ...(input.local ? generateLocalPack(synthetic) : {}),
           };
-          return jsonRpcResult(id, toolText({ framework, files }));
+          return jsonRpcResult(id, toolText({ framework, policy, files }));
         }
         case "geo_ping_indexnow": {
           if (!input.host || !input.key || !Array.isArray(input.urls)) {
@@ -339,6 +379,30 @@ export async function handleMcpMessage(msg, deps = {}) {
               batch,
               markdown: formatBatchMarkdown(batch, lang),
             })
+          );
+        }
+        case "geo_blog_plan": {
+          if (!input.projectDir || typeof input.projectDir !== "string") {
+            return jsonRpcError(id, -32602, "Parameter 'projectDir' is required.");
+          }
+          const plan = generateBlogArchitecture(input.projectDir, {
+            siteUrl: input.siteUrl,
+            audience: input.audience,
+            lang,
+          });
+          return jsonRpcResult(id, toolText({ plan, markdown: formatBlogPlanMarkdown(plan, lang) }));
+        }
+        case "geo_backlink_plan": {
+          if (!input.projectDir || typeof input.projectDir !== "string") {
+            return jsonRpcError(id, -32602, "Parameter 'projectDir' is required.");
+          }
+          const plan = generateBacklinkArchitecture(input.projectDir, {
+            siteUrl: input.siteUrl,
+            lang,
+          });
+          return jsonRpcResult(
+            id,
+            toolText({ plan, markdown: formatBacklinkPlanMarkdown(plan, lang) })
           );
         }
         default:

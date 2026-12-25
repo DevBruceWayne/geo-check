@@ -30,7 +30,9 @@ description: Flagship Supreme SEO & AI Ranking Commander — orchestrates end-to
    - **`bilge`:** Author `llms.txt`, `llms-full.txt`, `/.well-known/agent-card.json`, valid `JSON-LD` (`@graph`) + `sameAs`, question headings, tables, and image `alt` text (`>= 80%`). Use `npx geo-check fix https://example.com --framework next` for Next.js App Router templates.
    - **`piri`:** Complete Google Search Console, Bing Webmaster Tools, Yandex Webmaster, and exact-NAP Google/Bing/Yandex Maps registration.
    - **`ulak`:** Provision a 32-char IndexNow key, send post-deploy pings, and add `--min-score` CI/CD gating.
-   - **`gozcu`:** Track multi-page `--crawl` scores, GA4 `AI Assistant` referrals, Bing AI citations, and weekly buyer-intent prompt tests.
+   - **`gozcu`:** Track multi-page `--crawl` scores, GA4 `AI Assistant` referrals, Bing AI citations, and weekly buyer-intent prompt tests (`geo-check cite`).
+   - **`kalem`:** Read the codebase (`geo-check blog .`), ship the 12-article 4-cluster content architecture with `@graph` JSON-LD MDX drafts, and pass `geo-check blog --lint`.
+   - **`kale`:** Eliminate orphan internal links, run the 25-channel white-hat directory checklist (`geo-check backlinks .`), and ship linkable assets (`geo-check badge`).
 
 3. **Ship High-Intent Ranking Pages**
    Follow `references/orchestration-roadmap.md` to build direct-answer landing pages, pricing tables, comparison pages (`Product vs Alternative`), and structured FAQ sections.

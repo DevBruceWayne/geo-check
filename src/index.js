@@ -37,6 +37,27 @@ export {
 export { buildBadgeMarkdown, renderScoreBadgeSvg } from "./badge.js";
 
 export {
+  extractProjectProfile,
+  formatBlogPlanMarkdown,
+  generateBlogArchitecture,
+  lintBlogContent,
+  renderBlogDraftMdx,
+  writeBlogScaffolds,
+} from "./blog.js";
+
+export {
+  DIRECTORY_CATALOG,
+  analyzeInternalLinkGraph,
+  formatBacklinkPlanMarkdown,
+  generateBacklinkArchitecture,
+  writeBacklinkPack,
+} from "./backlinks.js";
+
+export { runCitationCheck } from "./cite.js";
+export { formatSarifReport } from "./sarif.js";
+export { createDashboardServer, startDashboardServer } from "./server.js";
+
+export {
   diffWithLastSnapshot,
   loadGeoConfig,
   saveAuditSnapshot,

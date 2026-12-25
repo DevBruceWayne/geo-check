@@ -1,6 +1,6 @@
 ---
 name: geo-visibility
-description: Umbrella router for the geo-check 6-skill Turkish heritage AI Visibility Suite (fatih, alparslan, bilge, piri, ulak, gozcu). Audits, fixes, and guides end-to-end Google SEO and AI search visibility.
+description: Umbrella router for the geo-check 8-skill Turkish heritage AI Visibility Suite (fatih, alparslan, bilge, piri, ulak, gozcu, kalem, kale). Audits, fixes, plans blogs & backlinks, and guides end-to-end Google SEO and AI search visibility.
 ---
 
 # SEO & AI Search Visibility Suite (`geo-check`)
@@ -31,6 +31,8 @@ Umbrella router for all 6 specialist skills installed alongside it.
    | **`piri`** | Maps, Local Search & Webmaster Cartography | Setting up Google Search Console, Bing Webmaster, Yandex Webmaster, and exact-NAP Google/Bing/Yandex Maps listings. |
    | **`ulak`** | Instant Indexing & Live Signal Dispatch | Generating IndexNow keys, sending post-deploy pings, and adding `--min-score` CI/CD gates. |
    | **`gozcu`** | Analytics, Citation Monitoring & Recon | Running recurring `--crawl` audits, tracking GA4 `AI Assistant` traffic, and weekly AI citation checks. |
+   | **`kalem`** | Content & Blog Architecture Master | Codebase-first 12-article blog blueprints, MDX starters with `@graph` JSON-LD, and anti-AI-slop linting. |
+   | **`kale`** | Authority, Backlinks & Internal Link Architect | Internal orphan link analysis, 25-channel white-hat directory plans, linkable assets, and Show HN/PR drafts. |
 
 3. **Run One-Command Onboarding, Competitor Diff, or MCP Server**
    ```bash

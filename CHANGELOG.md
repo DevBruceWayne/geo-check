@@ -2,6 +2,17 @@
 
 All notable changes to `geo-check` are documented in this file.
 
+## [3.0.0] - 2026-12-26
+### Added
+- **Codebase-first Blog & Content Architecture (`geo-check blog`)** (`src/blog.js`): inspects `package.json`, `README.md`, `llms.txt`, and routes to generate a 12-article 4-cluster blueprint, ready MDX drafts with `@graph` (`Article` + `FAQPage` + `BreadcrumbList`) JSON-LD (`--write-drafts`), and an anti-AI-slop Markdown linter (`--lint`).
+- **White-hat Backlink, Directory & Internal Link Architecture (`geo-check backlinks`)** (`src/backlinks.js`): scans local routes for orphan pages (`0` inbound links), ranks 25 free high-authority submission channels, designs 3 linkable assets, and generates 4 outreach/PR templates (`show-hn.md`, `awesome-list-pr.md`, `directory-listing.md`, `partner-integration.md`).
+- **Zero-dependency Local Web Studio (`geo-check serve`)** (`src/server.js`): `node:http` dashboard bound to `127.0.0.1:4321` for live audits, comparisons, fix generation, blog plans, and backlink checklists.
+- **BYOK Live AI Citation Checker (`geo-check cite`)** (`src/cite.js`): checks brand mentions & clickable citations via Perplexity/OpenAI API keys (graceful `dry-run` when no key is set).
+- **2026 AI-Web Signals & Enterprise Policies:** `Accept: text/markdown` probe, `content-signal` header, `ttfbMs` latency & redirect tracking, `<sitemapindex>` 1-level child URL resolution, `--policy search-only` (block training bots while allowing AI search), `--sarif` (SARIF 2.1.0), and 3 new framework generators (`nuxt`, `sveltekit`, `wordpress`).
+- **2 new Turkish heritage agent skills (`kalem`, `kale`)** -> **8 specialist skills + router (9 total)**, all mechanically validated in CI.
+- **2 new native MCP tools (`geo_blog_plan`, `geo_backlink_plan`)** -> **10 native MCP tools total**.
+- **Interactive GitHub Pages Playground (`docs/index.html`)** & custom `1280×640` GitHub Social Preview (`docs/social-preview.png`).
+
 ## [2.1.0] - 2026-12-25
 ### Added
 - **Multi-site batch leaderboard (`geo-check batch`)** with bounded concurrency (`--concurrency`), file input (`--file`), Markdown (`--md`), JSON (`--json`), `--min-score` gate, and warm cream editorial HTML leaderboard (`--html`).
