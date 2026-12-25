@@ -17,6 +17,7 @@ import {
   addAuditScriptToPackageJson,
   applyProjectFixes,
   auditLocalProject,
+  discoverMonorepoWebApps,
   renderHtmlAuditReport,
 } from "../src/project.js";
 
@@ -160,4 +161,30 @@ test("discoverInternalUrls extracts same-origin page links and ignores assets", 
   const html = '<a href="/pricing">Pricing</a><a href="/logo.png">Img</a><a href="https://other.com/x">Out</a><a href="/about">About</a>';
   const urls = discoverInternalUrls(html, "https://mysite.com/", 5);
   assert.deepEqual(urls, ["https://mysite.com/pricing", "https://mysite.com/about"]);
+});
+
+test("auditLocalProject detects Next.js component JSON-LD, webmaster files, and monorepo sub-apps", () => {
+  const dir = mkdtempSync(join(tmpdir(), "geo-mono-"));
+  try {
+    const webDir = join(dir, "apps", "web");
+    mkdirSync(join(webDir, "app"), { recursive: true });
+    mkdirSync(join(webDir, "components"), { recursive: true });
+    mkdirSync(join(webDir, "public"), { recursive: true });
+    writeFileSync(join(webDir, "package.json"), JSON.stringify({ name: "mono-web", dependencies: { next: "15.0.0" } }));
+    writeFileSync(join(webDir, "app", "layout.tsx"), "export const metadata = { title: 'Hi' };");
+    writeFileSync(join(webDir, "components", "JsonLd.tsx"), '<script type="application/ld+json">{}</script>');
+    writeFileSync(join(webDir, "public", "BingSiteAuth.xml"), "<users/>");
+    writeFileSync(join(webDir, "public", "yandex_1234abcd.html"), "<html></html>");
+
+    const apps = discoverMonorepoWebApps(dir);
+    assert.equal(apps.length, 1);
+
+    const res = auditLocalProject(webDir, "en");
+    assert.equal(res.stack, "Next.js");
+    assert.equal(res.categories.schema.score, 25);
+    assert.equal(res.webmaster.bing, true);
+    assert.equal(res.webmaster.yandex, true);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

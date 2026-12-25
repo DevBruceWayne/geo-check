@@ -6,6 +6,7 @@ import {
   addAuditScriptToPackageJson,
   applyProjectFixes,
   auditLocalProject,
+  discoverMonorepoWebApps,
   renderHtmlAuditReport,
 } from "../src/project.js";
 
@@ -82,26 +83,41 @@ if (projectDir) {
     );
   }
 
-  const proj = auditLocalProject(projectDir, lang);
+  let projList = [auditLocalProject(projectDir, lang)];
+  if (!projList[0].entryFile) {
+    const subApps = discoverMonorepoWebApps(projectDir);
+    if (subApps.length > 0) {
+      projList = subApps.map((dir) => auditLocalProject(dir, lang));
+    }
+  }
+  const proj = projList[0];
   if (htmlOut) {
     mkdirSync(dirname(htmlOut), { recursive: true });
     writeFileSync(htmlOut, renderHtmlAuditReport(proj, lang), "utf8");
     console.log(lang === "tr" ? `HTML Denetim Raporu yazildi: ${htmlOut}` : `HTML Audit Report written to: ${htmlOut}`);
   }
   if (asJson) {
-    console.log(JSON.stringify(proj, null, 2));
+    console.log(JSON.stringify(projList.length === 1 ? proj : projList, null, 2));
   } else {
-    console.log(`\n=== Project SEO & GEO Audit: ${proj.name} (${proj.stack}) ===`);
-    console.log(`Score: ${proj.score}/100 | robots: ${proj.robotsFile ? "OK" : "MISSING"} | sitemap: ${proj.sitemapFile ? "OK" : "MISSING"} | llms.txt: ${proj.llmsFile ? "OK" : "MISSING"}`);
-    if (proj.findings.length > 0) {
-      for (const f of proj.findings) {
-        console.log(`  [${f.severity.toUpperCase()}] ${f.issue} (${f.file})\n     -> ${f.fix}`);
+    for (const item of projList) {
+      const wm = item.webmaster || {};
+      const wmList = ["bing", "yandex", "google", "indexNow"].filter((k) => wm[k]);
+      console.log(`\n=== Project SEO & GEO Audit: ${item.name} (${item.stack}) ===`);
+      console.log(
+        `Score: ${item.score}/100 | robots: ${item.robotsFile ? "OK" : "MISSING"} | sitemap: ${
+          item.sitemapFile ? "OK" : "MISSING"
+        } | llms.txt: ${item.llmsFile ? "OK" : "MISSING"} | webmaster: ${wmList.length ? wmList.join(",") : "none"}`
+      );
+      if (item.findings.length > 0) {
+        for (const f of item.findings) {
+          console.log(`  [${f.severity.toUpperCase()}] ${f.issue} (${f.file})\n     -> ${f.fix}`);
+        }
+      } else {
+        console.log(lang === "tr" ? "Harika! Proje tum SEO & GEO kontrollerini gecti." : "All project SEO & GEO checks passed!");
       }
-    } else {
-      console.log(lang === "tr" ? "Harika! Proje tum SEO & GEO kontrollerini gecti." : "All project SEO & GEO checks passed!");
     }
   }
-  if (minScore !== null && proj.score < minScore) process.exit(1);
+  if (minScore !== null && projList.some((item) => item.score < minScore)) process.exit(1);
   process.exit(0);
 }
 

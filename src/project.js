@@ -33,6 +33,61 @@ function countRouteFiles(dir, maxDepth = 4, depth = 0) {
   return count;
 }
 
+function hasPatternInCode(dirs, pattern, maxDepth = 4) {
+  const walk = (dir, depth) => {
+    if (!existsSync(dir) || depth > maxDepth) return false;
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name.startsWith(".") || entry.name === "node_modules" || entry.name === ".next") continue;
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (walk(full, depth + 1)) return true;
+      } else if (/\.(tsx|jsx|ts|js|astro|html)$/.test(entry.name)) {
+        const text = readIfExists(full);
+        if (pattern.test(text)) return true;
+      }
+    }
+    return false;
+  };
+  return dirs.some((d) => walk(d, 0));
+}
+
+/**
+ * Discover web apps inside a monorepo if root has no direct web entry.
+ * @param {string} rootDir
+ * @returns {string[]}
+ */
+export function discoverMonorepoWebApps(rootDir) {
+  const root = resolve(rootDir);
+  const apps = [];
+  const walk = (dir, depth) => {
+    if (!existsSync(dir) || depth > 3) return;
+    const pkgPath = join(dir, "package.json");
+    const hasEntry =
+      existsSync(join(dir, "index.html")) ||
+      existsSync(join(dir, "app")) ||
+      existsSync(join(dir, "src", "app")) ||
+      existsSync(join(dir, "pages"));
+    if (depth > 0 && (existsSync(pkgPath) || hasEntry)) {
+      if (hasEntry) {
+        apps.push(dir);
+        return;
+      }
+    }
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (
+        !entry.isDirectory() ||
+        entry.name.startsWith(".") ||
+        ["node_modules", "dist", "build", ".next", "e2e", "scripts", "docs"].includes(entry.name)
+      ) {
+        continue;
+      }
+      walk(join(dir, entry.name), depth + 1);
+    }
+  };
+  walk(root, 0);
+  return apps;
+}
+
 /**
  * Scan a local project directory for SEO & GEO readiness before deployment.
  * @param {string} projectDir
@@ -113,6 +168,14 @@ export function auditLocalProject(projectDir, lang = "en") {
 
   const robotsContent = effectiveRobots.endsWith(".txt") ? readIfExists(effectiveRobots) : "";
   const bots = robotsContent ? parseRobotsTxt(robotsContent) : null;
+
+  const publicFiles = existsSync(join(root, "public")) ? readdirSync(join(root, "public")) : [];
+  const webmaster = {
+    bing: publicFiles.includes("BingSiteAuth.xml"),
+    yandex: publicFiles.some((f) => /^yandex_[a-f0-9]+\.html$/i.test(f)),
+    google: publicFiles.some((f) => /^google[a-f0-9]+\.html$/i.test(f)),
+    indexNow: publicFiles.some((f) => /^[a-f0-9]{32}\.txt$/i.test(f)),
+  };
 
   let crawlerPts = 0;
   let ssrPts = 0;
@@ -217,7 +280,12 @@ export function auditLocalProject(projectDir, lang = "en") {
     }
   } else if (layoutPath) {
     const hasMeta = /export\s+const\s+metadata|generateMetadata/.test(layoutContent);
-    const hasJsonLd = /application\/ld\+json/.test(layoutContent);
+    const hasJsonLd =
+      /application\/ld\+json/.test(layoutContent) ||
+      hasPatternInCode(
+        [join(root, "app"), join(root, "src"), join(root, "components")],
+        /application\/ld\+json/
+      );
     ssrPts += 15;
     if (hasMeta) ssrPts += 10;
     else {
@@ -259,6 +327,7 @@ export function auditLocalProject(projectDir, lang = "en") {
     sitemapFile: effectiveSitemap || null,
     llmsFile: llmsPath || null,
     entryFile: htmlPath || layoutPath || null,
+    webmaster,
     findings,
   };
 }
