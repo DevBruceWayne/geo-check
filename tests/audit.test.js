@@ -132,6 +132,9 @@ test("auditLocalProject scans a codebase and renderHtmlAuditReport generates sta
     const htmlReport = renderHtmlAuditReport(proj, "en");
     assert.ok(htmlReport.includes("Developer Project Audit"));
     assert.ok(htmlReport.includes("Vite Client-Side SPA"));
+    assert.ok(htmlReport.includes("AI Crawler Access"));
+    assert.ok(htmlReport.includes("copySnip("));
+    assert.ok(htmlReport.includes("@media print"));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
