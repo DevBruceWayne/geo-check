@@ -20,9 +20,16 @@ npm i -D github:DevBruceWayne/geo-check
 # Audit your local codebase (Next.js, Vite SPA, Astro, Static) before deploying
 npx geo-check --project . --html ./geo-audit-report.html
 
-# Auto-create missing robots.txt, sitemap.xml & llms.txt + add "npm run geo:audit"
-npx geo-check --project . --apply --site-url https://mysite.com --init-script
+# Auto-create missing robots.txt, sitemap.xml & llms.txt + add "npm run geo:audit" + generate GEO-PLAYBOOK.md
+npx geo-check --project . --apply --site-url https://mysite.com --init-script --playbook
 ```
+
+## Full Visibility Playbook (`--playbook`)
+Generates `GEO-PLAYBOOK.md` inside your project with step-by-step instructions (and a ready-to-paste prompt for **Claude Code, Codex, or browser agents**) covering:
+1. Codebase SSR, `robots.txt`, `sitemap.xml`, `llms.txt` & `JSON-LD`
+2. Google Search Console, Bing Webmaster Tools, Yandex Webmaster & IndexNow verification
+3. Google Business Profile, Bing Places & Yandex Business Maps sync
+4. Post-deploy `--crawl` & `--min-score` CI gating
 
 ## Crawl Internal Subpages Automatically (`--crawl`)
 ```bash

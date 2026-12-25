@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve as resolvePathFallback } from "node:path";
 import { auditSite, formatMarkdownReport, generateFixes, generateLocalPack } from "../src/audit.js";
 import {
   addAuditScriptToPackageJson,
   applyProjectFixes,
   auditLocalProject,
   discoverMonorepoWebApps,
+  generateVisibilityPlaybook,
   renderHtmlAuditReport,
 } from "../src/project.js";
 
@@ -17,6 +18,7 @@ const withFix = args.includes("--fix");
 const withLocal = args.includes("--local");
 const withApply = args.includes("--apply");
 const withInitScript = args.includes("--init-script");
+const withPlaybook = args.includes("--playbook");
 
 function getFlagValue(flag) {
   const idx = args.indexOf(flag);
@@ -52,6 +54,7 @@ Options:
   --apply              Safely write missing robots.txt, sitemap.xml & llms.txt into project
   --site-url <url>     Canonical site URL used when generating files with --apply
   --init-script        Add "geo:audit" npm script to package.json
+  --playbook           Generate step-by-step GEO-PLAYBOOK.md (GSC, Bing, Yandex, IndexNow, AI Agents)
   --crawl <n>          Discover & audit up to N internal pages from the start URL
   --html <file.html>   Write a standalone editorial HTML Developer Audit Report
   --fix                Generate ready-to-paste robots.txt, sitemap.xml, llms.txt & JSON-LD
@@ -91,6 +94,11 @@ if (projectDir) {
     }
   }
   const proj = projList[0];
+  if (withPlaybook) {
+    const playbookPath = join(resolvePathFallback(projectDir), "GEO-PLAYBOOK.md");
+    writeFileSync(playbookPath, generateVisibilityPlaybook({ name: proj.name, siteUrl: siteUrl || "https://your-domain.com" }), "utf8");
+    console.log(`Playbook written to: ${playbookPath}`);
+  }
   if (htmlOut) {
     mkdirSync(dirname(htmlOut), { recursive: true });
     writeFileSync(htmlOut, renderHtmlAuditReport(proj, lang), "utf8");

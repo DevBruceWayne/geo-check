@@ -18,6 +18,7 @@ import {
   applyProjectFixes,
   auditLocalProject,
   discoverMonorepoWebApps,
+  generateVisibilityPlaybook,
   renderHtmlAuditReport,
 } from "../src/project.js";
 
@@ -184,6 +185,12 @@ test("auditLocalProject detects Next.js component JSON-LD, webmaster files, and 
     assert.equal(res.categories.schema.score, 25);
     assert.equal(res.webmaster.bing, true);
     assert.equal(res.webmaster.yandex, true);
+
+    const pb = generateVisibilityPlaybook({ name: "mono-web", siteUrl: "https://mono.dev" });
+    assert.ok(pb.includes("Google Search Console"));
+    assert.ok(pb.includes("Bing Webmaster Tools"));
+    assert.ok(pb.includes("Yandex Webmaster"));
+    assert.ok(pb.includes("https://mono.dev"));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
