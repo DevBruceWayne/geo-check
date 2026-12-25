@@ -83,11 +83,11 @@ test("applyProjectFixes creates missing files safely and preserves existing ones
   }
 });
 
-test("listBundledSkills validates all 9 skills and YAML frontmatter", () => {
+test("listBundledSkills validates all 10 skills and YAML frontmatter", () => {
   const skills = listBundledSkills();
-  assert.equal(skills.length, 9);
+  assert.equal(skills.length, 10);
   const names = skills.map((s) => s.name);
-  for (const expected of ["fatih", "alparslan", "bilge", "piri", "ulak", "gozcu", "kalem", "kale", "geo-visibility"]) {
+  for (const expected of ["fatih", "alparslan", "bilge", "piri", "ulak", "gozcu", "kalem", "kale", "kanun", "geo-visibility"]) {
     assert.ok(names.includes(expected), `Missing skill: ${expected}`);
   }
   const fatih = skills.find((s) => s.name === "fatih");
@@ -102,16 +102,17 @@ test("listBundledSkills validates all 9 skills and YAML frontmatter", () => {
   }
 });
 
-test("installAgentSkills installs full 9-skill suite and supports selective installs", () => {
+test("installAgentSkills installs full 10-skill suite and supports selective installs", () => {
   const dir = mkdtempSync(join(tmpdir(), "geo-skills-"));
   try {
     const first = installAgentSkills(dir);
-    assert.equal(first.installedPaths.length, 18);
-    assert.equal(first.skillsInstalled.length, 9);
+    assert.equal(first.installedPaths.length, 20);
+    assert.equal(first.skillsInstalled.length, 10);
     assert.ok(existsSync(join(dir, ".claude", "skills", "fatih", "SKILL.md")));
     assert.ok(existsSync(join(dir, ".agents", "skills", "fatih", "SKILL.md")));
     assert.ok(existsSync(join(dir, ".claude", "skills", "kalem", "SKILL.md")));
     assert.ok(existsSync(join(dir, ".agents", "skills", "kale", "SKILL.md")));
+    assert.ok(existsSync(join(dir, ".claude", "skills", "kanun", "SKILL.md")));
     assert.ok(existsSync(join(dir, ".claude", "skills", "piri", "SKILL.md")));
     assert.ok(existsSync(join(dir, ".agents", "skills", "gozcu", "SKILL.md")));
     assert.ok(
@@ -122,7 +123,7 @@ test("installAgentSkills installs full 9-skill suite and supports selective inst
 
     const second = installAgentSkills(dir);
     assert.equal(second.installedPaths.length, 0);
-    assert.equal(second.skippedPaths.length, 18);
+    assert.equal(second.skippedPaths.length, 20);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -151,7 +152,7 @@ test("installAgentSkills installs full 9-skill suite and supports selective inst
 test("validateSkillSuite passes on bundled suite and catches broken links, missing refs, and missing sections", () => {
   const real = validateSkillSuite();
   assert.equal(real.ok, true, `Unexpected validation errors: ${real.errors.join("; ")}`);
-  assert.equal(real.checked, 9);
+  assert.equal(real.checked, 10);
   assert.equal(real.errors.length, 0);
 
   const badRoot = mkdtempSync(join(tmpdir(), "geo-bad-skill-"));

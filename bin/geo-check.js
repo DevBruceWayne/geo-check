@@ -52,6 +52,7 @@ import {
 import { installAgentSkills, listBundledSkills, validateSkillSuite } from "../src/skills.js";
 import { formatSarifReport } from "../src/sarif.js";
 import { startDashboardServer } from "../src/server.js";
+import { EVIDENCE_RULES, OFFICIAL_SPECS, exportAgentRules } from "../src/specs.js";
 import { VERSION } from "../src/version.js";
 
 const rawArgs = process.argv.slice(2);
@@ -71,6 +72,7 @@ const SUBCOMMANDS = new Set([
   "backlinks",
   "cite",
   "serve",
+  "rules",
 ]);
 const hasSubcommand = rawArgs.length > 0 && SUBCOMMANDS.has(rawArgs[0]);
 const subcommand = hasSubcommand ? rawArgs[0] : "";
@@ -119,6 +121,7 @@ const VALUE_FLAGS = [
   "--provider",
   "--port",
   "--audience",
+  "--target",
 ];
 
 function getFlagValue(flag) {
@@ -180,6 +183,9 @@ Subcommands:
   geo-check cite <brand> [--site-url <url>] [--category <cat>] [--provider auto|perplexity|openai] [--dry-run] [--json] [--lang en|tr]
       Check real brand mentions and source citations across AI engines (BYOK API key, graceful dry-run fallback).
 
+  geo-check rules [list|export] [dir] [--target all|claude|cursor|codex] [--force] [--json] [--lang en|tr]
+      List the 7 official primary SEO/AI specs & 18 traceable rules, or export rule files to Claude Code, Cursor & Codex.
+
   geo-check serve [--port <n>] [dir]
       Launch the zero-dependency local web studio dashboard at http://127.0.0.1:4321.
 
@@ -211,7 +217,7 @@ Subcommands:
       List, install, or mechanically validate bundled SEO & AI Visibility agent skills.
 
   geo-check mcp
-      Start the zero-dependency native stdio MCP server (10 tools for Claude Desktop, Cursor, Codex, Claude Code).
+      Start the zero-dependency native stdio MCP server (11 tools for Claude Desktop, Cursor, Codex, Claude Code).
 
 Options:
   --version, -v   Print version (${VERSION})
@@ -444,6 +450,59 @@ if (subcommand === "mcp") {
     await startDashboardServer({ port, defaultDir });
     // Keep event loop alive; do not fall through to audit mode.
   } else {
+  if (subcommand === "rules") {
+    const action = positionals[0] || "list";
+    if (action === "list") {
+      if (asJson) {
+        console.log(
+          JSON.stringify(
+            {
+              specs: OFFICIAL_SPECS,
+              ruleCount: EVIDENCE_RULES.length,
+              rules: EVIDENCE_RULES.map(({ matchPattern, ...rest }) => rest),
+            },
+            null,
+            2
+          )
+        );
+      } else {
+        const tr = lang === "tr";
+        console.log(
+          tr
+            ? "\n=== 7 Resmi Birincil Kaynak & 18 Kanıtlı Kural (geo-check Kanun) ===\n"
+            : "\n=== 7 Official Primary Sources & 18 Traceable Rules (geo-check Kanun) ===\n"
+        );
+        for (const s of OFFICIAL_SPECS) {
+          console.log(`- ${s.name}: ${s.url}`);
+          console.log(`    ${s.scope}`);
+        }
+        console.log(tr ? "\nÖrnek Kurallar:" : "\nTraceable Rules:");
+        for (const r of EVIDENCE_RULES) {
+          console.log(`  [${r.id}] ${tr ? r.trRule : r.rule}`);
+          console.log(`      ${tr ? "Kaynak" : "Source"}: ${r.sourceName} (${r.sourceUrl})`);
+        }
+      }
+      process.exit(0);
+    }
+    if (action === "export") {
+      const targetDir = resolve(positionals[1] || ".");
+      const target = getFlagValue("--target") || "all";
+      const res = exportAgentRules(targetDir, {
+        target,
+        siteUrl: siteUrl || "https://example.com",
+        lang,
+        force,
+      });
+      console.log(
+        `Rules exported: ${res.created.length} created, ${res.skipped.length} existing preserved.`
+      );
+      for (const p of res.created) console.log(`  [rule] ${p}`);
+      process.exit(0);
+    }
+    console.error(`Unknown rules action: ${action}. Use "list" or "export".`);
+    process.exit(1);
+  }
+
   if (subcommand === "blog") {
     const targetDir = resolve(positionals[0] || ".");
     if (withLint) {

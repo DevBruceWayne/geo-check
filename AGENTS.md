@@ -27,6 +27,7 @@ Tools exposed:
 8. `geo_batch_audit` — Multi-site ranked leaderboard with bounded concurrency.
 9. `geo_blog_plan` — Codebase-first 12-article 4-cluster blog blueprint.
 10. `geo_backlink_plan` — Orphan internal link detector, 25 free directories, linkable assets & PR templates.
+11. `geo_official_rules` — 7 official primary specs, 18 traceable rules & ready Claude/Cursor/Codex rule files.
 
 ## Specialist Skills (`skills/`)
 - **`fatih`** *(flagship)* — End-to-end SEO & AI ranking orchestrator.
@@ -37,7 +38,8 @@ Tools exposed:
 - **`gozcu`** — Multi-page `--crawl`, history diffs, competitor tracking, GA4 AI traffic, citation prompts, `geo-check cite`.
 - **`kalem`** — Codebase-first 12-article blog blueprints, MDX starters with `@graph` JSON-LD, anti-AI-slop linting.
 - **`kale`** — Internal orphan link analysis, 25 free white-hat directories, linkable assets, Show HN/PR templates.
-- **`geo-visibility`** — Umbrella router across all 8 specialists.
+- **`kanun`** — Official primary-source rules guard (7 official specs, 18 rules, `.claude/rules/` & `.cursor/rules/*.mdc`).
+- **`geo-visibility`** — Umbrella router across all 9 specialists.
 
 ## Repository Rules
 - Keep **zero external dependencies** in `package.json`.

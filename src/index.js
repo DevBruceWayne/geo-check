@@ -58,6 +58,14 @@ export { formatSarifReport } from "./sarif.js";
 export { createDashboardServer, startDashboardServer } from "./server.js";
 
 export {
+  EVIDENCE_RULES,
+  OFFICIAL_SPECS,
+  attachCitationsToFindings,
+  exportAgentRules,
+  generateAgentRulesFile,
+} from "./specs.js";
+
+export {
   diffWithLastSnapshot,
   loadGeoConfig,
   saveAuditSnapshot,

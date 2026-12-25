@@ -2,6 +2,13 @@
 
 All notable changes to `geo-check` are documented in this file.
 
+## [3.1.0] - 2026-12-26
+### Added
+- **Official Primary-Source Rules Engine (`src/specs.js`, `geo-check rules [list|export]`)** grounding 18 traceable rules directly in **7 official specs** (Google Search Central, Bing Webmaster Guidelines, Schema.org, Cloudflare AI Crawl Control, `llmstxt.org`, IndexNow, A2A Agent Card) and exporting ready rule files for Claude Code (`.claude/rules/`), Cursor (`.cursor/rules/*.mdc`), and Codex (`SEO-GEO-OFFICIAL-RULES.md`).
+- **Automatic Primary-Source Citations (`citedFixes`)** attached to `scoreAudit()` findings and rendered as clickable source badges inside editorial HTML audit reports.
+- **New `kanun` Turkish heritage specialist skill** -> **9 specialist skills + router (10 total)**, installable directly via `npx skills add DevBruceWayne/geo-check`.
+- **11th native MCP tool (`geo_official_rules`)** and **Playground Tab 5 (Official Specs & Rules)**.
+
 ## [3.0.0] - 2026-12-26
 ### Added
 - **Codebase-first Blog & Content Architecture (`geo-check blog`)** (`src/blog.js`): inspects `package.json`, `README.md`, `llms.txt`, and routes to generate a 12-article 4-cluster blueprint, ready MDX drafts with `@graph` (`Article` + `FAQPage` + `BreadcrumbList`) JSON-LD (`--write-drafts`), and an anti-AI-slop Markdown linter (`--lint`).

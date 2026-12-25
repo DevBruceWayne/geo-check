@@ -24,7 +24,7 @@ test("handleMcpMessage handles initialize, ping, notifications, tools/list, and 
 
   const list = await handleMcpMessage({ jsonrpc: "2.0", id: 3, method: "tools/list" });
   assert.equal(list.result.tools.length, MCP_TOOLS.length);
-  assert.equal(list.result.tools.length, 10);
+  assert.equal(list.result.tools.length, 11);
 
   const unknown = await handleMcpMessage({ jsonrpc: "2.0", id: 4, method: "nope/missing" });
   assert.equal(unknown.error.code, -32601);
@@ -46,7 +46,7 @@ test("handleMcpMessage executes geo_list_skills, geo_generate_fixes, geo_citatio
     params: { name: "geo_list_skills", arguments: { lang: "tr" } },
   });
   const skillsPayload = JSON.parse(skillsRes.result.content[0].text);
-  assert.equal(skillsPayload.skills.length, 9);
+  assert.equal(skillsPayload.skills.length, 10);
 
   const fixRes = await handleMcpMessage({
     jsonrpc: "2.0",
@@ -132,6 +132,19 @@ test("handleMcpMessage executes geo_list_skills, geo_generate_fixes, geo_citatio
   const blPayload = JSON.parse(blRes.result.content[0].text);
   assert.ok(blPayload.plan.directoryCount >= 25);
 
+  const rulesRes = await handleMcpMessage({
+    jsonrpc: "2.0",
+    id: 18,
+    method: "tools/call",
+    params: {
+      name: "geo_official_rules",
+      arguments: { target: "cursor", siteUrl: "https://example.com", lang: "en" },
+    },
+  });
+  const rulesPayload = JSON.parse(rulesRes.result.content[0].text);
+  assert.equal(rulesPayload.specs.length, 7);
+  assert.ok(rulesPayload.content.includes("alwaysApply: true"));
+
   const projRes = await handleMcpMessage({
     jsonrpc: "2.0",
     id: 14,
@@ -160,5 +173,5 @@ test("bin/geo-check.js mcp performs real stdio JSON-RPC handshake", () => {
   const lines = proc.stdout.trim().split("\n").map((l) => JSON.parse(l));
   assert.equal(lines.length, 2);
   assert.equal(lines[0].result.serverInfo.name, "geo-check");
-  assert.equal(lines[1].result.tools.length, 10);
+  assert.equal(lines[1].result.tools.length, 11);
 });

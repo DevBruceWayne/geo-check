@@ -100,14 +100,25 @@ export const SKILL_CATALOG = [
     flagship: false,
   },
   {
+    name: "kanun",
+    title: "Kanun — Official Primary-Source Rules Guard",
+    trTitle: "Kanun — Resmi Kaynak & Standartlar Muhafızı",
+    role: "7 Official Specs & Agent Rules Export",
+    description:
+      "Grounds every SEO/GEO rule in 7 official specs (Google, Bing, Schema.org, Cloudflare, llmstxt.org, IndexNow, A2A) and exports rules to Claude, Cursor & Codex.",
+    trDescription:
+      "2018 efsaneleri yerine 7 resmi kaynağı (Google, Bing, Schema, Cloudflare, llms.txt, IndexNow, A2A) kural olarak Claude, Cursor ve Codex'e aktarır.",
+    flagship: false,
+  },
+  {
     name: "geo-visibility",
     title: "GEO Visibility Suite Router",
     trTitle: "GEO Görünürlük Süit Yönlendiricisi",
     role: "Umbrella Router",
     description:
-      "Umbrella router connecting fatih, alparslan, bilge, piri, ulak, gozcu, kalem, and kale with shared webmaster references.",
+      "Umbrella router connecting fatih, alparslan, bilge, piri, ulak, gozcu, kalem, kale, and kanun with shared webmaster references.",
     trDescription:
-      "fatih, alparslan, bilge, piri, ulak, gozcu, kalem ve kale skill'lerini ortak webmaster rehberiyle tek çatı altında yönlendirir.",
+      "fatih, alparslan, bilge, piri, ulak, gozcu, kalem, kale ve kanun skill'lerini ortak webmaster rehberiyle tek çatı altında yönlendirir.",
     flagship: false,
   },
 ];
@@ -201,6 +212,7 @@ const VALID_SUBCOMMANDS = new Set([
   "backlinks",
   "cite",
   "serve",
+  "rules",
 ]);
 const FORBIDDEN_TERMS = [/\befor\b/i, /\be4less\b/i];
 

@@ -84,6 +84,7 @@
     <button class="tab" onclick="showTab('blog', this)">2. Blog &amp; Content Blueprint</button>
     <button class="tab" onclick="showTab('backlinks', this)">3. Backlink Checklist (25)</button>
     <button class="tab" onclick="showTab('prompts', this)">4. Prompts, MCP &amp; Action</button>
+    <button class="tab" onclick="showTab('specs', this)">5. Official Specs &amp; Rules</button>
   </div>
 
   <section id="tab-fix" class="panel">
@@ -136,6 +137,11 @@
     <div id="p-out"></div>
   </section>
 
+  <section id="tab-specs" class="panel" style="display:none">
+    <p class="lead" style="margin-bottom:10px;font-size:14.5px;">All 7 primary official specifications baked into <strong>geo-check Kanun</strong> so your AI coding agent stops inventing outdated 2018 SEO advice.</p>
+    <div id="specs-out"></div>
+  </section>
+
   <footer>
     <span>MIT License · Built with zero dependencies</span>
     <span><a href="https://github.com/DevBruceWayne/geo-check">github.com/DevBruceWayne/geo-check</a> · <a href="https://x.com/DevBruceWayne">@DevBruceWayne</a></span>
@@ -174,7 +180,7 @@
   function showTab(id, btn) {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     btn.classList.add('active');
-    ['fix','blog','backlinks','prompts'].forEach(k => {
+    ['fix','blog','backlinks','prompts','specs'].forEach(k => {
       document.getElementById('tab-' + k).style.display = k === id ? 'block' : 'none';
     });
   }
@@ -262,8 +268,27 @@
       codeCard("MCP Config (Claude Desktop / Cursor / Claude Code)", mcp, "mcp") +
       codeCard("GitHub Action (CI Gate)", action, "act");
   }
+  function renderSpecs() {
+    const specs = [
+      ["Google Search Central","https://developers.google.com/search/docs","Crawling, indexing, canonical, X-Robots-Tag, spam policies"],
+      ["Bing Webmaster Guidelines","https://www.bing.com/webmasters/help/webmasters-guidelines-30fba23a","Bing index quality powering Edge Copilot & ChatGPT Search"],
+      ["Schema.org","https://schema.org","Standardized JSON-LD (@graph, Organization, Article, FAQPage)"],
+      ["Cloudflare AI Crawl Control","https://developers.cloudflare.com/bots","WAF exceptions & separating AI training vs search bots"],
+      ["llmstxt.org Specification","https://llmstxt.org","Clean Markdown /llms.txt & /llms-full.txt directory"],
+      ["IndexNow Protocol","https://www.indexnow.org/documentation","Instant URL update pings to Bing, Yandex & Copilot"],
+      ["A2A Agent Card","https://a2a-protocol.org","/.well-known/agent-card.json capability descriptor"]
+    ];
+    const rows = specs.map((s, i) => `<tr><td>${i + 1}</td><td><strong><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></strong></td><td>${esc(s[2])}</td></tr>`).join("");
+    const cursorRule = `---\ndescription: Evidence-based SEO & AI search rules from Google, Bing, Schema.org, Cloudflare, llmstxt.org, IndexNow, and A2A.\nalwaysApply: true\n---\n\n# Official SEO & AI Search Rules\n- Separate AI training bots (GPTBot, ClaudeBot) from live search bots (OAI-SearchBot, PerplexityBot, Claude-SearchBot).\n- Never confuse robots.txt with noindex; audit HTTP X-Robots-Tag headers.\n- Serve valid XML sitemaps and real Markdown /llms.txt (reject SPA HTML soft-404s).\n- Use valid @graph JSON-LD with verified sameAs links matching visible copy.\n- Skip obsolete meta keywords & fake ratings.`;
+    const cli = `npx skills add DevBruceWayne/geo-check\nnpx github:DevBruceWayne/geo-check rules export . --target all`;
+    document.getElementById('specs-out').innerHTML =
+      `<table><thead><tr><th>#</th><th>Primary Source</th><th>Scope</th></tr></thead><tbody>${rows}</tbody></table>` +
+      codeCard("Install Skills + Export Rules", cli, "scli") +
+      codeCard(".cursor/rules/seo-geo-official-specs.mdc", cursorRule, "smcd");
+  }
   renderFixes();
   renderBacklinks();
+  renderSpecs();
 </script>
 </body>
 </html>

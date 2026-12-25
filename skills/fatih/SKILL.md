@@ -33,6 +33,7 @@ description: Flagship Supreme SEO & AI Ranking Commander — orchestrates end-to
    - **`gozcu`:** Track multi-page `--crawl` scores, GA4 `AI Assistant` referrals, Bing AI citations, and weekly buyer-intent prompt tests (`geo-check cite`).
    - **`kalem`:** Read the codebase (`geo-check blog .`), ship the 12-article 4-cluster content architecture with `@graph` JSON-LD MDX drafts, and pass `geo-check blog --lint`.
    - **`kale`:** Eliminate orphan internal links, run the 25-channel white-hat directory checklist (`geo-check backlinks .`), and ship linkable assets (`geo-check badge`).
+   - **`kanun`:** Ground all team rules in the 7 official primary specs (`geo-check rules export . --target all`) so coding agents never invent outdated 2018 SEO advice.
 
 3. **Ship High-Intent Ranking Pages**
    Follow `references/orchestration-roadmap.md` to build direct-answer landing pages, pricing tables, comparison pages (`Product vs Alternative`), and structured FAQ sections.

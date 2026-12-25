@@ -193,13 +193,18 @@ export function renderHtmlAuditReport(report, lang = "en") {
         ${snippetHtml}
       </div>`;
       })
-    : (report.fixes || []).map(
-        (fix) => `
+    : (report.citedFixes || (report.fixes || []).map((fix) => ({ fix }))).map((item) => {
+        const fixText = typeof item === "string" ? item : item.fix;
+        const citeHtml =
+          item && item.sourceUrl
+            ? ` <a class="cite-link" href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener">${escapeHtml(item.sourceName)} &nearr;</a>`
+            : "";
+        return `
       <div class="finding">
-        <div class="f-meta"><span class="sev sev-medium">ACTION</span></div>
-        <div class="f-issue">${escapeHtml(fix)}</div>
-      </div>`
-      );
+        <div class="f-meta"><span class="sev sev-medium">ACTION</span>${citeHtml}</div>
+        <div class="f-issue">${escapeHtml(fixText)}</div>
+      </div>`;
+      });
 
   const emptyState = `<div class="ok-box">${
     tr ? "Tüm temel SEO & GEO kontrolleri geçti." : "All core SEO & GEO checks passed."
@@ -345,6 +350,8 @@ export function renderHtmlAuditReport(report, lang = "en") {
   .sev-medium { border-color: #FDE68A; background: #FFFBEB; color: #92400E; }
   .sev-low { border-color: #BFDBFE; background: #EFF6FF; color: #1E40AF; }
   .path { font-family: "SF Mono", Menlo, monospace; font-size: 12px; color: #57534E; }
+  .cite-link { font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #0F766E; text-decoration: none; border: 1px solid #A7F3D0; background: #ECFDF5; padding: 2px 8px; border-radius: 4px; }
+  .cite-link:hover { text-decoration: underline; }
   .f-issue { font-size: 16px; font-weight: 700; color: #161514; }
   .f-fix { font-size: 14px; color: #44403C; margin-top: 4px; }
   .snip-wrap {

@@ -20,6 +20,7 @@ import {
 import { submitIndexNow } from "./indexnow.js";
 import { auditLocalProject } from "./project.js";
 import { listBundledSkills } from "./skills.js";
+import { EVIDENCE_RULES, OFFICIAL_SPECS, generateAgentRulesFile } from "./specs.js";
 import { VERSION } from "./version.js";
 
 export const MCP_PROTOCOL_VERSION = "2024-11-05";
@@ -188,6 +189,23 @@ export const MCP_TOOLS = [
         lang: { type: "string", enum: ["en", "tr"], description: "Plan language (en or tr)." },
       },
       required: ["projectDir"],
+    },
+  },
+  {
+    name: "geo_official_rules",
+    description:
+      "Return the 7 official primary-source SEO & AI search specs (Google, Bing, Schema.org, Cloudflare, llmstxt.org, IndexNow, A2A), 18 traceable rules, and a ready-to-drop rules file for Claude Code, Cursor, or Codex.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        target: {
+          type: "string",
+          enum: ["markdown", "claude", "cursor", "codex"],
+          description: "Target rules format.",
+        },
+        siteUrl: { type: "string", description: "Optional canonical site URL." },
+        lang: { type: "string", enum: ["en", "tr"], description: "Output language (en or tr)." },
+      },
     },
   },
 ];
@@ -403,6 +421,23 @@ export async function handleMcpMessage(msg, deps = {}) {
           return jsonRpcResult(
             id,
             toolText({ plan, markdown: formatBacklinkPlanMarkdown(plan, lang) })
+          );
+        }
+        case "geo_official_rules": {
+          const target = input.target || "markdown";
+          const content = generateAgentRulesFile(target, {
+            siteUrl: input.siteUrl || "https://example.com",
+            lang,
+          });
+          return jsonRpcResult(
+            id,
+            toolText({
+              target,
+              specs: OFFICIAL_SPECS,
+              ruleCount: EVIDENCE_RULES.length,
+              rules: EVIDENCE_RULES.map(({ matchPattern, ...rest }) => rest),
+              content,
+            })
           );
         }
         default:

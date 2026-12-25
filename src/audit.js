@@ -9,6 +9,7 @@ import {
   validateAgentCard,
   validateLlmsTxt,
 } from "./sitemap.js";
+import { attachCitationsToFindings } from "./specs.js";
 
 export { generateFixes, generateLocalPack } from "./generators.js";
 export { formatMarkdownReport } from "./report.js";
@@ -557,6 +558,7 @@ export function scoreAudit(report, lang = "en") {
       citability: { score: citabilityPts, max: 10 },
     },
     fixes,
+    citedFixes: attachCitationsToFindings(fixes),
     warnings,
   };
 }

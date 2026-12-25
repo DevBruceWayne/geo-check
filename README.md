@@ -1,10 +1,10 @@
 # geo-check
 
 [![CI](https://github.com/DevBruceWayne/geo-check/actions/workflows/ci.yml/badge.svg)](https://github.com/DevBruceWayne/geo-check/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-3.0.0-161514)
+![Version](https://img.shields.io/badge/version-3.1.0-161514)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-0F766E)
-![MCP Tools](https://img.shields.io/badge/MCP_tools-10-1D4ED8)
-![Skills](https://img.shields.io/badge/agent_skills-8_+_router-4338CA)
+![MCP Tools](https://img.shields.io/badge/MCP_tools-11-1D4ED8)
+![Skills](https://img.shields.io/badge/agent_skills-9_+_router-4338CA)
 ![License](https://img.shields.io/badge/license-MIT-57534E)
 
 Zero-dependency **Full-Stack SEO, GEO, Blog & Backlink Operating System** — CLI, **10-tool stdio MCP server**, **local web studio**, **live GitHub Pages Playground**, **GitHub Action**, **BYOK AI citation checker**, and **8 specialist agent skills** in one package. No monthly SaaS bills, no heavy frameworks, no dependencies.
@@ -15,6 +15,12 @@ Zero-dependency **Full-Stack SEO, GEO, Blog & Backlink Operating System** — CL
 
 ## Quick Start
 ```bash
+# Install all 9 specialist skills + router directly via skills CLI (keyless, zero deps)
+npx skills add DevBruceWayne/geo-check
+
+# Export official primary-source rules into .claude/rules/, .cursor/rules/ & AGENTS guide
+npx github:DevBruceWayne/geo-check rules export . --target all
+
 # One-command onboarding: skills, GEO-PLAYBOOK.md, HTML report, and missing discovery files
 npx github:DevBruceWayne/geo-check init --site-url https://example.com --apply
 
@@ -45,10 +51,11 @@ npx github:DevBruceWayne/geo-check backlinks . --site-url https://example.com --
 | `geo-check serve [dir]` | Zero-dependency local studio dashboard at `http://127.0.0.1:4321`. |
 | `geo-check project [dir]` | Local codebase / monorepo scanner (Next.js App Router `route.ts`, Astro, Nuxt, Vite SPA, Static HTML) with `--sarif` & `--apply`. |
 | `geo-check indexnow` | Pings `https://api.indexnow.org/indexnow` (`--dry-run` supported) for instant Bing, Edge Copilot, and Yandex indexing. |
-| `geo-check skills [list\|install\|validate]` | Lists, selectively installs, or mechanically validates all 9 bundled skills. |
-| `geo-check mcp` | Starts the zero-dependency native stdio MCP server (**10 tools**). |
+| `geo-check rules [list\|export]` | Lists the **7 official primary specs & 18 traceable rules** (`Google`, `Bing`, `Schema.org`, `Cloudflare`, `llmstxt.org`, `IndexNow`, `A2A`) or exports rule files to `.claude/rules/`, `.cursor/rules/*.mdc`, and `SEO-GEO-OFFICIAL-RULES.md`. |
+| `geo-check skills [list\|install\|validate]` | Lists, selectively installs, or mechanically validates all 10 bundled skills. |
+| `geo-check mcp` | Starts the zero-dependency native stdio MCP server (**11 tools**). |
 
-## Native MCP Server (10 Tools)
+## Native MCP Server (11 Tools)
 ```json
 {
   "mcpServers": {
@@ -59,9 +66,19 @@ npx github:DevBruceWayne/geo-check backlinks . --site-url https://example.com --
   }
 }
 ```
-Tools: `geo_audit_url`, `geo_audit_project`, `geo_compare_urls`, `geo_batch_audit`, `geo_generate_fixes` (`static|next|astro|nuxt|sveltekit|wordpress`, `open|search-only`), `geo_ping_indexnow` (`dryRun: true` by default), `geo_list_skills`, `geo_citation_prompts`, **`geo_blog_plan`**, **`geo_backlink_plan`**.
+Tools: `geo_audit_url`, `geo_audit_project`, `geo_compare_urls`, `geo_batch_audit`, `geo_generate_fixes` (`static|next|astro|nuxt|sveltekit|wordpress`, `open|search-only`), `geo_ping_indexnow` (`dryRun: true` by default), `geo_list_skills`, `geo_citation_prompts`, `geo_blog_plan`, `geo_backlink_plan`, **`geo_official_rules`**.
 
-## The 8-Skill Visibility Suite (Turkish Heritage Edition)
+## 7 Official Primary Sources (Zero 2018 Folklore)
+Every audit finding (`citedFixes`) and exported agent rule traces directly to:
+1. [Google Search Central](https://developers.google.com/search/docs)
+2. [Bing Webmaster Guidelines](https://www.bing.com/webmasters/help/webmasters-guidelines-30fba23a)
+3. [Schema.org](https://schema.org)
+4. [Cloudflare AI Crawl Control](https://developers.cloudflare.com/bots)
+5. [llmstxt.org Specification](https://llmstxt.org)
+6. [IndexNow Protocol](https://www.indexnow.org/documentation)
+7. [A2A Agent Card Specification](https://a2a-protocol.org)
+
+## The 9-Skill Visibility Suite (Turkish Heritage Edition)
 Every skill is 100% self-contained with its own `references/*.md` (zero `../` cross-skill links) and validated mechanically in CI:
 
 | Skill | Role | What It Owns |
@@ -74,6 +91,7 @@ Every skill is 100% self-contained with its own `references/*.md` (zero `../` cr
 | **`gozcu`** | Analytics, Citation Monitoring & Recon | Multi-page `--crawl`, history diffs, GA4 AI traffic, `geo-check cite`. |
 | **`kalem`** | Content & Blog Architecture Master | Codebase-first 12-article blog blueprints, MDX starters, and anti-AI-slop linting. |
 | **`kale`** | Authority, Backlinks & Internal Link Architect | Internal orphan link fixes, 25 free directories, linkable assets, Show HN/PR templates. |
+| **`kanun`** | Official Primary-Source Rules Guard | 7 official specs, 18 traceable rules, `.claude/rules/` & `.cursor/rules/*.mdc` export. |
 
 ## Reusable GitHub Action
 ```yaml
