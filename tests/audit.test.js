@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   analyzeHtml,
   detectPlatform,
@@ -9,6 +12,7 @@ import {
   parseRobotsTxt,
   scoreAudit,
 } from "../src/audit.js";
+import { auditLocalProject, renderHtmlAuditReport } from "../src/project.js";
 
 test("parseRobotsTxt detects blocked AI bots and allowed search bots", () => {
   const robots = `
@@ -113,4 +117,22 @@ test("generateFixes, generateLocalPack, and formatMarkdownReport produce valid o
   assert.ok(local["local-business.html"].includes("LocalBusiness"));
   assert.ok(local["maps-checklist.md"].includes("Google Business Profile"));
   assert.ok(local["maps-checklist.md"].includes("Yandex Business"));
+});
+
+test("auditLocalProject scans a codebase and renderHtmlAuditReport generates standalone HTML", () => {
+  const dir = mkdtempSync(join(tmpdir(), "geo-proj-"));
+  try {
+    mkdirSync(join(dir, "public"));
+    writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "demo-spa", devDependencies: { vite: "^5.0.0", react: "^18.0.0" } }));
+    writeFileSync(join(dir, "index.html"), '<html><head><title>Demo</title></head><body><div id="root"></div></body></html>');
+    const proj = auditLocalProject(dir, "en");
+    assert.equal(proj.stack, "Vite Client-Side SPA");
+    assert.ok(proj.findings.length >= 3);
+
+    const htmlReport = renderHtmlAuditReport(proj, "en");
+    assert.ok(htmlReport.includes("Developer Project Audit"));
+    assert.ok(htmlReport.includes("Vite Client-Side SPA"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

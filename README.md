@@ -8,9 +8,17 @@ Zero-dependency CLI that audits any website for **Google SEO** and **GEO / AI Se
 
 ## Run Immediately (No Install Required)
 ```bash
-# Audit one or multiple pages (English default, or --lang tr for Turkish)
+# Audit one or multiple live URLs (English default, or --lang tr for Turkish)
 npx github:DevBruceWayne/geo-check https://devbrucewayne.github.io
 npx github:DevBruceWayne/geo-check https://mysite.com https://mysite.com/pricing --lang tr
+```
+
+## Install in Any Project & Generate a Developer HTML Audit Report
+```bash
+npm i -D github:DevBruceWayne/geo-check
+
+# Audit your local codebase (Next.js, Vite SPA, Astro, Static) before deploying
+npx geo-check --project . --html ./geo-audit-report.html
 ```
 
 ## Auto-Generate Fixes & Local Maps Pack

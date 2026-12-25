@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { auditSite, formatMarkdownReport, generateFixes, generateLocalPack } from "../src/audit.js";
+import { auditLocalProject, renderHtmlAuditReport } from "../src/project.js";
 
 const args = process.argv.slice(2);
 const asJson = args.includes("--json");
@@ -15,40 +16,70 @@ function getFlagValue(flag) {
 }
 
 const outDir = getFlagValue("--out-dir");
+const projectDir = getFlagValue("--project");
+const htmlOut = getFlagValue("--html");
 const lang = getFlagValue("--lang") === "tr" ? "tr" : "en";
 const minScoreRaw = getFlagValue("--min-score");
 const minScore = minScoreRaw ? Number(minScoreRaw) : null;
 
 const skipIndices = new Set();
-for (const flag of ["--out-dir", "--lang", "--min-score"]) {
+for (const flag of ["--out-dir", "--lang", "--min-score", "--project", "--html"]) {
   const idx = args.indexOf(flag);
   if (idx !== -1) skipIndices.add(idx + 1);
 }
 const targets = args.filter((a, idx) => !a.startsWith("-") && !skipIndices.has(idx));
 
-if (targets.length === 0 || args.includes("--help") || args.includes("-h")) {
+if ((targets.length === 0 && !projectDir) || args.includes("--help") || args.includes("-h")) {
   console.log(`geo-check — Free SEO & GEO (AI Search) Audit CLI
 
 Usage:
   npx github:DevBruceWayne/geo-check <url...> [options]
+  npx github:DevBruceWayne/geo-check --project <dir> [--html <report.html>]
 
 Options:
+  --project <dir>      Audit a local codebase (Next.js, Vite SPA, Astro, Static) before deploy
+  --html <file.html>   Write a standalone Developer HTML Audit Report
   --fix                Generate ready-to-paste robots.txt, sitemap.xml, llms.txt & JSON-LD
   --local              Generate LocalBusiness JSON-LD & Google/Bing/Yandex Maps checklist
   --out-dir <dir>      Write generated --fix / --local files to a directory
   --md                 Output Markdown report
   --json               Output JSON report
   --lang <en|tr>       Report language (default: en)
-  --min-score <0-100>  Exit with code 1 if any URL scores below threshold (CI gate)
+  --min-score <0-100>  Exit with code 1 if score is below threshold (CI gate)`);
+  process.exit(targets.length > 0 || projectDir ? 0 : 1);
+}
 
-Examples:
-  npx github:DevBruceWayne/geo-check https://devbrucewayne.github.io
-  npx github:DevBruceWayne/geo-check https://siten.com https://siten.com/pricing --min-score 80
-  npx github:DevBruceWayne/geo-check https://siten.com --fix --local --out-dir ./geo-fixes`);
-  process.exit(targets.length > 0 ? 0 : 1);
+if (projectDir) {
+  const proj = auditLocalProject(projectDir, lang);
+  if (htmlOut) {
+    mkdirSync(dirname(htmlOut), { recursive: true });
+    writeFileSync(htmlOut, renderHtmlAuditReport(proj, lang), "utf8");
+    console.log(lang === "tr" ? `HTML Denetim Raporu yazildi: ${htmlOut}` : `HTML Audit Report written to: ${htmlOut}`);
+  }
+  if (asJson) {
+    console.log(JSON.stringify(proj, null, 2));
+  } else {
+    console.log(`\n=== Project SEO & GEO Audit: ${proj.name} (${proj.stack}) ===`);
+    console.log(`Score: ${proj.score}/100 | robots: ${proj.robotsFile ? "OK" : "MISSING"} | sitemap: ${proj.sitemapFile ? "OK" : "MISSING"} | llms.txt: ${proj.llmsFile ? "OK" : "MISSING"}`);
+    if (proj.findings.length > 0) {
+      for (const f of proj.findings) {
+        console.log(`  [${f.severity.toUpperCase()}] ${f.issue} (${f.file})\n     -> ${f.fix}`);
+      }
+    } else {
+      console.log(lang === "tr" ? "Harika! Proje tum SEO & GEO kontrollerini gecti." : "All project SEO & GEO checks passed!");
+    }
+  }
+  if (minScore !== null && proj.score < minScore) process.exit(1);
+  process.exit(0);
 }
 
 const results = await Promise.all(targets.map((url) => auditSite(url, lang)));
+
+if (htmlOut) {
+  mkdirSync(dirname(htmlOut), { recursive: true });
+  writeFileSync(htmlOut, renderHtmlAuditReport(results[0], lang), "utf8");
+  console.log(lang === "tr" ? `HTML Denetim Raporu yazildi: ${htmlOut}` : `HTML Audit Report written to: ${htmlOut}`);
+}
 
 if (withFix || withLocal) {
   const primary = results[0];
