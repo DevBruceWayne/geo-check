@@ -3,7 +3,7 @@
   "name": "io.github.DevBruceWayne/geo-check",
   "title": "geo-check — SEO, GEO, pSEO, Maps & Omni-Presence OS",
   "description": "Zero-dep 16-tool MCP server for SEO, GEO, pSEO, Omni-Presence, 7-platform Maps, crawl & schema.",
-  "version": "4.1.0",
+  "version": "4.1.1",
   "repository": {
     "url": "https://github.com/DevBruceWayne/geo-check",
     "source": "github"
@@ -13,7 +13,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@devbrucewayne/geo-check",
-      "version": "4.1.0",
+      "version": "4.1.1",
       "transport": {
         "type": "stdio"
       },

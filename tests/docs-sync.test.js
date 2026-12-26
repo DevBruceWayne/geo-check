@@ -137,4 +137,8 @@ test("npm packaging metadata, MCP registry manifests, and IDE plugin manifests s
   assert.ok(cursorPlugin.description.includes(mcpCountStr));
   assert.equal(geminiExt.version, VERSION);
   assert.ok(geminiExt.description.includes(mcpCountStr));
+
+  const actionYml = readFileSync(join(REPO_ROOT, "action.yml"), "utf8");
+  const descMatch = actionYml.match(/^description:\s*"([^"]+)"/m);
+  assert.ok(descMatch && descMatch[1].length < 125, `action.yml description must be < 125 chars (got ${descMatch?.[1]?.length})`);
 });

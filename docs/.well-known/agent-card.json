@@ -2,7 +2,7 @@
   "name": "geo-check",
   "description": "Zero-dependency SEO, GEO, pSEO, Omni-Presence Matrix, 7-Platform Maps, Crawler, Schema, Blog & Backlink OS — CLI, 16-tool MCP server, Local Studio v2, GitHub Action, and 9 specialist agent skills.",
   "url": "https://devbrucewayne.github.io/geo-check/",
-  "version": "4.1.0",
+  "version": "4.1.1",
   "provider": {
     "organization": "DevBruceWayne",
     "url": "https://github.com/DevBruceWayne/geo-check"

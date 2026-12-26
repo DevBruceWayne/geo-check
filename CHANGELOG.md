@@ -2,6 +2,10 @@
 
 All notable changes to `geo-check` are documented in this file.
 
+## [4.1.1] - 2026-12-26
+### Fixed
+- Shortened `action.yml` `description` to `121` chars (`< 125`) to satisfy GitHub Actions Marketplace publication requirements.
+
 ## [4.1.0] - 2026-12-26
 ### Added
 - **Glama `A/A/A` Container Support (`Dockerfile`, `.dockerignore`):** minimal non-root `node:22-alpine` image running `node /app/bin/geo-check.js mcp` for Glama automated builds & live MCP Inspector.
