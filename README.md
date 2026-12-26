@@ -1,6 +1,8 @@
 # geo-check
 
 [![CI](https://github.com/DevBruceWayne/geo-check/actions/workflows/ci.yml/badge.svg)](https://github.com/DevBruceWayne/geo-check/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@devbrucewayne/geo-check?color=CB3837)](https://www.npmjs.com/package/@devbrucewayne/geo-check)
+[![GitHub Marketplace](https://img.shields.io/badge/Marketplace-Action-161514?logo=github)](https://github.com/marketplace/actions/geo-check-seo-ai-visibility-audit)
 ![Version](https://img.shields.io/badge/version-4.1.1-161514)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-0F766E)
 ![MCP Tools](https://img.shields.io/badge/MCP_tools-16-1D4ED8)
@@ -9,7 +11,7 @@
 
 Zero-dependency **Full-Stack SEO, GEO, pSEO, Omni-Presence Matrix, 7-Platform Maps, Crawler, Schema, Blog & Backlink Operating System** — CLI, **16-tool stdio MCP server**, **Local Studio v2 (9 tabs)**, **live GitHub Pages Playground**, **GitHub Action**, **BYOK AI citation checker**, and **9 specialist agent skills** in one package. No monthly SaaS bills, no heavy frameworks, no dependencies.
 
-**[Open Live Playground &rarr;](https://devbrucewayne.github.io/geo-check/)** · **[2026 Live Benchmark (100 Sites) &rarr;](BENCHMARKS.md)** · **[HTML Leaderboard &rarr;](https://devbrucewayne.github.io/geo-check/benchmarks.html)** · **[Glama MCP &rarr;](https://glama.ai/mcp/servers/DevBruceWayne/geo-check)**
+**[Open Live Playground &rarr;](https://devbrucewayne.github.io/geo-check/)** · **[Live Audit API &rarr;](https://geo-check-live-audit.fatihmcicek5.workers.dev/api/health)** · **[2026 Live Benchmark (100 Sites) &rarr;](BENCHMARKS.md)** · **[HTML Leaderboard &rarr;](https://devbrucewayne.github.io/geo-check/benchmarks.html)** · **[Glama MCP &rarr;](https://glama.ai/mcp/servers/DevBruceWayne/geo-check)**
 
 ![geo-check animated terminal demo](docs/demo-terminal.svg)
 
