@@ -9,8 +9,10 @@ import {
 } from "../src/audit.js";
 import { buildBadgeMarkdown, renderScoreBadgeSvg } from "../src/badge.js";
 import {
+  findBrokenOutboundLinks,
   formatBacklinkPlanMarkdown,
   generateBacklinkArchitecture,
+  verifyBacklinkMentions,
   writeBacklinkPack,
 } from "../src/backlinks.js";
 import {
@@ -19,11 +21,14 @@ import {
   runBatchAudit,
 } from "../src/batch.js";
 import {
+  detectBlogCannibalization,
   formatBlogPlanMarkdown,
   generateBlogArchitecture,
   lintBlogContent,
+  suggestInternalLinks,
   writeBlogScaffolds,
 } from "../src/blog.js";
+import { crawlSite, formatCrawlMarkdown, renderHtmlCrawlReport } from "../src/crawl.js";
 import { runCitationCheck } from "../src/cite.js";
 import {
   compareAudits,
@@ -49,6 +54,7 @@ import {
   discoverMonorepoWebApps,
   renderHtmlAuditReport,
 } from "../src/project.js";
+import { formatSchemaMarkdown, validateSchemaEntities } from "../src/schema.js";
 import { installAgentSkills, listBundledSkills, validateSkillSuite } from "../src/skills.js";
 import { formatSarifReport } from "../src/sarif.js";
 import { startDashboardServer } from "../src/server.js";
@@ -73,6 +79,8 @@ const SUBCOMMANDS = new Set([
   "cite",
   "serve",
   "rules",
+  "crawl",
+  "schema",
 ]);
 const hasSubcommand = rawArgs.length > 0 && SUBCOMMANDS.has(rawArgs[0]);
 const subcommand = hasSubcommand ? rawArgs[0] : "";
@@ -87,6 +95,8 @@ const asJson = args.includes("--json");
 const asMd = args.includes("--md");
 const asSarif = args.includes("--sarif");
 const withLint = args.includes("--lint");
+const withCannibalize = args.includes("--cannibalize");
+const withAutolink = args.includes("--autolink");
 const withFix = args.includes("--fix");
 const withLocal = args.includes("--local");
 const withApply = args.includes("--apply");
@@ -118,6 +128,10 @@ const VALUE_FLAGS = [
   "--label",
   "--policy",
   "--write-drafts",
+  "--max-pages",
+  "--broken",
+  "--verify",
+  "--stale-days",
   "--provider",
   "--port",
   "--audience",
@@ -174,11 +188,17 @@ Subcommands:
   geo-check init [dir] [--site-url <url>] [--apply] [--skill <names>] [--html <file>] [--lang en|tr]
       Install the 9-skill Turkish heritage visibility suite + geo-visibility router into .claude/skills and .agents/skills.
 
-  geo-check blog [dir] [--site-url <url>] [--audience <text>] [--write-drafts <outDir>] [--lint] [--md] [--json] [--lang en|tr]
-      Read the codebase to build a 12-article 4-cluster blog blueprint, scaffold MDX drafts, or lint Markdown for AI citability.
+  geo-check crawl <url> [--max-pages <n>] [--concurrency <n>] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]
+      Crawl same-origin pages for broken links, redirect chains, duplicate titles/descriptions, canonical & noindex traps.
 
-  geo-check backlinks [dir] [--site-url <url>] [--out-dir <dir>] [--md] [--json] [--lang en|tr]
-      Analyze internal link graph for orphan routes, build a 25-channel directory plan, linkable assets & outreach templates.
+  geo-check schema <url-or-file> [--json] [--md] [--lang en|tr]
+      Validate JSON-LD Schema.org entities (including @graph) against Google Rich Results required/recommended fields.
+
+  geo-check blog [dir] [--site-url <url>] [--audience <text>] [--write-drafts <outDir>] [--lint] [--cannibalize] [--stale-days <n>] [--autolink] [--apply] [--md] [--json] [--lang en|tr]
+      Read the codebase to build a 12-article 4-cluster blog blueprint, scaffold MDX drafts, lint, detect cannibalization, or inject internal links.
+
+  geo-check backlinks [dir] [--site-url <url>] [--out-dir <dir>] [--broken <url>] [--verify <domain> --url <src...>|--file <urls.txt>] [--md] [--json] [--lang en|tr]
+      Analyze internal link graph, build a 26-channel directory plan, find broken outbound links, or verify live dofollow/nofollow backlinks.
 
   geo-check cite <brand> [--site-url <url>] [--category <cat>] [--provider auto|perplexity|openai] [--dry-run] [--json] [--lang en|tr]
       Check real brand mentions and source citations across AI engines (BYOK API key, graceful dry-run fallback).
@@ -217,7 +237,7 @@ Subcommands:
       List, install, or mechanically validate bundled SEO & AI Visibility agent skills.
 
   geo-check mcp
-      Start the zero-dependency native stdio MCP server (11 tools for Claude Desktop, Cursor, Codex, Claude Code).
+      Start the zero-dependency native stdio MCP server (13 tools for Claude Desktop, Cursor, Codex, Claude Code).
 
 Options:
   --version, -v   Print version (${VERSION})
@@ -503,8 +523,77 @@ if (subcommand === "mcp") {
     process.exit(1);
   }
 
+  if (subcommand === "crawl") {
+    const startUrl = positionals[0] || siteUrl || "";
+    if (!startUrl) {
+      console.error("Usage: geo-check crawl <url> [--max-pages <n>] [--concurrency <n>] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]");
+      process.exit(1);
+    }
+    const maxPages = Number(getFlagValue("--max-pages") || 25);
+    const concurrency = Number(getFlagValue("--concurrency") || 4);
+    const report = await crawlSite(startUrl, { maxPages, concurrency, lang });
+    if (htmlOut) {
+      mkdirSync(dirname(htmlOut), { recursive: true });
+      writeFileSync(htmlOut, renderHtmlCrawlReport(report, lang), "utf8");
+      console.log(`HTML Crawl Report written to: ${htmlOut}`);
+    }
+    if (asJson) {
+      console.log(JSON.stringify(report, null, 2));
+    } else if (asMd) {
+      console.log(formatCrawlMarkdown(report, lang));
+    } else {
+      console.log(formatCrawlMarkdown(report, lang));
+    }
+    if (minScore !== null && report.healthScore < minScore) process.exit(1);
+    process.exit(0);
+  }
+
+  if (subcommand === "schema") {
+    const target = positionals[0] || siteUrl || "";
+    if (!target) {
+      console.error("Usage: geo-check schema <url-or-file> [--json] [--md] [--lang en|tr]");
+      process.exit(1);
+    }
+    const report = await validateSchemaEntities(target, { lang });
+    if (asJson) {
+      console.log(JSON.stringify(report, null, 2));
+    } else {
+      console.log(formatSchemaMarkdown(report, lang));
+    }
+    if (minScore !== null && report.score < minScore) process.exit(1);
+    process.exit(0);
+  }
+
   if (subcommand === "blog") {
     const targetDir = resolve(positionals[0] || ".");
+    if (withCannibalize) {
+      const staleDays = Number(getFlagValue("--stale-days") || 180);
+      const res = detectBlogCannibalization(targetDir, { staleDays, lang });
+      if (asJson) {
+        console.log(JSON.stringify(res, null, 2));
+      } else {
+        console.log(`\n=== Blog Cannibalization & Freshness (${res.filesScanned} file(s), ${res.conflictCount} conflict(s), ${res.staleCount} stale) ===`);
+        for (const c of res.conflicts) {
+          console.log(`  [CONFLICT ${Math.round(c.similarity * 100)}%] "${c.titleA}" <-> "${c.titleB}" (${c.sharedTerms.join(", ")})`);
+        }
+        for (const s of res.staleArticles) {
+          console.log(`  [STALE ${s.ageDays}d] ${s.title} (last: ${s.lastDate})`);
+        }
+      }
+      process.exit(0);
+    }
+    if (withAutolink) {
+      const res = suggestInternalLinks(targetDir, { apply: withApply, lang });
+      if (asJson) {
+        console.log(JSON.stringify(res, null, 2));
+      } else {
+        console.log(`\n=== Blog Internal Links (${res.filesScanned} file(s), ${res.orphanFiles.length} orphan(s), ${res.suggestionCount} suggestion(s), ${res.appliedFiles.length} applied) ===`);
+        for (const s of res.suggestions.slice(0, 20)) {
+          console.log(`  [+] ${s.sourceFile} -> [${s.targetTitle}](${s.targetRoute}) (${s.reason})`);
+        }
+      }
+      process.exit(0);
+    }
     if (withLint) {
       const lintRes = lintBlogContent(targetDir, lang);
       if (asJson) {
@@ -535,6 +624,47 @@ if (subcommand === "mcp") {
     }
     process.exit(0);
   } else if (subcommand === "backlinks") {
+    const brokenTarget = getFlagValue("--broken");
+    if (brokenTarget) {
+      const concurrency = Number(getFlagValue("--concurrency") || 5);
+      const res = await findBrokenOutboundLinks(brokenTarget, { concurrency, lang });
+      if (asJson) {
+        console.log(JSON.stringify(res, null, 2));
+      } else {
+        console.log(`\n=== Broken Outbound Links: ${res.pageUrl} (${res.brokenCount}/${res.checkedCount} broken) ===`);
+        for (const b of res.brokenLinks) console.log(`  [${b.status || "ERR"}] ${b.url}`);
+        if (res.outreachDraft) console.log(`\n--- Outreach Draft ---\n${res.outreachDraft}`);
+      }
+      process.exit(0);
+    }
+    const verifyDomain = getFlagValue("--verify");
+    if (verifyDomain) {
+      const filePath = getFlagValue("--file");
+      const flagUrls = [];
+      for (let i = 0; i < args.length; i += 1) {
+        if (args[i] === "--url" && args[i + 1]) flagUrls.push(args[i + 1]);
+      }
+      let sources = [...flagUrls];
+      if (filePath && existsSync(filePath)) {
+        sources = [
+          ...sources,
+          ...readFileSync(filePath, "utf8")
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter((l) => l && !l.startsWith("#")),
+        ];
+      }
+      const res = await verifyBacklinkMentions(verifyDomain, sources);
+      if (asJson) {
+        console.log(JSON.stringify(res, null, 2));
+      } else {
+        console.log(`\n=== Backlink Verification for ${res.targetDomain} (${res.liveCount}/${res.checkedCount} live, ${res.dofollowCount} dofollow) ===`);
+        for (const r of res.results) {
+          console.log(`  [${r.live ? r.rel.toUpperCase() : "MISSING"}] ${r.sourceUrl} (HTTP ${r.status || "ERR"})`);
+        }
+      }
+      process.exit(0);
+    }
     const targetDir = resolve(positionals[0] || ".");
     const plan = generateBacklinkArchitecture(targetDir, { siteUrl: siteUrl || "https://example.com", lang });
     if (outDir) {

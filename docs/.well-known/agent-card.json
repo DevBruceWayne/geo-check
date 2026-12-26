@@ -1,8 +1,8 @@
 {
   "name": "geo-check",
-  "description": "Zero-dependency SEO, GEO, Blog & Backlink OS grounded in 7 official primary specs — CLI, 11-tool MCP server, GitHub Action, local studio, and 9 specialist agent skills.",
+  "description": "Zero-dependency SEO, GEO, Crawler, Schema, Blog & Backlink OS grounded in 7 official primary specs — CLI, 13-tool MCP server, GitHub Action, local studio, and 9 specialist agent skills.",
   "url": "https://devbrucewayne.github.io/geo-check/",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "provider": {
     "organization": "DevBruceWayne",
     "url": "https://github.com/DevBruceWayne/geo-check"
@@ -38,7 +38,7 @@
     },
     {
       "id": "mcp",
-      "name": "Native 11-Tool Stdio MCP Server",
+      "name": "Native 13-Tool Stdio MCP Server",
       "description": "Exposes all geo-check workflows directly inside Claude Desktop, Claude Code, Cursor, Codex, and Gemini CLI."
     }
   ]

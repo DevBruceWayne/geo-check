@@ -2,6 +2,15 @@
 
 All notable changes to `geo-check` are documented in this file.
 
+## [3.2.0] - 2026-12-26
+### Added
+- **Full-Site Technical SEO Crawler (`geo-check crawl`, `src/crawl.js`):** lightweight Screaming Frog alternative using BFS with bounded concurrency and manual redirect-hop tracking to detect broken internal links (`404`/network errors with source URLs), redirect chains/loops, duplicate titles/descriptions, missing metadata, `noindex` traps, canonical mismatches, and thin content, plus cream editorial HTML output.
+- **Rich Results & Schema.org Deep Validator (`geo-check schema`, `src/schema.js`):** validates live URLs, local files, or raw HTML/JSON-LD (including `@graph` expansion) across `Organization`, `WebSite`, `SoftwareApplication`, `Article`/`BlogPosting`, `FAQPage`, `Product`, `LocalBusiness`, and `BreadcrumbList` required/recommended fields.
+- **Blog Cannibalization, Freshness & Autolink (`src/blog.js`):** added `detectBlogCannibalization()` (`--cannibalize [--stale-days]`) and idempotent `suggestInternalLinks()` (`--autolink [--apply]`), and tightened `README` heading extraction so boilerplate headings like `Quick Start` are never treated as product features.
+- **Broken Outbound Link Hunter & Live Backlink Verifier (`src/backlinks.js`):** added `findBrokenOutboundLinks()` (`--broken <url>` with white-hat outreach draft), `verifyBacklinkMentions()` (`--verify <domain>` classifying `dofollow`/`nofollow`/`ugc`/`sponsored`), and Brave Search (`https://search.brave.com/submit-url`) as the 26th free authority channel.
+- **Brave Search Independent Index (`piri` skill, runbook & playbook):** added `https://search.brave.com/submit-url` alongside Google Search Console, Bing Webmaster Tools, and Yandex Webmaster.
+- **2 new native MCP tools (`geo_crawl_site`, `geo_validate_schema`)** -> **13 native MCP tools total**.
+
 ## [3.1.0] - 2026-12-26
 ### Added
 - **Official Primary-Source Rules Engine (`src/specs.js`, `geo-check rules [list|export]`)** grounding 18 traceable rules directly in **7 official specs** (Google Search Central, Bing Webmaster Guidelines, Schema.org, Cloudflare AI Crawl Control, `llmstxt.org`, IndexNow, A2A Agent Card) and exporting ready rule files for Claude Code (`.claude/rules/`), Cursor (`.cursor/rules/*.mdc`), and Codex (`SEO-GEO-OFFICIAL-RULES.md`).

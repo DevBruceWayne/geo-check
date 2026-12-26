@@ -12,6 +12,7 @@ import {
 import { formatBatchMarkdown, runBatchAudit } from "./batch.js";
 import { formatBlogPlanMarkdown, generateBlogArchitecture } from "./blog.js";
 import { compareAudits, formatCompareMarkdown } from "./compare.js";
+import { crawlSite, formatCrawlMarkdown } from "./crawl.js";
 import {
   generateCitationPromptPack,
   generateFrameworkFixes,
@@ -19,6 +20,7 @@ import {
 } from "./generators.js";
 import { submitIndexNow } from "./indexnow.js";
 import { auditLocalProject } from "./project.js";
+import { formatSchemaMarkdown, validateSchemaEntities } from "./schema.js";
 import { listBundledSkills } from "./skills.js";
 import { EVIDENCE_RULES, OFFICIAL_SPECS, generateAgentRulesFile } from "./specs.js";
 import { VERSION } from "./version.js";
@@ -208,6 +210,34 @@ export const MCP_TOOLS = [
       },
     },
   },
+  {
+    name: "geo_crawl_site",
+    description:
+      "Crawl same-origin pages (lightweight Screaming Frog alternative) to find broken internal links, redirect chains, duplicate titles/descriptions, noindex traps, canonical mismatches, and thin content.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        url: { type: "string", description: "Starting website URL (e.g. https://example.com)." },
+        maxPages: { type: "number", description: "Maximum pages to crawl (1-100, default 25)." },
+        concurrency: { type: "number", description: "Worker concurrency (1-8, default 4)." },
+        lang: { type: "string", enum: ["en", "tr"], description: "Report language (en or tr)." },
+      },
+      required: ["url"],
+    },
+  },
+  {
+    name: "geo_validate_schema",
+    description:
+      "Validate JSON-LD Schema.org entities (including @graph) against Google Rich Results required and recommended fields for a live URL, local file, or raw HTML/JSON-LD.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        target: { type: "string", description: "Live URL, local file path, or raw HTML/JSON-LD string." },
+        lang: { type: "string", enum: ["en", "tr"], description: "Output language (en or tr)." },
+      },
+      required: ["target"],
+    },
+  },
 ];
 
 function jsonRpcResult(id, result) {
@@ -255,6 +285,8 @@ export async function handleMcpMessage(msg, deps = {}) {
     auditLocalProject: deps.auditLocalProject || auditLocalProject,
     submitIndexNow: deps.submitIndexNow || submitIndexNow,
     listBundledSkills: deps.listBundledSkills || listBundledSkills,
+    crawlSite: deps.crawlSite || crawlSite,
+    validateSchemaEntities: deps.validateSchemaEntities || validateSchemaEntities,
   };
 
   if (method === "initialize") {
@@ -437,6 +469,36 @@ export async function handleMcpMessage(msg, deps = {}) {
               ruleCount: EVIDENCE_RULES.length,
               rules: EVIDENCE_RULES.map(({ matchPattern, ...rest }) => rest),
               content,
+            })
+          );
+        }
+        case "geo_crawl_site": {
+          if (!input.url || typeof input.url !== "string") {
+            return jsonRpcError(id, -32602, "Parameter 'url' is required.");
+          }
+          const report = await services.crawlSite(input.url, {
+            maxPages: input.maxPages,
+            concurrency: input.concurrency,
+            lang,
+          });
+          return jsonRpcResult(
+            id,
+            toolText({
+              report,
+              markdown: formatCrawlMarkdown(report, lang),
+            })
+          );
+        }
+        case "geo_validate_schema": {
+          if (!input.target || typeof input.target !== "string") {
+            return jsonRpcError(id, -32602, "Parameter 'target' is required.");
+          }
+          const report = await services.validateSchemaEntities(input.target, { lang });
+          return jsonRpcResult(
+            id,
+            toolText({
+              report,
+              markdown: formatSchemaMarkdown(report, lang),
             })
           );
         }

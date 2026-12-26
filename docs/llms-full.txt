@@ -1,4 +1,4 @@
-# geo-check v3.1.0 — Full Reference
+# geo-check v3.2.0 — Full Reference
 
 > Zero-dependency Full-Stack SEO, GEO, Blog & Backlink Operating System for Google Search, ChatGPT Search, Perplexity, Claude Search, and Edge Copilot.
 
@@ -7,7 +7,7 @@
 - Runtime Dependencies: 0 (`node >= 18`)
 - Playground: https://devbrucewayne.github.io/geo-check/
 - Repository: https://github.com/DevBruceWayne/geo-check
-- Latest Release: https://github.com/DevBruceWayne/geo-check/releases/tag/v3.1.0
+- Latest Release: https://github.com/DevBruceWayne/geo-check/releases/tag/v3.2.0
 
 ## Quick Install
 ```bash
@@ -16,7 +16,7 @@ npx github:DevBruceWayne/geo-check rules export . --target all
 npx github:DevBruceWayne/geo-check init --site-url https://example.com --apply
 ```
 
-## 16 CLI Subcommands
+## 18 CLI Subcommands
 1. `init [dir]` — Install all 9 specialist skills + `geo-visibility` router, add `geo:audit`, write `GEO-PLAYBOOK.md` & `geo-audit-report.html`.
 2. `audit [url...]` — Live 6-category audit across 10 bots, `@graph` JSON-LD, `X-Robots-Tag`, soft-404 guard, `Accept: text/markdown` probe, `ttfbMs`, `<sitemapindex>` child crawl, and `--sarif`.
 3. `compare <url1> <url2>` — Side-by-side competitor delta and cream editorial HTML report.
@@ -32,9 +32,11 @@ npx github:DevBruceWayne/geo-check init --site-url https://example.com --apply
 13. `indexnow` — Instant IndexNow ping to Bing, Edge Copilot, and Yandex (`--dry-run` supported).
 14. `rules [list|export]` — Lists the 7 official primary specs & 18 traceable rules or exports `.claude/rules/`, `.cursor/rules/*.mdc`, and `SEO-GEO-OFFICIAL-RULES.md`.
 15. `skills [list|install|validate]` — Lists, installs, or structurally validates all 10 bundled skills.
-16. `mcp` — Starts the zero-dependency native stdio MCP server (11 tools).
+16. `mcp` — Starts the zero-dependency native stdio MCP server (13 tools).
+17. `crawl <url>` — Full-site BFS crawler detecting broken links, redirect chains, duplicate titles/descriptions, canonical & noindex traps.
+18. `schema <url|file>` — Validates JSON-LD Schema.org entities (`@graph`) against Google Rich Results required & recommended fields.
 
-## 11 Native MCP Tools
+## 13 Native MCP Tools
 - `geo_audit_url`
 - `geo_audit_project`
 - `geo_compare_urls`
@@ -46,6 +48,8 @@ npx github:DevBruceWayne/geo-check init --site-url https://example.com --apply
 - `geo_blog_plan`
 - `geo_backlink_plan`
 - `geo_official_rules`
+- `geo_crawl_site`
+- `geo_validate_schema`
 
 ## 9 Specialist Skills (+ `geo-visibility` Router)
 - `fatih` — End-to-end Google SEO & AI ranking orchestration

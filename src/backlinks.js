@@ -40,6 +40,7 @@ export const DIRECTORY_CATALOG = [
   { name: "Smithery", url: "https://smithery.ai", category: "mcp-ai", linkType: "entity", effort: "low", note: "One-command MCP server registry and discovery." },
   { name: "MCP.so", url: "https://mcp.so", category: "mcp-ai", linkType: "dofollow", effort: "low", note: "High-traffic searchable directory of MCP servers." },
   { name: "There's An AI For That", url: "https://theresanaiforthat.com", category: "mcp-ai", linkType: "citation", effort: "low", note: "AI tool catalog widely scraped by answer engines." },
+  { name: "Brave Search (Submit URL)", url: "https://search.brave.com/submit-url", category: "mcp-ai", linkType: "entity", effort: "low", note: "Independent web index powering Brave Search and AI search APIs." },
 
   // SaaS Launch Platforms (5)
   { name: "Product Hunt", url: "https://www.producthunt.com", category: "saas-launch", linkType: "citation", effort: "medium", note: "Flagship launch page generating downstream editorial mentions." },
@@ -318,4 +319,198 @@ export function formatBacklinkPlanMarkdown(plan, lang = "en") {
     tr ? "## 3. İç Link Ağı — Yetim (Orphan) Sayfalar" : "## 3. Internal Link Graph — Orphan Routes",
     orphanSection,
   ].join("\n");
+}
+
+function extractAnchorLinks(html, baseUrl) {
+  const links = [];
+  for (const m of String(html || "").matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+    const attrs = m[1] || "";
+    const hrefMatch = attrs.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+    if (!hrefMatch) continue;
+    const rawHref = (hrefMatch[1] ?? hrefMatch[2] ?? hrefMatch[3] ?? "").trim();
+    if (!rawHref || rawHref.startsWith("#") || /^(?:mailto|tel|javascript|data):/i.test(rawHref)) continue;
+    const relMatch = attrs.match(/\brel\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+    const relRaw = (relMatch ? relMatch[1] ?? relMatch[2] ?? relMatch[3] ?? "" : "").toLowerCase();
+    const anchorText = String(m[2] || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    try {
+      const resolved = new URL(rawHref, baseUrl);
+      if (resolved.protocol !== "http:" && resolved.protocol !== "https:") continue;
+      links.push({ url: resolved.href, origin: resolved.origin, rel: relRaw, anchorText });
+    } catch {
+      // skip invalid href
+    }
+  }
+  return links;
+}
+
+async function runBounded(items, concurrency, worker) {
+  const results = new Array(items.length);
+  let nextIdx = 0;
+  const runners = Array.from({ length: Math.min(Math.max(1, concurrency), items.length || 1) }, async () => {
+    while (nextIdx < items.length) {
+      const i = nextIdx++;
+      results[i] = await worker(items[i], i);
+    }
+  });
+  await Promise.all(runners);
+  return results;
+}
+
+/**
+ * Scan a page for broken outbound external links and generate a white-hat outreach draft.
+ * @param {string} pageUrl
+ * @param {{ concurrency?: number, timeoutMs?: number, maxLinks?: number, fetchImpl?: typeof fetch, lang?: "en" | "tr" }} [opts]
+ */
+export async function findBrokenOutboundLinks(
+  pageUrl,
+  { concurrency = 5, timeoutMs = 8000, maxLinks = 40, fetchImpl = fetch, lang = "en" } = {}
+) {
+  const tr = lang === "tr";
+  const pageOrigin = new URL(pageUrl).origin;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let html = "";
+  try {
+    const res = await fetchImpl(pageUrl, {
+      headers: { "user-agent": "geo-check-backlinks/3.2" },
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${pageUrl}`);
+    html = await res.text();
+  } finally {
+    clearTimeout(timer);
+  }
+
+  const externalUrls = [
+    ...new Set(extractAnchorLinks(html, pageUrl).filter((l) => l.origin !== pageOrigin).map((l) => l.url)),
+  ].slice(0, maxLinks);
+
+  const probeOne = async (targetUrl) => {
+    const probe = async (method) => {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetchImpl(targetUrl, {
+          method,
+          headers: { "user-agent": "geo-check-backlinks/3.2" },
+          signal: ctrl.signal,
+        });
+        return { status: Number(res.status || 0), error: "" };
+      } catch (err) {
+        return { status: 0, error: err?.message || String(err) };
+      } finally {
+        clearTimeout(t);
+      }
+    };
+
+    let res = await probe("HEAD");
+    if (res.status === 405 || res.status === 403 || res.status === 0) {
+      res = await probe("GET");
+    }
+    const broken = res.status === 404 || res.status === 410 || res.status >= 500 || res.status === 0;
+    return {
+      url: targetUrl,
+      status: res.status,
+      ok: !broken && res.status >= 200 && res.status < 400,
+      broken,
+      error: res.error,
+    };
+  };
+
+  const results = await runBounded(externalUrls, concurrency, probeOne);
+  const brokenLinks = results.filter((r) => r.broken);
+  const brokenList = brokenLinks.map((b) => `- ${b.url} (HTTP ${b.status || "ERR"})`).join("\n");
+
+  const outreachDraft =
+    brokenLinks.length === 0
+      ? ""
+      : tr
+        ? `Konu: ${pageUrl} sayfasındaki kırık kaynak linkleri hakkında\n\nMerhaba,\n\nRehberinizi incelerken aşağıdaki dış bağlantıların artık çalışmadığını fark ettim:\n${brokenList}\n\nOkuyucularınızın güncel kaynağa ulaşması için dilerseniz yerine çalışan açık kaynak bir rehber/araç önerebilirim.\n\nTeşekkürler,\n[Adınız]`
+        : `Subject: Quick heads-up on broken links on ${pageUrl}\n\nHi there,\n\nWhile reading your page, I noticed a few outbound links appear to be broken:\n${brokenList}\n\nHappy to suggest an actively maintained open-source replacement if helpful for your readers.\n\nBest,\n[Your Name]`;
+
+  return {
+    pageUrl,
+    checkedCount: results.length,
+    brokenCount: brokenLinks.length,
+    brokenLinks,
+    results,
+    outreachDraft,
+  };
+}
+
+/**
+ * Verify whether submitted directory/article URLs link back to targetDomain and classify dofollow vs nofollow.
+ * @param {string} targetDomain
+ * @param {string[]} sourceUrls
+ * @param {{ concurrency?: number, timeoutMs?: number, fetchImpl?: typeof fetch }} [opts]
+ */
+export async function verifyBacklinkMentions(
+  targetDomain,
+  sourceUrls,
+  { concurrency = 4, timeoutMs = 8000, fetchImpl = fetch } = {}
+) {
+  const cleanDomain = String(targetDomain || "")
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/^www\./, "")
+    .split("/")[0];
+
+  const uniqueSources = [...new Set((sourceUrls || []).map((u) => String(u || "").trim()).filter(Boolean))];
+
+  const checkOne = async (sourceUrl) => {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const res = await fetchImpl(sourceUrl, {
+        headers: { "user-agent": "geo-check-backlinks/3.2" },
+        signal: ctrl.signal,
+      });
+      const status = Number(res.status || 0);
+      if (!res.ok) {
+        return { sourceUrl, status, live: false, rel: "none", matchedHref: "", anchorText: "" };
+      }
+      const html = await res.text();
+      const hit = extractAnchorLinks(html, sourceUrl).find((l) => {
+        try {
+          const h = new URL(l.url).hostname.toLowerCase().replace(/^www\./, "");
+          return h === cleanDomain || h.endsWith(`.${cleanDomain}`);
+        } catch {
+          return false;
+        }
+      });
+      if (!hit) {
+        return { sourceUrl, status, live: false, rel: "none", matchedHref: "", anchorText: "" };
+      }
+      const relTokens = hit.rel.split(/\s+/).filter(Boolean);
+      let rel = "dofollow";
+      if (relTokens.includes("sponsored")) rel = "sponsored";
+      else if (relTokens.includes("ugc")) rel = "ugc";
+      else if (relTokens.includes("nofollow")) rel = "nofollow";
+      return {
+        sourceUrl,
+        status,
+        live: true,
+        rel,
+        matchedHref: hit.url,
+        anchorText: hit.anchorText,
+      };
+    } catch {
+      return { sourceUrl, status: 0, live: false, rel: "none", matchedHref: "", anchorText: "" };
+    } finally {
+      clearTimeout(t);
+    }
+  };
+
+  const results = await runBounded(uniqueSources, concurrency, checkOne);
+  const liveCount = results.filter((r) => r.live).length;
+  const dofollowCount = results.filter((r) => r.live && r.rel === "dofollow").length;
+
+  return {
+    targetDomain: cleanDomain,
+    checkedCount: results.length,
+    liveCount,
+    dofollowCount,
+    results,
+  };
 }

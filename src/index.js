@@ -37,21 +37,39 @@ export {
 export { buildBadgeMarkdown, renderScoreBadgeSvg } from "./badge.js";
 
 export {
+  detectBlogCannibalization,
   extractProjectProfile,
   formatBlogPlanMarkdown,
   generateBlogArchitecture,
   lintBlogContent,
   renderBlogDraftMdx,
+  suggestInternalLinks,
   writeBlogScaffolds,
 } from "./blog.js";
 
 export {
   DIRECTORY_CATALOG,
   analyzeInternalLinkGraph,
+  findBrokenOutboundLinks,
   formatBacklinkPlanMarkdown,
   generateBacklinkArchitecture,
+  verifyBacklinkMentions,
   writeBacklinkPack,
 } from "./backlinks.js";
+
+export {
+  crawlSite,
+  fetchWithRedirectChain,
+  formatCrawlMarkdown,
+  renderHtmlCrawlReport,
+} from "./crawl.js";
+
+export {
+  SCHEMA_RULES,
+  extractJsonLdBlocks,
+  formatSchemaMarkdown,
+  validateSchemaEntities,
+} from "./schema.js";
 
 export { runCitationCheck } from "./cite.js";
 export { formatSarifReport } from "./sarif.js";

@@ -1,7 +1,7 @@
 {
   "name": "geo-check",
-  "version": "3.1.0",
-  "description": "Zero-dependency SEO, GEO, Blog & Backlink OS grounded in 7 official primary specs — CLI, 11-tool MCP server, GitHub Action, local studio, live AI citation checker, and 9 specialist agent skills.",
+  "version": "3.2.0",
+  "description": "Zero-dependency SEO, GEO, Crawler, Schema, Blog & Backlink OS grounded in 7 official primary specs — CLI, 13-tool MCP server, GitHub Action, local studio, and 9 specialist agent skills.",
   "type": "module",
   "main": "./src/index.js",
   "exports": {

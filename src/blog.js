@@ -107,7 +107,12 @@ export function extractProjectProfile(projectDir) {
 
   const readmeHeadings = [...readme.matchAll(/^##\s+([^\n#]+)/gm)]
     .map((m) => m[1].trim())
-    .filter((h) => !/^(license|contributing|table of contents|toc)$/i.test(h))
+    .filter(
+      (h) =>
+        !/^(quick start|getting started|installation|install|usage|subcommands|commands|options|development|verification|testing|tests|license|contributing|table of contents|toc|changelog|security|credits|acknowledgments|faq|support)$/i.test(
+          h
+        )
+    )
     .slice(0, 8);
 
   const llmsFeatures = [...llms.matchAll(/^-\s+\[([^\]]+)\]/gm)].map((m) => m[1].trim()).slice(0, 6);
@@ -806,5 +811,179 @@ export function lintBlogContent(targetPath, lang = "en") {
     filesChecked: results.length,
     averageScore,
     files: results,
+  };
+}
+
+const BLOG_STOPWORDS = new Set([
+  "the", "and", "for", "with", "that", "this", "from", "your", "how", "what", "why",
+  "into", "over", "best", "guide", "using", "use", "complete", "ultimate",
+  "ve", "ile", "icin", "gibi", "nasil", "nedir", "olan", "bir", "rehber", "rehberi",
+]);
+
+function extractArticleMeta(filePath) {
+  const raw = readFileSync(filePath, "utf8");
+  const fmMatch = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  const fm = fmMatch ? fmMatch[1] : "";
+  const body = fmMatch ? raw.slice(fmMatch[0].length) : raw;
+  const getFm = (key) => {
+    const m = fm.match(new RegExp(`^${key}:\\s*["']?([^"'\\r\\n]+)["']?`, "mi"));
+    return m ? m[1].trim() : "";
+  };
+  const h1Match = body.match(/^#\s+([^\n]+)/m);
+  const title = getFm("title") || (h1Match ? h1Match[1].trim() : basename(filePath).replace(/\.(md|mdx)$/i, ""));
+  const slug = getFm("slug") || slugify(basename(filePath).replace(/\.(md|mdx)$/i, ""));
+  const datePublished = getFm("datePublished") || getFm("date");
+  const dateModified = getFm("dateModified") || getFm("updated");
+
+  const tokens = new Set(
+    slugify(`${title} ${slug}`)
+      .split("-")
+      .filter((t) => t.length >= 3 && !BLOG_STOPWORDS.has(t))
+  );
+
+  return { file: filePath, raw, body, title, slug, route: `/blog/${slug}`, datePublished, dateModified, tokens };
+}
+
+function collectMarkdownFiles(targetPath) {
+  const resolved = resolve(targetPath);
+  if (!existsSync(resolved)) return [];
+  const st = statSync(resolved);
+  if (st.isFile()) return [resolved];
+  const out = [];
+  const walk = (dir, depth = 0) => {
+    if (depth > 4) return;
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name.startsWith(".") || IGNORE_DIRS.has(entry.name)) continue;
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) walk(full, depth + 1);
+      else if (/\.(md|mdx)$/i.test(entry.name)) out.push(full);
+    }
+  };
+  walk(resolved);
+  return out;
+}
+
+/**
+ * Detect keyword/intent cannibalization (Jaccard similarity >= 0.45) and stale articles.
+ * @param {string} targetPath
+ * @param {{ staleDays?: number, now?: Date, lang?: "en" | "tr" }} [opts]
+ */
+export function detectBlogCannibalization(targetPath, { staleDays = 180, now = new Date(), lang = "en" } = {}) {
+  const articles = collectMarkdownFiles(targetPath).map(extractArticleMeta);
+  const conflicts = [];
+  const staleArticles = [];
+
+  for (let i = 0; i < articles.length; i += 1) {
+    for (let j = i + 1; j < articles.length; j += 1) {
+      const a = articles[i];
+      const b = articles[j];
+      const shared = [...a.tokens].filter((t) => b.tokens.has(t));
+      const unionSize = new Set([...a.tokens, ...b.tokens]).size;
+      const similarity = unionSize > 0 ? shared.length / unionSize : 0;
+      if (similarity >= 0.45 && shared.length >= 2) {
+        conflicts.push({
+          fileA: a.file,
+          fileB: b.file,
+          titleA: a.title,
+          titleB: b.title,
+          similarity: Math.round(similarity * 100) / 100,
+          sharedTerms: shared,
+        });
+      }
+    }
+  }
+
+  for (const art of articles) {
+    const lastDate = art.dateModified || art.datePublished;
+    if (!lastDate) continue;
+    const parsed = Date.parse(lastDate);
+    if (!Number.isFinite(parsed)) continue;
+    const ageDays = Math.floor((now.getTime() - parsed) / 86400000);
+    if (ageDays > staleDays) {
+      staleArticles.push({ file: art.file, title: art.title, lastDate, ageDays });
+    }
+  }
+
+  return {
+    lang,
+    filesScanned: articles.length,
+    conflictCount: conflicts.length,
+    staleCount: staleArticles.length,
+    conflicts,
+    staleArticles,
+  };
+}
+
+/**
+ * Find orphan/unlinked blog articles and suggest (or apply) contextual Related Guides links.
+ * @param {string} targetPath
+ * @param {{ apply?: boolean, maxSuggestionsPerFile?: number, lang?: "en" | "tr" }} [opts]
+ */
+export function suggestInternalLinks(
+  targetPath,
+  { apply = false, maxSuggestionsPerFile = 3, lang = "en" } = {}
+) {
+  const tr = lang === "tr";
+  const articles = collectMarkdownFiles(targetPath).map(extractArticleMeta);
+  const inbound = new Map(articles.map((a) => [a.route, 0]));
+
+  for (const src of articles) {
+    for (const target of articles) {
+      if (src.file === target.file) continue;
+      if (src.body.includes(`](${target.route})`) || src.body.includes(`href="${target.route}"`)) {
+        inbound.set(target.route, (inbound.get(target.route) || 0) + 1);
+      }
+    }
+  }
+
+  const orphanFiles = articles.filter((a) => (inbound.get(a.route) || 0) === 0).map((a) => a.file);
+  const suggestions = [];
+  const appliedFiles = [];
+
+  for (const src of articles) {
+    const candidates = articles
+      .filter((t) => t.file !== src.file)
+      .filter((t) => !src.raw.includes(`](${t.route})`))
+      .map((t) => {
+        const shared = [...src.tokens].filter((tok) => t.tokens.has(tok));
+        const isOrphan = (inbound.get(t.route) || 0) === 0;
+        const score = shared.length * 2 + (isOrphan ? 1 : 0);
+        return { target: t, shared, isOrphan, score };
+      })
+      .filter((c) => c.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, maxSuggestionsPerFile);
+
+    if (candidates.length === 0) continue;
+
+    for (const c of candidates) {
+      suggestions.push({
+        sourceFile: src.file,
+        targetFile: c.target.file,
+        targetRoute: c.target.route,
+        targetTitle: c.target.title,
+        anchorText: c.target.title,
+        reason:
+          c.shared.length > 0
+            ? `${c.shared.length} shared term(s): ${c.shared.slice(0, 3).join(", ")}`
+            : "Links orphan article",
+      });
+    }
+
+    if (apply) {
+      const heading = tr ? "## İlgili Rehberler" : "## Related Guides";
+      const lines = candidates.map((c) => `- [${c.target.title}](${c.target.route})`);
+      const block = `\n\n${heading}\n${lines.join("\n")}\n`;
+      writeFileSync(src.file, `${src.raw.trimEnd()}${block}`, "utf8");
+      appliedFiles.push(src.file);
+    }
+  }
+
+  return {
+    filesScanned: articles.length,
+    orphanFiles,
+    suggestionCount: suggestions.length,
+    appliedFiles,
+    suggestions,
   };
 }

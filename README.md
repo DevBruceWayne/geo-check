@@ -1,13 +1,13 @@
 # geo-check
 
 [![CI](https://github.com/DevBruceWayne/geo-check/actions/workflows/ci.yml/badge.svg)](https://github.com/DevBruceWayne/geo-check/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-3.1.0-161514)
+![Version](https://img.shields.io/badge/version-3.2.0-161514)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-0F766E)
-![MCP Tools](https://img.shields.io/badge/MCP_tools-11-1D4ED8)
+![MCP Tools](https://img.shields.io/badge/MCP_tools-13-1D4ED8)
 ![Skills](https://img.shields.io/badge/agent_skills-9_+_router-4338CA)
 ![License](https://img.shields.io/badge/license-MIT-57534E)
 
-Zero-dependency **Full-Stack SEO, GEO, Blog & Backlink Operating System** — CLI, **11-tool stdio MCP server**, **local web studio**, **live GitHub Pages Playground**, **GitHub Action**, **BYOK AI citation checker**, and **9 specialist agent skills** in one package. No monthly SaaS bills, no heavy frameworks, no dependencies.
+Zero-dependency **Full-Stack SEO, GEO, Crawler, Schema, Blog & Backlink Operating System** — CLI, **13-tool stdio MCP server**, **local web studio**, **live GitHub Pages Playground**, **GitHub Action**, **BYOK AI citation checker**, and **9 specialist agent skills** in one package. No monthly SaaS bills, no heavy frameworks, no dependencies.
 
 **[Open Live Playground &rarr;](https://devbrucewayne.github.io/geo-check/)** · **[2026 Live Benchmark (18 Sites) &rarr;](BENCHMARKS.md)** · **[HTML Leaderboard &rarr;](https://devbrucewayne.github.io/geo-check/benchmarks.html)**
 
@@ -43,8 +43,10 @@ npx github:DevBruceWayne/geo-check backlinks . --site-url https://example.com --
 | `geo-check compare <url1> <url2>` | Side-by-side competitor comparison with score delta, gaps, and cream editorial HTML report (`--html`). |
 | `geo-check batch [url...]` | Multi-site ranked leaderboard with bounded concurrency (`--concurrency`), `--file`, `--min-score`, `--md`, `--json`, and HTML report. |
 | `geo-check badge <url\|dir>` | Generates a flat zero-dependency SVG score badge (`--out ./geo-badge.svg`) and Markdown embed snippet. |
-| `geo-check blog [dir]` | Codebase-first 12-article 4-cluster blog blueprint, MDX draft scaffolding (`--write-drafts`), and anti-AI-slop linter (`--lint`). |
-| `geo-check backlinks [dir]` | Internal link orphan detector, 25 free high-authority directories, linkable assets, and 4 outreach/PR templates (`--out-dir`). |
+| `geo-check crawl <url>` | Full-site BFS crawler (Screaming Frog alternative): broken links, redirect chains, duplicate titles/descriptions, noindex & canonical traps. |
+| `geo-check schema <url\|file>` | Validates JSON-LD Schema.org entities (including `@graph`) against Google Rich Results required & recommended fields. |
+| `geo-check blog [dir]` | Codebase-first 12-article 4-cluster blog blueprint, MDX drafts (`--write-drafts`), linter (`--lint`), cannibalization/freshness (`--cannibalize`), and autolink (`--autolink [--apply]`). |
+| `geo-check backlinks [dir]` | Internal link orphan detector, 26 free directories (incl. Brave Search), broken outbound link hunter (`--broken`), and live `dofollow/nofollow` verifier (`--verify`). |
 | `geo-check fix <url>` | Generates ready files for `--framework static\|next\|astro\|nuxt\|sveltekit\|wordpress` and `--policy open\|search-only` (plus `--local` Maps pack). |
 | `geo-check prompts <brand>` | 8-prompt buyer-intent AI citation test pack for ChatGPT Search, Perplexity, Claude Search, and Google AI Overviews (`--lang en\|tr`). |
 | `geo-check cite <brand>` | BYOK live AI citation checker (`PERPLEXITY_API_KEY` or `OPENAI_API_KEY`, graceful `--dry-run` fallback). |
@@ -53,9 +55,9 @@ npx github:DevBruceWayne/geo-check backlinks . --site-url https://example.com --
 | `geo-check indexnow` | Pings `https://api.indexnow.org/indexnow` (`--dry-run` supported) for instant Bing, Edge Copilot, and Yandex indexing. |
 | `geo-check rules [list\|export]` | Lists the **7 official primary specs & 18 traceable rules** (`Google`, `Bing`, `Schema.org`, `Cloudflare`, `llmstxt.org`, `IndexNow`, `A2A`) or exports rule files to `.claude/rules/`, `.cursor/rules/*.mdc`, and `SEO-GEO-OFFICIAL-RULES.md`. |
 | `geo-check skills [list\|install\|validate]` | Lists, selectively installs, or mechanically validates all 10 bundled skills. |
-| `geo-check mcp` | Starts the zero-dependency native stdio MCP server (**11 tools**). |
+| `geo-check mcp` | Starts the zero-dependency native stdio MCP server (**13 tools**). |
 
-## Native MCP Server (11 Tools)
+## Native MCP Server (13 Tools)
 ```json
 {
   "mcpServers": {
@@ -66,7 +68,7 @@ npx github:DevBruceWayne/geo-check backlinks . --site-url https://example.com --
   }
 }
 ```
-Tools: `geo_audit_url`, `geo_audit_project`, `geo_compare_urls`, `geo_batch_audit`, `geo_generate_fixes` (`static|next|astro|nuxt|sveltekit|wordpress`, `open|search-only`), `geo_ping_indexnow` (`dryRun: true` by default), `geo_list_skills`, `geo_citation_prompts`, `geo_blog_plan`, `geo_backlink_plan`, **`geo_official_rules`**.
+Tools: `geo_audit_url`, `geo_audit_project`, `geo_compare_urls`, `geo_batch_audit`, `geo_generate_fixes` (`static|next|astro|nuxt|sveltekit|wordpress`, `open|search-only`), `geo_ping_indexnow` (`dryRun: true` by default), `geo_list_skills`, `geo_citation_prompts`, `geo_blog_plan`, `geo_backlink_plan`, `geo_official_rules`, **`geo_crawl_site`**, **`geo_validate_schema`**.
 
 ## 7 Official Primary Sources (Zero 2018 Folklore)
 Every audit finding (`citedFixes`) and exported agent rule traces directly to:
