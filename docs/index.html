@@ -87,6 +87,7 @@
     <button class="tab" onclick="showTab('prompts', this)">4. Prompts, MCP &amp; Action</button>
     <button class="tab" onclick="showTab('specs', this)">5. Official Specs &amp; Rules</button>
     <button class="tab" onclick="showTab('maps', this)">6. Local &amp; Maps 90-Day</button>
+    <button class="tab" onclick="showTab('presence', this)">7. Omni-Presence Matrix</button>
   </div>
 
   <section id="tab-fix" class="panel">
@@ -156,6 +157,16 @@
     <div id="maps-out"></div>
   </section>
 
+  <section id="tab-presence" class="panel" style="display:none">
+    <div class="fields">
+      <div><label>Website URL</label><input id="pr-url" value="https://example.com" /></div>
+      <div><label>Brand / Business Name</label><input id="pr-name" value="Acme App" /></div>
+      <div><label>City (optional, for Maps)</label><input id="pr-city" placeholder="Istanbul" /></div>
+    </div>
+    <button class="primary" onclick="renderPresence()">Build Omni-Presence Matrix</button>
+    <div id="presence-out"></div>
+  </section>
+
   <footer>
     <span>MIT License · Built with zero dependencies</span>
     <span><a href="https://github.com/DevBruceWayne/geo-check">github.com/DevBruceWayne/geo-check</a> · <a href="https://x.com/DevBruceWayne">@DevBruceWayne</a></span>
@@ -194,7 +205,7 @@
   function showTab(id, btn) {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     btn.classList.add('active');
-    ['fix','blog','backlinks','prompts','specs','maps'].forEach(k => {
+    ['fix','blog','backlinks','prompts','specs','maps','presence'].forEach(k => {
       document.getElementById('tab-' + k).style.display = k === id ? 'block' : 'none';
     });
   }
@@ -335,10 +346,47 @@
       codeCard("LocalBusiness JSON-LD", schema, "mld") +
       codeCard("Claude / Codex / Grok Competitor Prompt", prompt, "mpr");
   }
+  function renderPresence() {
+    let host = "example.com";
+    let origin = "https://example.com";
+    try {
+      const u = new URL(document.getElementById('pr-url').value.trim());
+      host = u.hostname.replace(/^www\./, "");
+      origin = u.origin;
+    } catch {}
+    const name = document.getElementById('pr-name').value.trim() || host;
+    const city = document.getElementById('pr-city').value.trim();
+    const qMap = encodeURIComponent([name, city].filter(Boolean).join(" "));
+    const rows = [
+      ["Search", "Google Search", "https://www.google.com/search?q=site:" + host, "Verify site: indexation"],
+      ["Search", "Bing Search", "https://www.bing.com/search?q=site:" + host, "Feeds Edge, Copilot & ChatGPT"],
+      ["Search", "Brave Search", "https://search.brave.com/search?q=site:" + host, "Independent index & AI API"],
+      ["Search", "Yandex Search", "https://yandex.com/search/?text=site:" + host, "IndexNow-supported search"],
+      ["Search", "DuckDuckGo", "https://duckduckgo.com/?q=site:" + host, "Public Instant Answer API"],
+      ["Maps", "Google Maps", "https://www.google.com/maps/search/?api=1&query=" + qMap, "Local pack & Gemini"],
+      ["Maps", "Apple Maps", "https://maps.apple.com/?q=" + qMap, "Siri & iOS Spotlight"],
+      ["Maps", "Bing Places", "https://www.bing.com/maps?q=" + qMap, "Import from Google Business Profile"],
+      ["Maps", "Yandex Maps", "https://yandex.com/maps/?text=" + qMap, "Regional navigation & local search"],
+      ["Maps", "OpenStreetMap", "https://www.openstreetmap.org/search?query=" + qMap, "Open geodata (Nominatim API)"],
+      ["Knowledge", "Wikidata", "https://www.wikidata.org/w/index.php?search=" + encodeURIComponent(name), "AI Knowledge Graph entity"],
+      ["AI Engine", "Perplexity", "https://www.perplexity.ai/search?q=" + encodeURIComponent(name), "Live web citation check"],
+      ["AI Engine", "ChatGPT Search", "https://chatgpt.com", "OAI-SearchBot + Bing index"],
+      ["AI Engine", "Claude Search", "https://claude.ai", "Claude-SearchBot + Brave index"],
+      ["AI Engine", "Google Gemini", "https://gemini.google.com", "Google-Extended + Knowledge Graph"]
+    ].map(r => `<tr><td><code>${r[0]}</code></td><td><strong>${r[1]}</strong></td><td>${r[3]}</td><td><a href="${r[2]}" target="_blank" rel="noopener">Verify &rarr;</a></td></tr>`).join("");
+    const cityFlag = city ? ` --city "${city}"` : "";
+    const cli = `npx github:DevBruceWayne/geo-check presence ${origin} --name "${name}"${cityFlag} --html ./geo-presence.html`;
+    const prompt = `Verify "${name}" (${origin}${city ? ", " + city : ""}) across Google, Bing, Brave, Yandex, DuckDuckGo, Google/Apple/Yandex Maps, Wikidata, ChatGPT, Perplexity, Claude, and Gemini. Pause on any CAPTCHA and return an evidence-backed Present / Absent / Blocked matrix.`;
+    document.getElementById('presence-out').innerHTML =
+      `<table><thead><tr><th>Layer</th><th>Platform</th><th>Role</th><th>Live Check</th></tr></thead><tbody>${rows}</tbody></table>` +
+      codeCard("CLI Command (Omni-Presence Matrix + HTML Report)", cli, "prcli") +
+      codeCard("Browser-Agent Verification Prompt", prompt, "pragt");
+  }
   renderFixes();
   renderBacklinks();
   renderSpecs();
   renderMaps();
+  renderPresence();
 </script>
 </body>
 </html>

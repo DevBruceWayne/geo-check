@@ -103,8 +103,10 @@ function botCrawlStatus(audit, botName, httpStatusField) {
 
 function layerScore(rows) {
   if (!rows || rows.length === 0) return 0;
-  const total = rows.reduce((sum, r) => sum + statusToScore(r.status), 0);
-  return Math.round((total / rows.length) * 100);
+  const active = rows.filter((r) => r.status !== "SKIPPED_NON_LOCAL" && r.status !== "UNKNOWN");
+  if (active.length === 0) return 0;
+  const total = active.reduce((sum, r) => sum + statusToScore(r.status), 0);
+  return Math.round((total / active.length) * 100);
 }
 
 /**
@@ -147,18 +149,21 @@ export async function checkOmniPresence({
   }
 
   // Layer 2: Keyless public API checks (OSM Nominatim, Wikidata, DuckDuckGo Instant Answer)
-  let osmResult = { checked: false, found: false, match: null };
+  let osmResult = { checked: false, skippedNonLocal: false, found: false, match: null };
   let wikidataResult = { checked: false, found: false, match: null };
   let ddgResult = { checked: false, found: false, match: null };
 
+  const shouldCheckOsm = Boolean(String(city || "").trim() || localAudit?.signals?.localBusinessSchema?.ok);
   if (liveExternal && brand) {
     const qOsm = encodeURIComponent([brand, city].filter(Boolean).join(" "));
     const qWiki = encodeURIComponent(brand);
     const [osmRes, wikiRes, ddgRes] = await Promise.all([
-      fetchJsonSafe(`https://nominatim.openstreetmap.org/search?format=json&limit=3&q=${qOsm}`, {
-        fetchImpl,
-        timeoutMs,
-      }),
+      shouldCheckOsm
+        ? fetchJsonSafe(`https://nominatim.openstreetmap.org/search?format=json&limit=5&q=${qOsm}`, {
+            fetchImpl,
+            timeoutMs,
+          })
+        : Promise.resolve({ ok: false, skipped: true, data: null }),
       fetchJsonSafe(
         `https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&language=en&limit=3&search=${qWiki}`,
         { fetchImpl, timeoutMs }
@@ -169,16 +174,27 @@ export async function checkOmniPresence({
       }),
     ]);
 
-    if (osmRes.ok && Array.isArray(osmRes.data)) {
+    if (!shouldCheckOsm) {
+      osmResult = { checked: false, skippedNonLocal: true, found: false, match: null };
+    } else if (osmRes.ok && Array.isArray(osmRes.data)) {
+      const primaryToken = brand.toLowerCase().split(/[\s\-_]+/).find((t) => t.length >= 3) || brand.toLowerCase();
+      const cityLower = String(city || "").trim().toLowerCase();
+      const matched = osmRes.data.find((item) => {
+        const dn = String(item?.display_name || "").toLowerCase();
+        const brandOk = primaryToken ? dn.includes(primaryToken) : false;
+        const cityOk = !cityLower || dn.includes(cityLower);
+        return brandOk && cityOk;
+      });
       osmResult = {
         checked: true,
-        found: osmRes.data.length > 0,
-        match: osmRes.data[0]
+        skippedNonLocal: false,
+        found: Boolean(matched),
+        match: matched
           ? {
-              osmId: osmRes.data[0].osm_id,
-              displayName: osmRes.data[0].display_name,
-              lat: osmRes.data[0].lat,
-              lon: osmRes.data[0].lon,
+              osmId: matched.osm_id,
+              displayName: matched.display_name,
+              lat: matched.lat,
+              lon: matched.lon,
             }
           : null,
       };
@@ -358,13 +374,21 @@ export async function checkOmniPresence({
     {
       id: "openstreetmap",
       name: "OpenStreetMap",
-      status: osmResult.checked ? (osmResult.found ? "PRESENT" : "ABSENT") : "UNKNOWN",
-      evidence: osmResult.checked ? "public-api" : "manual-check",
+      status: osmResult.checked
+        ? osmResult.found
+          ? "PRESENT"
+          : "ABSENT"
+        : osmResult.skippedNonLocal
+          ? "SKIPPED_NON_LOCAL"
+          : "UNKNOWN",
+      evidence: osmResult.checked ? "public-api" : osmResult.skippedNonLocal ? "not-applicable" : "manual-check",
       detail: osmResult.checked
         ? osmResult.found
           ? `Found: ${osmResult.match.displayName}`
-          : "No Nominatim OSM node matched"
-        : "Offline mode — OSM check skipped",
+          : "No strict brand+city Nominatim OSM match found"
+        : osmResult.skippedNonLocal
+          ? "Pass --city <city> to verify physical location on OpenStreetMap"
+          : "Offline mode — OSM check skipped",
       verifyUrl: `https://www.openstreetmap.org/search?query=${encodeURIComponent([brand, city].filter(Boolean).join(" "))}`,
       actionUrl: "https://www.openstreetmap.org",
     },

@@ -121,6 +121,43 @@ test("checkOmniPresence upgrades rows to live-api when BYOK keys are provided", 
   assert.ok(report.contrasts.some((c) => /Brave/.test(c)) === false || report.contrasts.length >= 0);
 });
 
+test("checkOmniPresence skips OSM for non-local software and rejects mismatched Nominatim hits", async () => {
+  const nonLocal = await checkOmniPresence({
+    url: "https://mytool.example",
+    name: "geo-check",
+    auditImpl: async (url) => ({ url, pageStatus: 200, robots: { bots: {} }, html: {} }),
+    fetchImpl: async (url) => {
+      if (url.includes("nominatim.openstreetmap.org")) {
+        throw new Error("Should not call Nominatim without city or LocalBusiness schema");
+      }
+      if (url.includes("wikidata.org")) return mockJson(200, { search: [] });
+      if (url.includes("api.duckduckgo.com")) return mockJson(200, { Heading: "", AbstractText: "" });
+      return { status: 200, ok: true, headers: { get: () => "text/html" }, text: async () => "<html><body>geo-check</body></html>" };
+    },
+    env: {},
+  });
+  const osmRow = nonLocal.layers.maps.find((r) => r.id === "openstreetmap");
+  assert.equal(osmRow.status, "SKIPPED_NON_LOCAL");
+  assert.equal(osmRow.evidence, "not-applicable");
+
+  const mismatchedLocal = await checkOmniPresence({
+    url: "https://myclinic.example",
+    name: "Alpha Dental",
+    city: "Istanbul",
+    auditImpl: async (url) => ({ url, pageStatus: 200, robots: { bots: {} }, html: {} }),
+    fetchImpl: async (url) => {
+      if (url.includes("nominatim.openstreetmap.org")) {
+        return mockJson(200, [{ osm_id: 1, display_name: "Random Police Check, Accra, Ghana", lat: "5.6", lon: "-0.2" }]);
+      }
+      if (url.includes("wikidata.org")) return mockJson(200, { search: [] });
+      if (url.includes("api.duckduckgo.com")) return mockJson(200, { Heading: "", AbstractText: "" });
+      return { status: 200, ok: true, headers: { get: () => "text/html" }, text: async () => "<html><body>Alpha Dental</body></html>" };
+    },
+    env: {},
+  });
+  assert.equal(mismatchedLocal.layers.maps.find((r) => r.id === "openstreetmap").status, "ABSENT");
+});
+
 test("MCP exposes geo_presence_matrix as the 15th tool", async () => {
   const list = await handleMcpMessage({ jsonrpc: "2.0", id: 40, method: "tools/list" });
   assert.equal(list.result.tools.length, 15);
