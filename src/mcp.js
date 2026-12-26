@@ -20,6 +20,11 @@ import {
 } from "./generators.js";
 import { submitIndexNow } from "./indexnow.js";
 import { auditLocalProject } from "./project.js";
+import {
+  auditLocalSiteSignals,
+  formatMapsPlanMarkdown,
+  generateLocalMapsPlan,
+} from "./maps.js";
 import { formatSchemaMarkdown, validateSchemaEntities } from "./schema.js";
 import { listBundledSkills } from "./skills.js";
 import { EVIDENCE_RULES, OFFICIAL_SPECS, generateAgentRulesFile } from "./specs.js";
@@ -238,6 +243,26 @@ export const MCP_TOOLS = [
       required: ["target"],
     },
   },
+  {
+    name: "geo_maps_plan",
+    description:
+      "Build a 7-platform, 90-day Local & Maps SEO playbook (Google, Apple, Bing, Yandex, OpenStreetMap, Foursquare, Waze) with Exact-NAP LocalBusiness JSON-LD, competitor audit prompt, and optional live site signal audit.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: { type: "string", description: "Business name." },
+        city: { type: "string", description: "City or metro area." },
+        category: { type: "string", description: "Primary business category." },
+        siteUrl: { type: "string", description: "Canonical website URL." },
+        phone: { type: "string", description: "Canonical business phone." },
+        address: { type: "string", description: "Street address and district." },
+        competitors: { type: "array", items: { type: "string" }, description: "Top local map competitors." },
+        auditTarget: { type: "string", description: "Optional live URL or local file to audit local SEO signals." },
+        lang: { type: "string", enum: ["en", "tr"], description: "Output language (en or tr)." },
+      },
+      required: ["name"],
+    },
+  },
 ];
 
 function jsonRpcResult(id, result) {
@@ -287,6 +312,7 @@ export async function handleMcpMessage(msg, deps = {}) {
     listBundledSkills: deps.listBundledSkills || listBundledSkills,
     crawlSite: deps.crawlSite || crawlSite,
     validateSchemaEntities: deps.validateSchemaEntities || validateSchemaEntities,
+    auditLocalSiteSignals: deps.auditLocalSiteSignals || auditLocalSiteSignals,
   };
 
   if (method === "initialize") {
@@ -499,6 +525,37 @@ export async function handleMcpMessage(msg, deps = {}) {
             toolText({
               report,
               markdown: formatSchemaMarkdown(report, lang),
+            })
+          );
+        }
+        case "geo_maps_plan": {
+          if (!input.name || typeof input.name !== "string") {
+            return jsonRpcError(id, -32602, "Parameter 'name' is required.");
+          }
+          const plan = generateLocalMapsPlan({
+            name: input.name,
+            city: input.city,
+            category: input.category,
+            siteUrl: input.siteUrl,
+            phone: input.phone,
+            address: input.address,
+            competitors: input.competitors,
+            lang,
+          });
+          const localAudit = input.auditTarget
+            ? await services.auditLocalSiteSignals(input.auditTarget, {
+                name: plan.name,
+                city: plan.city,
+                phone: plan.nap.phone,
+                lang,
+              })
+            : null;
+          return jsonRpcResult(
+            id,
+            toolText({
+              plan,
+              localAudit,
+              markdown: formatMapsPlanMarkdown(plan, lang),
             })
           );
         }

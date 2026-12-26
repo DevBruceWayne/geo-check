@@ -2,6 +2,13 @@
 
 All notable changes to `geo-check` are documented in this file.
 
+## [3.3.0] - 2026-12-26
+### Added
+- **7-Platform Local & Maps 90-Day SEO Engine (`geo-check maps`, `src/maps.js`):** covers **Google Business Profile (Maps)**, **Apple Business Connect**, **Bing Places**, **Yandex Business**, **OpenStreetMap (OSM)**, **Foursquare Places**, and **Waze Places** with Exact-NAP synchronization, a week-by-week 30/60/90-day playbook, ready `LocalBusiness` JSON-LD (`hasMap`, `PostalAddress`, `openingHours`, optional `geo`), cream HTML report, and a ready Claude/Codex/Grok competitor audit prompt.
+- **Local Site Signal Auditor (`geo-check maps --audit <url|file>`):** scores a website `0–100` across 7 local SEO signals (`LocalBusiness` schema, `PostalAddress`, `telephone`/`tel:`, `hasMap`/map embed, `openingHours`, `sameAs`, and Exact-NAP copy match).
+- **`piri` Skill v2:** upgraded skill and runbook from 3 to all **7 map ecosystems** + 90-day workflow.
+- **14th native MCP tool (`geo_maps_plan`)** and **Playground Tab 6 (`Local & Maps 90-Day`)**.
+
 ## [3.2.0] - 2026-12-26
 ### Added
 - **Full-Site Technical SEO Crawler (`geo-check crawl`, `src/crawl.js`):** lightweight Screaming Frog alternative using BFS with bounded concurrency and manual redirect-hop tracking to detect broken internal links (`404`/network errors with source URLs), redirect chains/loops, duplicate titles/descriptions, missing metadata, `noindex` traps, canonical mismatches, and thin content, plus cream editorial HTML output.

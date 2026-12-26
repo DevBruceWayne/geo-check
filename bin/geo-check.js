@@ -54,6 +54,13 @@ import {
   discoverMonorepoWebApps,
   renderHtmlAuditReport,
 } from "../src/project.js";
+import {
+  auditLocalSiteSignals,
+  formatMapsPlanMarkdown,
+  generateLocalMapsPlan,
+  renderHtmlMapsReport,
+  writeMapsPack,
+} from "../src/maps.js";
 import { formatSchemaMarkdown, validateSchemaEntities } from "../src/schema.js";
 import { installAgentSkills, listBundledSkills, validateSkillSuite } from "../src/skills.js";
 import { formatSarifReport } from "../src/sarif.js";
@@ -81,6 +88,7 @@ const SUBCOMMANDS = new Set([
   "rules",
   "crawl",
   "schema",
+  "maps",
 ]);
 const hasSubcommand = rawArgs.length > 0 && SUBCOMMANDS.has(rawArgs[0]);
 const subcommand = hasSubcommand ? rawArgs[0] : "";
@@ -132,6 +140,12 @@ const VALUE_FLAGS = [
   "--broken",
   "--verify",
   "--stale-days",
+  "--city",
+  "--phone",
+  "--address",
+  "--competitors",
+  "--hours",
+  "--audit",
   "--provider",
   "--port",
   "--audience",
@@ -194,6 +208,9 @@ Subcommands:
   geo-check schema <url-or-file> [--json] [--md] [--lang en|tr]
       Validate JSON-LD Schema.org entities (including @graph) against Google Rich Results required/recommended fields.
 
+  geo-check maps <businessName> [--city <c>] [--category <cat>] [--site-url <url>] [--phone <p>] [--address <a>] [--competitors <a,b,c>] [--audit <url|file>] [--out-dir <dir>] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]
+      Build a 7-platform, 90-day Local & Maps SEO playbook (Google, Apple, Bing, Yandex, OSM, Foursquare, Waze) and audit local site signals.
+
   geo-check blog [dir] [--site-url <url>] [--audience <text>] [--write-drafts <outDir>] [--lint] [--cannibalize] [--stale-days <n>] [--autolink] [--apply] [--md] [--json] [--lang en|tr]
       Read the codebase to build a 12-article 4-cluster blog blueprint, scaffold MDX drafts, lint, detect cannibalization, or inject internal links.
 
@@ -237,7 +254,7 @@ Subcommands:
       List, install, or mechanically validate bundled SEO & AI Visibility agent skills.
 
   geo-check mcp
-      Start the zero-dependency native stdio MCP server (13 tools for Claude Desktop, Cursor, Codex, Claude Code).
+      Start the zero-dependency native stdio MCP server (14 tools for Claude Desktop, Cursor, Codex, Claude Code).
 
 Options:
   --version, -v   Print version (${VERSION})
@@ -561,6 +578,55 @@ if (subcommand === "mcp") {
       console.log(formatSchemaMarkdown(report, lang));
     }
     if (minScore !== null && report.score < minScore) process.exit(1);
+    process.exit(0);
+  }
+
+  if (subcommand === "maps") {
+    const businessName = positionals[0] || "";
+    if (!businessName) {
+      console.error('Usage: geo-check maps "<businessName>" [--city <c>] [--category <cat>] [--site-url <url>] [--phone <p>] [--address <a>] [--competitors <a,b,c>] [--audit <url|file>] [--out-dir <dir>] [--html <file>] [--json] [--min-score <n>] [--lang en|tr]');
+      process.exit(1);
+    }
+    const plan = generateLocalMapsPlan({
+      name: businessName,
+      city: getFlagValue("--city") || "Istanbul",
+      category: category || "Local Business",
+      siteUrl: siteUrl || "https://example.com",
+      phone: getFlagValue("--phone") || "+90 212 000 00 00",
+      address: getFlagValue("--address") || "Street Address, District",
+      competitors: getFlagValue("--competitors") || "",
+      hours: getFlagValue("--hours") || "Mo-Sa 09:00-19:00",
+      lang,
+    });
+    const auditTarget = getFlagValue("--audit") || "";
+    const localAudit = auditTarget
+      ? await auditLocalSiteSignals(auditTarget, {
+          name: plan.name,
+          city: plan.city,
+          phone: plan.nap.phone,
+          lang,
+        })
+      : null;
+    if (outDir) {
+      const written = writeMapsPack(plan, outDir);
+      console.log(`Maps 90-day pack written (${written.created.length} files) to: ${written.outDir}`);
+      for (const p of written.created) console.log(`  [+] ${p}`);
+    }
+    if (htmlOut) {
+      mkdirSync(dirname(htmlOut), { recursive: true });
+      writeFileSync(htmlOut, renderHtmlMapsReport(plan, lang), "utf8");
+      console.log(`HTML Maps Report written to: ${htmlOut}`);
+    }
+    if (asJson) {
+      console.log(JSON.stringify({ plan, localAudit }, null, 2));
+    } else {
+      console.log(formatMapsPlanMarkdown(plan, lang));
+      if (localAudit) {
+        console.log(`\n=== Local & Maps Site Signal Audit: ${localAudit.target} (${localAudit.score}/100) ===`);
+        for (const f of localAudit.findings) console.log(`  [GAP] ${f}`);
+      }
+    }
+    if (localAudit && minScore !== null && localAudit.score < minScore) process.exit(1);
     process.exit(0);
   }
 

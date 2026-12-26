@@ -71,6 +71,15 @@ export {
   validateSchemaEntities,
 } from "./schema.js";
 
+export {
+  MAPS_PLATFORMS,
+  auditLocalSiteSignals,
+  formatMapsPlanMarkdown,
+  generateLocalMapsPlan,
+  renderHtmlMapsReport,
+  writeMapsPack,
+} from "./maps.js";
+
 export { runCitationCheck } from "./cite.js";
 export { formatSarifReport } from "./sarif.js";
 export { createDashboardServer, startDashboardServer } from "./server.js";

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>geo-check v3.2 — Free SEO, GEO, Blog &amp; Backlink Playground</title>
-<meta name="description" content="Free zero-dependency playground for geo-check v3.2: 7 official specs, 13 MCP tools, 9 skills, crawler, schema validator, llms.txt, JSON-LD, and benchmarks." />
+<title>geo-check v3.3 — Free SEO, GEO, Maps &amp; Backlink Playground</title>
+<meta name="description" content="Free zero-dependency playground for geo-check v3.3: 7 official specs, 14 MCP tools, 9 skills, 7-platform Maps SEO, crawler, schema validator, and benchmarks." />
 <link rel="canonical" href="https://devbrucewayne.github.io/geo-check/" />
-<meta property="og:title" content="geo-check v3.2 — Free SEO, GEO, Blog & Backlink OS" />
+<meta property="og:title" content="geo-check v3.3 — Free SEO, GEO, Maps & Backlink OS" />
 <meta property="og:description" content="Generate AI-native discovery files, 12-article blog plans, 25-directory backlink checklists, and MCP configs right in your browser." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://devbrucewayne.github.io/geo-check/" />
@@ -23,7 +23,7 @@
       "operatingSystem": "macOS, Linux, Windows",
       "url": "https://devbrucewayne.github.io/geo-check/",
       "codeRepository": "https://github.com/DevBruceWayne/geo-check",
-      "description": "Zero-dependency CLI, 13-tool MCP server, full-site crawler, Rich Results schema validator, GitHub Action, local studio, and 9-skill suite grounded in 7 official primary specs.",
+      "description": "Zero-dependency CLI, 14-tool MCP server, 7-platform 90-day Maps SEO engine, full-site crawler, Rich Results schema validator, GitHub Action, and 9-skill suite.",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
       "sameAs": [
         "https://github.com/DevBruceWayne/geo-check",
@@ -69,8 +69,8 @@
 <body>
 <main>
   <div class="eyebrow">
-    <span>GEO-CHECK V3.2 · LIVE PLAYGROUND</span>
-    <span>ZERO DEPENDENCIES · 13 MCP · 9 SKILLS</span>
+    <span>GEO-CHECK V3.3 · LIVE PLAYGROUND</span>
+    <span>ZERO DEPENDENCIES · 14 MCP · 9 SKILLS</span>
   </div>
   <h1>free <em>seo, geo, blog &amp; backlink</em> operating system</h1>
   <p class="lead">Generate production-ready AI discovery files, codebase-first blog architectures, white-hat directory checklists, official primary-source rules, citation prompts, and MCP configs right in your browser.</p>
@@ -86,6 +86,7 @@
     <button class="tab" onclick="showTab('backlinks', this)">3. Backlink Checklist (25)</button>
     <button class="tab" onclick="showTab('prompts', this)">4. Prompts, MCP &amp; Action</button>
     <button class="tab" onclick="showTab('specs', this)">5. Official Specs &amp; Rules</button>
+    <button class="tab" onclick="showTab('maps', this)">6. Local &amp; Maps 90-Day</button>
   </div>
 
   <section id="tab-fix" class="panel">
@@ -143,6 +144,18 @@
     <div id="specs-out"></div>
   </section>
 
+  <section id="tab-maps" class="panel" style="display:none">
+    <div class="fields">
+      <div><label>Business Name</label><input id="m-name" value="Acme Clinic" /></div>
+      <div><label>City / District</label><input id="m-city" value="Istanbul" /></div>
+      <div><label>Category</label><input id="m-cat" value="Dental Clinic" /></div>
+      <div><label>Phone</label><input id="m-phone" value="+90 212 000 00 00" /></div>
+      <div><label>Website URL</label><input id="m-url" value="https://example.com" /></div>
+    </div>
+    <button class="primary" onclick="renderMaps()">Generate 90-Day Maps Playbook</button>
+    <div id="maps-out"></div>
+  </section>
+
   <footer>
     <span>MIT License · Built with zero dependencies</span>
     <span><a href="https://github.com/DevBruceWayne/geo-check">github.com/DevBruceWayne/geo-check</a> · <a href="https://x.com/DevBruceWayne">@DevBruceWayne</a></span>
@@ -181,7 +194,7 @@
   function showTab(id, btn) {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     btn.classList.add('active');
-    ['fix','blog','backlinks','prompts','specs'].forEach(k => {
+    ['fix','blog','backlinks','prompts','specs','maps'].forEach(k => {
       document.getElementById('tab-' + k).style.display = k === id ? 'block' : 'none';
     });
   }
@@ -287,9 +300,45 @@
       codeCard("Install Skills + Export Rules", cli, "scli") +
       codeCard(".cursor/rules/seo-geo-official-specs.mdc", cursorRule, "smcd");
   }
+  function renderMaps() {
+    const name = document.getElementById('m-name').value.trim() || "Acme Clinic";
+    const city = document.getElementById('m-city').value.trim() || "Istanbul";
+    const cat = document.getElementById('m-cat').value.trim() || "Local Business";
+    const phone = document.getElementById('m-phone').value.trim() || "+90 212 000 00 00";
+    let origin = "https://example.com";
+    try { origin = new URL(document.getElementById('m-url').value.trim()).origin; } catch {}
+    const platforms = [
+      ["Google Business Profile (Maps)", "https://business.google.com", "Google Search local pack, Maps & Gemini"],
+      ["Apple Business Connect", "https://businessconnect.apple.com", "Apple Maps, Siri & iOS Spotlight"],
+      ["Bing Places", "https://www.bingplaces.com", "Edge, Copilot & ChatGPT Search local"],
+      ["Yandex Business", "https://yandex.com/business", "Yandex Maps & local search"],
+      ["OpenStreetMap (OSM)", "https://www.openstreetmap.org", "Open geodata for apps & AI agents"],
+      ["Foursquare Places", "https://foursquare.com", "Global location API graph"],
+      ["Waze Places", "https://www.waze.com", "Navigation pin & store visit signals"]
+    ];
+    const rows = platforms.map((p, i) => `<tr><td>${i + 1}</td><td><strong><a href="${p[1]}" target="_blank" rel="noopener">${esc(p[0])}</a></strong></td><td>${esc(p[2])}</td></tr>`).join("");
+    const schema = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "LocalBusiness",
+      name,
+      url: origin + "/",
+      telephone: phone,
+      address: { "@type": "PostalAddress", addressLocality: city },
+      areaServed: city,
+      hasMap: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(name + " " + city)
+    }, null, 2);
+    const prompt = `Use this 90-day Local & Maps SEO playbook to compare "${name}" (${city}, ${cat}, ${origin}) against my top 3 Google/Apple/Yandex Maps competitors. Show the evidence (categories, review velocity, photo cadence, NAP, LocalBusiness schema) and output a week-by-week 90-day plan.`;
+    const cli = `npx github:DevBruceWayne/geo-check maps "${name}" --city "${city}" --category "${cat}" --site-url ${origin} --phone "${phone}" --out-dir ./geo-maps\nnpx github:DevBruceWayne/geo-check maps "${name}" --audit ${origin} --city "${city}"`;
+    document.getElementById('maps-out').innerHTML =
+      `<table><thead><tr><th>#</th><th>Map Ecosystem</th><th>Reach</th></tr></thead><tbody>${rows}</tbody></table>` +
+      codeCard("CLI Command (90-Day Pack + Local Site Audit)", cli, "mcli") +
+      codeCard("LocalBusiness JSON-LD", schema, "mld") +
+      codeCard("Claude / Codex / Grok Competitor Prompt", prompt, "mpr");
+  }
   renderFixes();
   renderBacklinks();
   renderSpecs();
+  renderMaps();
 </script>
 </body>
 </html>
