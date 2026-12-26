@@ -2,6 +2,17 @@
 
 All notable changes to `geo-check` are documented in this file.
 
+## [4.0.0] - 2026-12-26
+### Added
+- **Duplicate-Safe Programmatic SEO Generator (`geo-check pseo`, `src/pseo.js`):** parses JSON and RFC-4180 quoted CSV datasets into unique `city-service`, `comparison`, or `directory` pages (`html` or `mdx`) complete with `@graph` JSON-LD (`WebPage` + `FAQPage` + `BreadcrumbList`), sibling cross-links, pairwise Jaccard duplicate-content guard, thin-content warnings (`< 120` words), `sitemap-pseo.xml`, hub index, and `pseo-report.json`.
+- **Local Studio v2 (`geo-check serve`, `src/server.js`):** expanded from 5 to **9 tabs** (`Live Audit`, `Omni-Presence`, `Full Crawl`, `Schema`, `Maps 90-Day`, `Compare`, `Fix`, `Blog`, `Backlinks`) with `POST /api/presence`, `/api/crawl`, `/api/schema`, `/api/maps`, and `/api/rules`, strictly bound to `127.0.0.1`.
+- **System Self-Check (`geo-check doctor`):** verifies Node.js `>= 18`, zero runtime dependencies, bundled skill suite integrity, 16 registered MCP tools, 7 official specs / 18 traceable rules, and optional BYOK key status (without printing secrets).
+- **16th native MCP tool (`geo_pseo_plan`)** and real-user `spawnSync` CLI end-to-end test suite (`tests/e2e-cli.test.js`).
+
+### Changed
+- Added `"pseo"` and `"doctor"` to the bundled skill CLI allowlist (`src/skills.js`).
+- Hardened and verified full local onboarding, blog, backlink, rules, maps, pSEO, schema, presence, and badge CLI workflows in CI.
+
 ## [3.4.0] - 2026-12-26
 ### Added
 - **Omni-Presence Visibility Matrix (`geo-check presence`, `src/presence.js`):** audits any website, project, or business across **4 visibility layers** — Search Engines (`Google`, `Bing`, `Brave Search`, `Yandex`, `DuckDuckGo`), Maps (`Google Maps`, `Apple Maps`, `Bing Places`, `Yandex Maps`, `OpenStreetMap`, `Foursquare`), Knowledge Graph (`Wikidata`, on-site `JSON-LD / sameAs`), and AI Answer Engines (`ChatGPT Search`, `Perplexity`, `Claude Search`, `Google Gemini`).

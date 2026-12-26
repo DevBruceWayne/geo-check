@@ -86,6 +86,13 @@ export {
   renderHtmlPresenceReport,
 } from "./presence.js";
 
+export {
+  formatPseoMarkdown,
+  generatePseoPages,
+  parsePseoDataset,
+  writePseoPack,
+} from "./pseo.js";
+
 export { runCitationCheck } from "./cite.js";
 export { formatSarifReport } from "./sarif.js";
 export { createDashboardServer, startDashboardServer } from "./server.js";

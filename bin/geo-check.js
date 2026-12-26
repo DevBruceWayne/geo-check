@@ -66,11 +66,17 @@ import {
   formatPresenceMarkdown,
   renderHtmlPresenceReport,
 } from "../src/presence.js";
+import {
+  formatPseoMarkdown,
+  generatePseoPages,
+  writePseoPack,
+} from "../src/pseo.js";
 import { formatSchemaMarkdown, validateSchemaEntities } from "../src/schema.js";
 import { installAgentSkills, listBundledSkills, validateSkillSuite } from "../src/skills.js";
 import { formatSarifReport } from "../src/sarif.js";
 import { startDashboardServer } from "../src/server.js";
 import { EVIDENCE_RULES, OFFICIAL_SPECS, exportAgentRules } from "../src/specs.js";
+import { MCP_TOOLS } from "../src/mcp.js";
 import { VERSION } from "../src/version.js";
 
 const rawArgs = process.argv.slice(2);
@@ -95,6 +101,8 @@ const SUBCOMMANDS = new Set([
   "schema",
   "maps",
   "presence",
+  "pseo",
+  "doctor",
 ]);
 const hasSubcommand = rawArgs.length > 0 && SUBCOMMANDS.has(rawArgs[0]);
 const subcommand = hasSubcommand ? rawArgs[0] : "";
@@ -158,6 +166,11 @@ const VALUE_FLAGS = [
   "--port",
   "--audience",
   "--target",
+  "--template",
+  "--format",
+  "--base-path",
+  "--brand",
+  "--max-similarity",
 ];
 
 function getFlagValue(flag) {
@@ -222,6 +235,12 @@ Subcommands:
   geo-check presence [url] [--name <brand>] [--city <c>] [--category <cat>] [--offline] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]
       Cross-platform Omni-Presence Visibility Matrix across Search (Google, Bing, Brave, Yandex, DDG), Maps (6), Knowledge Graph (Wikidata), and AI Engines (ChatGPT, Perplexity, Claude, Gemini).
 
+  geo-check pseo --file <data.csv|json> [--site-url <url>] [--brand <name>] [--template city-service|comparison|directory] [--format html|mdx] [--base-path </guides>] [--max-similarity <0-1>] [--out-dir <dir>] [--md] [--json] [--lang en|tr]
+      Generate duplicate-safe Programmatic SEO pages with @graph JSON-LD (WebPage + FAQPage + BreadcrumbList), Jaccard similarity guard, thin-content warnings, sitemap-pseo.xml, and hub index.
+
+  geo-check doctor [--json] [--lang en|tr]
+      Verify Node.js runtime, bundled skill suite integrity, MCP tools, official specs, and optional BYOK API keys.
+
   geo-check blog [dir] [--site-url <url>] [--audience <text>] [--write-drafts <outDir>] [--lint] [--cannibalize] [--stale-days <n>] [--autolink] [--apply] [--md] [--json] [--lang en|tr]
       Read the codebase to build a 12-article 4-cluster blog blueprint, scaffold MDX drafts, lint, detect cannibalization, or inject internal links.
 
@@ -265,7 +284,7 @@ Subcommands:
       List, install, or mechanically validate bundled SEO & AI Visibility agent skills.
 
   geo-check mcp
-      Start the zero-dependency native stdio MCP server (15 tools for Claude Desktop, Cursor, Codex, Claude Code).
+      Start the zero-dependency native stdio MCP server (16 tools for Claude Desktop, Cursor, Codex, Claude Code).
 
 Options:
   --version, -v   Print version (${VERSION})
@@ -278,7 +297,9 @@ Config:
 function writeHtml(filePath, reportObj) {
   mkdirSync(dirname(filePath), { recursive: true });
   writeFileSync(filePath, renderHtmlAuditReport(reportObj, lang), "utf8");
-  console.log(lang === "tr" ? `HTML Denetim Raporu yazildi: ${filePath}` : `HTML Audit Report written to: ${filePath}`);
+  if (!asJson) {
+    console.log(lang === "tr" ? `HTML Denetim Raporu yazildi: ${filePath}` : `HTML Audit Report written to: ${filePath}`);
+  }
 }
 
 function printDiffBanner(record) {
@@ -563,7 +584,7 @@ if (subcommand === "mcp") {
     if (htmlOut) {
       mkdirSync(dirname(htmlOut), { recursive: true });
       writeFileSync(htmlOut, renderHtmlCrawlReport(report, lang), "utf8");
-      console.log(`HTML Crawl Report written to: ${htmlOut}`);
+      if (!asJson) console.log(`HTML Crawl Report written to: ${htmlOut}`);
     }
     if (asJson) {
       console.log(JSON.stringify(report, null, 2));
@@ -620,13 +641,15 @@ if (subcommand === "mcp") {
       : null;
     if (outDir) {
       const written = writeMapsPack(plan, outDir);
-      console.log(`Maps 90-day pack written (${written.created.length} files) to: ${written.outDir}`);
-      for (const p of written.created) console.log(`  [+] ${p}`);
+      if (!asJson) {
+        console.log(`Maps 90-day pack written (${written.created.length} files) to: ${written.outDir}`);
+        for (const p of written.created) console.log(`  [+] ${p}`);
+      }
     }
     if (htmlOut) {
       mkdirSync(dirname(htmlOut), { recursive: true });
       writeFileSync(htmlOut, renderHtmlMapsReport(plan, lang), "utf8");
-      console.log(`HTML Maps Report written to: ${htmlOut}`);
+      if (!asJson) console.log(`HTML Maps Report written to: ${htmlOut}`);
     }
     if (asJson) {
       console.log(JSON.stringify({ plan, localAudit }, null, 2));
@@ -659,7 +682,7 @@ if (subcommand === "mcp") {
     if (htmlOut) {
       mkdirSync(dirname(htmlOut), { recursive: true });
       writeFileSync(htmlOut, renderHtmlPresenceReport(report, lang), "utf8");
-      console.log(`HTML Presence Report written to: ${htmlOut}`);
+      if (!asJson) console.log(`HTML Presence Report written to: ${htmlOut}`);
     }
     if (asJson) {
       console.log(JSON.stringify(report, null, 2));
@@ -668,6 +691,99 @@ if (subcommand === "mcp") {
     }
     if (minScore !== null && report.presenceScore < minScore) process.exit(1);
     process.exit(0);
+  }
+
+  if (subcommand === "pseo") {
+    const filePath = getFlagValue("--file") || positionals[0] || "";
+    if (!filePath) {
+      console.error("Usage: geo-check pseo --file <data.csv|json> [--site-url <url>] [--brand <name>] [--template city-service|comparison|directory] [--format html|mdx] [--base-path </guides>] [--max-similarity <0-1>] [--out-dir <dir>] [--md] [--json] [--lang en|tr]");
+      process.exit(1);
+    }
+    const maxSimRaw = getFlagValue("--max-similarity");
+    const plan = generatePseoPages(filePath, {
+      siteUrl: siteUrl || "https://example.com",
+      brand: getFlagValue("--brand") || "",
+      template: getFlagValue("--template") || "city-service",
+      format: getFlagValue("--format") || "html",
+      basePath: getFlagValue("--base-path") || "/guides",
+      maxSimilarity: maxSimRaw ? Number(maxSimRaw) : 0.70,
+      lang,
+    });
+    if (outDir) {
+      const written = writePseoPack(plan, outDir);
+      if (!asJson) {
+        console.log(`pSEO pack written (${written.created.length} files) to: ${written.outDir}`);
+        for (const p of written.created) console.log(`  [+] ${p}`);
+      }
+    }
+    if (asJson) {
+      console.log(
+        JSON.stringify(
+          {
+            ...plan,
+            pages: plan.pages.map(({ content, jsonLd, ...meta }) => meta),
+          },
+          null,
+          2
+        )
+      );
+    } else {
+      console.log(formatPseoMarkdown(plan, lang));
+    }
+    process.exit(0);
+  }
+
+  if (subcommand === "doctor") {
+    const nodeMajor = Number(process.versions.node.split(".")[0]);
+    const skillCheck = validateSkillSuite();
+    const pkgPath = new URL("../package.json", import.meta.url);
+    const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+    const runtimeDeps = Object.keys(pkg.dependencies || {}).length;
+    const byokKeys = [
+      "PERPLEXITY_API_KEY",
+      "OPENAI_API_KEY",
+      "GEMINI_API_KEY",
+      "GOOGLE_CSE_API_KEY",
+      "BRAVE_SEARCH_API_KEY",
+    ].reduce((acc, k) => {
+      acc[k] = Boolean(process.env[k]);
+      return acc;
+    }, {});
+
+    const checks = [
+      { id: "node-version", ok: nodeMajor >= 18, detail: `Node ${process.versions.node} (requires >=18)` },
+      { id: "zero-runtime-deps", ok: runtimeDeps === 0, detail: `${runtimeDeps} runtime dependencies` },
+      { id: "skills-suite", ok: skillCheck.ok, detail: `${skillCheck.checked} skills checked (${skillCheck.errors.length} errors)` },
+      { id: "mcp-tools", ok: MCP_TOOLS.length >= 16, detail: `${MCP_TOOLS.length} native MCP tools registered` },
+      { id: "official-specs", ok: OFFICIAL_SPECS.length === 7 && EVIDENCE_RULES.length >= 18, detail: `${OFFICIAL_SPECS.length} specs / ${EVIDENCE_RULES.length} traceable rules` },
+    ];
+    const ok = checks.every((c) => c.ok);
+    const report = {
+      ok,
+      version: VERSION,
+      cwd: process.cwd(),
+      hasConfig: existsSync(join(process.cwd(), "geo-check.config.json")),
+      checks,
+      byokKeys,
+      errors: skillCheck.errors,
+    };
+
+    if (asJson) {
+      console.log(JSON.stringify(report, null, 2));
+    } else {
+      const tr = lang === "tr";
+      console.log(`\n=== geo-check v${VERSION} ${tr ? "Sistem Kontrolü (doctor)" : "Self-Check (doctor)"} ===`);
+      for (const c of checks) {
+        console.log(`  [${c.ok ? "OK" : "FAIL"}] ${c.id}: ${c.detail}`);
+      }
+      const setKeys = Object.entries(byokKeys).filter(([, v]) => v).map(([k]) => k);
+      console.log(`  [INFO] byok-keys: ${setKeys.length ? setKeys.join(", ") : tr ? "yok (anahtarsız mod aktif)" : "none configured (keyless mode active)"}`);
+      console.log(`  [INFO] config: ${report.hasConfig ? "geo-check.config.json found" : "not present (defaults used)"}`);
+      if (!ok) {
+        for (const err of skillCheck.errors) console.error(`  [ERR] ${err}`);
+      }
+    }
+    process.exit(ok ? 0 : 1);
   }
 
   if (subcommand === "blog") {
@@ -718,8 +834,10 @@ if (subcommand === "mcp") {
     const draftsDir = getFlagValue("--write-drafts");
     if (draftsDir) {
       const written = writeBlogScaffolds(plan, draftsDir, { siteUrl: plan.siteUrl, lang });
-      console.log(`MDX drafts: ${written.created.length} created, ${written.skipped.length} preserved in ${written.outDir}`);
-      for (const p of written.created) console.log(`  [+] ${p}`);
+      if (!asJson) {
+        console.log(`MDX drafts: ${written.created.length} created, ${written.skipped.length} preserved in ${written.outDir}`);
+        for (const p of written.created) console.log(`  [+] ${p}`);
+      }
     }
     if (asJson) {
       console.log(JSON.stringify(plan, null, 2));
@@ -775,8 +893,10 @@ if (subcommand === "mcp") {
     const plan = generateBacklinkArchitecture(targetDir, { siteUrl: siteUrl || "https://example.com", lang });
     if (outDir) {
       const written = writeBacklinkPack(plan, outDir);
-      console.log(`Backlink pack written (${written.created.length} files) to: ${written.outDir}`);
-      for (const p of written.created) console.log(`  [+] ${p}`);
+      if (!asJson) {
+        console.log(`Backlink pack written (${written.created.length} files) to: ${written.outDir}`);
+        for (const p of written.created) console.log(`  [+] ${p}`);
+      }
     }
     if (asJson) {
       console.log(JSON.stringify(plan, null, 2));
@@ -836,11 +956,13 @@ if (subcommand === "mcp") {
     if (htmlOut) {
       mkdirSync(dirname(htmlOut), { recursive: true });
       writeFileSync(htmlOut, renderHtmlBatchReport(batch, lang), "utf8");
-      console.log(
-        lang === "tr"
-          ? `HTML Liderlik Raporu yazildi: ${htmlOut}`
-          : `HTML Leaderboard Report written to: ${htmlOut}`
-      );
+      if (!asJson) {
+        console.log(
+          lang === "tr"
+            ? `HTML Liderlik Raporu yazildi: ${htmlOut}`
+            : `HTML Leaderboard Report written to: ${htmlOut}`
+        );
+      }
     }
 
     if (asJson) {
@@ -906,11 +1028,13 @@ if (subcommand === "mcp") {
     if (htmlOut) {
       mkdirSync(dirname(htmlOut), { recursive: true });
       writeFileSync(htmlOut, renderHtmlCompareReport(comparison, lang), "utf8");
-      console.log(
-        lang === "tr"
-          ? `HTML Karşılaştırma Raporu yazildi: ${htmlOut}`
-          : `HTML Comparison Report written to: ${htmlOut}`
-      );
+      if (!asJson) {
+        console.log(
+          lang === "tr"
+            ? `HTML Karşılaştırma Raporu yazildi: ${htmlOut}`
+            : `HTML Comparison Report written to: ${htmlOut}`
+        );
+      }
     }
 
     if (asJson) {

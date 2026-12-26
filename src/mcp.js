@@ -29,6 +29,7 @@ import {
   checkOmniPresence,
   formatPresenceMarkdown,
 } from "./presence.js";
+import { formatPseoMarkdown, generatePseoPages } from "./pseo.js";
 import { formatSchemaMarkdown, validateSchemaEntities } from "./schema.js";
 import { listBundledSkills } from "./skills.js";
 import { EVIDENCE_RULES, OFFICIAL_SPECS, generateAgentRulesFile } from "./specs.js";
@@ -279,6 +280,37 @@ export const MCP_TOOLS = [
         city: { type: "string", description: "Optional city for map/local checks." },
         category: { type: "string", description: "Optional business or product category." },
         liveExternal: { type: "boolean", description: "Query keyless public APIs (OSM, Wikidata, DuckDuckGo). Default true." },
+        lang: { type: "string", enum: ["en", "tr"], description: "Output language (en or tr)." },
+      },
+    },
+  },
+  {
+    name: "geo_pseo_plan",
+    description:
+      "Generate duplicate-safe Programmatic SEO (pSEO) pages (city-service, comparison, or directory) from JSON/CSV rows with @graph JSON-LD (WebPage + FAQPage + BreadcrumbList), Jaccard similarity duplicate guard, thin-content warnings, sitemap-pseo.xml, and hub index.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        rows: {
+          type: "array",
+          items: { type: "object" },
+          description: "Structured dataset rows (objects).",
+        },
+        file: { type: "string", description: "Optional path to a .json or .csv dataset file." },
+        siteUrl: { type: "string", description: "Canonical site URL (e.g. https://example.com)." },
+        brand: { type: "string", description: "Brand name for titles and publisher schema." },
+        template: {
+          type: "string",
+          enum: ["city-service", "comparison", "directory"],
+          description: "Page template type.",
+        },
+        format: {
+          type: "string",
+          enum: ["html", "mdx"],
+          description: "Output page format.",
+        },
+        basePath: { type: "string", description: "URL base path (default /guides)." },
+        maxSimilarity: { type: "number", description: "Jaccard duplicate threshold (0-1, default 0.70)." },
         lang: { type: "string", enum: ["en", "tr"], description: "Output language (en or tr)." },
       },
     },
@@ -597,6 +629,31 @@ export async function handleMcpMessage(msg, deps = {}) {
             toolText({
               report,
               markdown: formatPresenceMarkdown(report, lang),
+            })
+          );
+        }
+        case "geo_pseo_plan": {
+          const dataset = Array.isArray(input.rows) && input.rows.length > 0 ? input.rows : input.file;
+          if (!dataset) {
+            return jsonRpcError(id, -32602, "Provide 'rows' array or 'file' path.");
+          }
+          const plan = generatePseoPages(dataset, {
+            siteUrl: input.siteUrl || "https://example.com",
+            brand: input.brand || "",
+            template: input.template || "city-service",
+            format: input.format || "html",
+            basePath: input.basePath || "/guides",
+            maxSimilarity: typeof input.maxSimilarity === "number" ? input.maxSimilarity : 0.70,
+            lang,
+          });
+          return jsonRpcResult(
+            id,
+            toolText({
+              plan: {
+                ...plan,
+                pages: plan.pages.map(({ content, ...meta }) => meta),
+              },
+              markdown: formatPseoMarkdown(plan, lang),
             })
           );
         }

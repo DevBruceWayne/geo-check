@@ -217,6 +217,8 @@ const VALID_SUBCOMMANDS = new Set([
   "schema",
   "maps",
   "presence",
+  "pseo",
+  "doctor",
 ]);
 const FORBIDDEN_TERMS = [/\befor\b/i, /\be4less\b/i];
 

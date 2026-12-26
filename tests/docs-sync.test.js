@@ -20,7 +20,7 @@ test("README and Playground HTML match live MCP tool count and specialist skill 
   const minorVersion = VERSION.split(".").slice(0, 2).join(".");
 
   assert.equal(specialistCount, 9);
-  assert.equal(mcpCount, 15);
+  assert.equal(mcpCount, 16);
 
   assert.match(readme, new RegExp(`\\b${mcpCount}-tool stdio MCP server\\b`));
   assert.match(readme, new RegExp(`\\b${specialistCount} specialist agent skills\\b`));
