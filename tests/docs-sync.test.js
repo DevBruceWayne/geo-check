@@ -86,7 +86,7 @@ test("npm packaging metadata, MCP registry manifests, and IDE plugin manifests s
   assert.equal(pkg.name, "@devbrucewayne/geo-check");
   assert.equal(pkg.bin["geo-check"], "bin/geo-check.js");
   assert.equal(pkg.version, VERSION);
-  assert.equal(pkg.mcpName, "io.github.devbrucewayne/geo-check");
+  assert.equal(pkg.mcpName, "io.github.DevBruceWayne/geo-check");
   assert.equal(pkg.publishConfig?.access, "public");
   assert.ok(pkg.repository?.url?.includes("github.com/DevBruceWayne/geo-check"));
   assert.ok(pkg.homepage?.includes("devbrucewayne.github.io/geo-check"));
@@ -99,6 +99,7 @@ test("npm packaging metadata, MCP registry manifests, and IDE plugin manifests s
 
   const serverJson = JSON.parse(readFileSync(join(REPO_ROOT, "server.json"), "utf8"));
   assert.equal(serverJson.name, pkg.mcpName);
+  assert.ok(serverJson.description.length <= 100, `server.json description must be <= 100 chars (got ${serverJson.description.length})`);
   assert.equal(serverJson.version, VERSION);
   assert.equal(serverJson.packages[0].version, VERSION);
   assert.equal(serverJson.packages[0].identifier, pkg.name);

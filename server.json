@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.devbrucewayne/geo-check",
+  "name": "io.github.DevBruceWayne/geo-check",
   "title": "geo-check — SEO, GEO, pSEO, Maps & Omni-Presence OS",
-  "description": "Zero-dependency 16-tool MCP server for SEO, AI search visibility (GEO), duplicate-safe pSEO, Omni-Presence matrix, 7-platform Maps, site crawling, schema validation, blog & backlink planning.",
-  "version": "4.0.2",
+  "description": "Zero-dep 16-tool MCP server for SEO, GEO, pSEO, Omni-Presence, 7-platform Maps, crawl & schema.",
+  "version": "4.0.3",
   "repository": {
     "url": "https://github.com/DevBruceWayne/geo-check",
     "source": "github"
@@ -13,7 +13,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@devbrucewayne/geo-check",
-      "version": "4.0.2",
+      "version": "4.0.3",
       "transport": {
         "type": "stdio"
       },

@@ -10,7 +10,7 @@ startCommand:
       if (config && config.braveSearchApiKey) env.BRAVE_SEARCH_API_KEY = config.braveSearchApiKey;
       return {
         command: "npx",
-        args: ["-y", "github:DevBruceWayne/geo-check", "mcp"],
+        args: ["-y", "@devbrucewayne/geo-check", "mcp"],
         env,
       };
     }

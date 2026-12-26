@@ -2,6 +2,11 @@
 
 All notable changes to `geo-check` are documented in this file.
 
+## [4.0.3] - 2026-12-26
+### Fixed
+- Aligned `package.json` `mcpName` and `server.json` `name` to exact GitHub casing (`io.github.DevBruceWayne/geo-check`) and shortened `server.json` `description` to `95` chars (`<= 100`) to satisfy Official MCP Registry validation.
+- Pointed `.mcp.json`, `smithery.yaml`, and `README.md` MCP config directly to live `@devbrucewayne/geo-check` on npm.
+
 ## [4.0.2] - 2026-12-26
 ### Changed
 - Renamed npm package to scoped **`@devbrucewayne/geo-check`** (avoids npm typosquatting collision with `es-check`) and updated `server.json` (`packages[0].identifier`), docs, and plugin manifests to `4.0.2`.
