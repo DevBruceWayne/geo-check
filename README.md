@@ -1,7 +1,7 @@
 # geo-check
 
 [![CI](https://github.com/DevBruceWayne/geo-check/actions/workflows/ci.yml/badge.svg)](https://github.com/DevBruceWayne/geo-check/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-4.0.0-161514)
+![Version](https://img.shields.io/badge/version-4.0.1-161514)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-0F766E)
 ![MCP Tools](https://img.shields.io/badge/MCP_tools-16-1D4ED8)
 ![Skills](https://img.shields.io/badge/agent_skills-9_+_router-4338CA)
@@ -74,6 +74,8 @@ npx github:DevBruceWayne/geo-check backlinks . --site-url https://example.com --
 ```
 Tools: `geo_audit_url`, `geo_audit_project`, `geo_compare_urls`, `geo_batch_audit`, `geo_generate_fixes` (`static|next|astro|nuxt|sveltekit|wordpress`, `open|search-only`), `geo_ping_indexnow` (`dryRun: true` by default), `geo_list_skills`, `geo_citation_prompts`, `geo_blog_plan`, `geo_backlink_plan`, `geo_official_rules`, `geo_crawl_site`, `geo_validate_schema`, `geo_maps_plan`, `geo_presence_matrix`, **`geo_pseo_plan`**.
 
+**MCP Registries & Manifests:** ships ready-to-publish [`server.json`](server.json) (Official MCP Registry `io.github.devbrucewayne/geo-check`), [`glama.json`](glama.json) (Glama), [`smithery.yaml`](smithery.yaml) (Smithery), plus Claude Code, Cursor, and Gemini CLI plugin manifests.
+
 ## 7 Official Primary Sources (Zero 2018 Folklore)
 Every audit finding (`citedFixes`) and exported agent rule traces directly to:
 1. [Google Search Central](https://developers.google.com/search/docs)
@@ -101,7 +103,7 @@ Every skill is 100% self-contained with its own `references/*.md` (zero `../` cr
 
 ## Reusable GitHub Action
 ```yaml
-- uses: DevBruceWayne/geo-check@v3
+- uses: DevBruceWayne/geo-check@v4
   with:
     mode: batch          # audit | project | compare | batch
     urls: "https://example.com,https://competitor.com"

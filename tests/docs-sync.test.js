@@ -80,3 +80,44 @@ test("playbook and piri runbook include Brave Search independent index submissio
   assert.match(playbook, /https:\/\/search\.brave\.com\/submit-url/);
   assert.match(runbook, /https:\/\/search\.brave\.com\/submit-url/);
 });
+
+test("npm packaging metadata, MCP registry manifests, and IDE plugin manifests stay in sync", () => {
+  const pkg = JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8"));
+  assert.equal(pkg.version, VERSION);
+  assert.equal(pkg.mcpName, "io.github.devbrucewayne/geo-check");
+  assert.equal(pkg.publishConfig?.access, "public");
+  assert.ok(pkg.repository?.url?.includes("github.com/DevBruceWayne/geo-check"));
+  assert.ok(pkg.homepage?.includes("devbrucewayne.github.io/geo-check"));
+  assert.ok(pkg.bugs?.url?.includes("github.com/DevBruceWayne/geo-check/issues"));
+
+  for (const requiredFile of ["server.json", "glama.json", "smithery.yaml"]) {
+    assert.ok(pkg.files.includes(requiredFile), `package.json files missing ${requiredFile}`);
+    assert.equal(existsSync(join(REPO_ROOT, requiredFile)), true, `Missing ${requiredFile}`);
+  }
+
+  const serverJson = JSON.parse(readFileSync(join(REPO_ROOT, "server.json"), "utf8"));
+  assert.equal(serverJson.name, pkg.mcpName);
+  assert.equal(serverJson.version, VERSION);
+  assert.equal(serverJson.packages[0].version, VERSION);
+  assert.equal(serverJson.packages[0].identifier, pkg.name);
+  assert.equal(serverJson.packages[0].packageArguments[0].value, "mcp");
+
+  const glama = JSON.parse(readFileSync(join(REPO_ROOT, "glama.json"), "utf8"));
+  assert.ok(Array.isArray(glama.maintainers) && glama.maintainers.includes("DevBruceWayne"));
+
+  const mcpCountStr = String(MCP_TOOLS.length);
+  const claudePlugin = JSON.parse(readFileSync(join(REPO_ROOT, ".claude-plugin", "plugin.json"), "utf8"));
+  const claudeMarket = JSON.parse(readFileSync(join(REPO_ROOT, ".claude-plugin", "marketplace.json"), "utf8"));
+  const cursorPlugin = JSON.parse(readFileSync(join(REPO_ROOT, ".cursor-plugin", "plugin.json"), "utf8"));
+  const geminiExt = JSON.parse(readFileSync(join(REPO_ROOT, "gemini-extension.json"), "utf8"));
+
+  assert.equal(claudePlugin.version, VERSION);
+  assert.ok(claudePlugin.description.includes(mcpCountStr));
+  assert.equal(claudeMarket.metadata.version, VERSION);
+  assert.equal(claudeMarket.plugins[0].version, VERSION);
+  assert.ok(claudeMarket.plugins[0].description.includes(mcpCountStr));
+  assert.equal(cursorPlugin.version, VERSION);
+  assert.ok(cursorPlugin.description.includes(mcpCountStr));
+  assert.equal(geminiExt.version, VERSION);
+  assert.ok(geminiExt.description.includes(mcpCountStr));
+});

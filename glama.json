@@ -1,0 +1,9 @@
+{
+  "$schema": "https://glama.ai/mcp/schemas/server.json",
+  "maintainers": [
+    "DevBruceWayne"
+  ],
+  "name": "geo-check",
+  "description": "Zero-dependency 16-tool MCP server for SEO, GEO, pSEO, Omni-Presence visibility matrix, 7-platform Maps, crawler, schema validation, blog & backlink planning.",
+  "type": "mcp_server"
+}

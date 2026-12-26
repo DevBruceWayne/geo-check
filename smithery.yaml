@@ -1,0 +1,35 @@
+# Smithery configuration file: https://smithery.ai/docs/build/project-config
+startCommand:
+  type: stdio
+  commandFunction: |
+    (config) => {
+      const env = {};
+      if (config && config.perplexityApiKey) env.PERPLEXITY_API_KEY = config.perplexityApiKey;
+      if (config && config.openaiApiKey) env.OPENAI_API_KEY = config.openaiApiKey;
+      if (config && config.geminiApiKey) env.GEMINI_API_KEY = config.geminiApiKey;
+      if (config && config.braveSearchApiKey) env.BRAVE_SEARCH_API_KEY = config.braveSearchApiKey;
+      return {
+        command: "npx",
+        args: ["-y", "github:DevBruceWayne/geo-check", "mcp"],
+        env,
+      };
+    }
+
+configSchema:
+  type: object
+  properties:
+    perplexityApiKey:
+      type: string
+      description: "Optional BYOK key for live Perplexity citation checks."
+    openaiApiKey:
+      type: string
+      description: "Optional BYOK key for live OpenAI / ChatGPT citation checks."
+    geminiApiKey:
+      type: string
+      description: "Optional BYOK key for live Google Gemini presence checks."
+    braveSearchApiKey:
+      type: string
+      description: "Optional BYOK key for live Brave Search index checks."
+  required: []
+
+exampleConfig: {}

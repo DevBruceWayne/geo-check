@@ -2,6 +2,15 @@
 
 All notable changes to `geo-check` are documented in this file.
 
+## [4.0.1] - 2026-12-26
+### Added
+- **MCP Registry & Directory Manifests:** added `server.json` (Official MCP Registry schema `2025-12-11`, `io.github.devbrucewayne/geo-check`), `glama.json` (Glama ownership & indexing), and `smithery.yaml` (Smithery stdio runner with optional BYOK env keys).
+- **npm Publishing Metadata:** added `mcpName`, `repository`, `homepage`, `bugs`, and `publishConfig.access = "public"` to `package.json`, and included all three registry manifests in `"files"`.
+- **Standalone Tarball Install E2E Test (`tests/pack-e2e.test.js`):** builds a real `npm pack` `.tgz`, installs it offline into a clean temp project, and runs `--version`, `doctor --json`, and the live stdio MCP `tools/list` handshake (`16` tools).
+
+### Changed
+- Synced `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json`, `docs/.well-known/agent-card.json`, `docs/llms.txt`, `docs/llms-full.txt`, and `README.md` (`@v4` Action tag) from stale `3.1.0`/`11` references to **`4.0.1` / `16` MCP tools**.
+
 ## [4.0.0] - 2026-12-26
 ### Added
 - **Duplicate-Safe Programmatic SEO Generator (`geo-check pseo`, `src/pseo.js`):** parses JSON and RFC-4180 quoted CSV datasets into unique `city-service`, `comparison`, or `directory` pages (`html` or `mdx`) complete with `@graph` JSON-LD (`WebPage` + `FAQPage` + `BreadcrumbList`), sibling cross-links, pairwise Jaccard duplicate-content guard, thin-content warnings (`< 120` words), `sitemap-pseo.xml`, hub index, and `pseo-report.json`.
