@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-label="geo-check v4.1 terminal demo">
+  <style>
+    .bg { fill: #18181B; }
+    .bar { fill: #27272A; }
+    .mono { font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; font-size: 14px; }
+    .muted { fill: #A1A1AA; }
+    .white { fill: #F4F4F5; }
+    .teal { fill: #5EEAD4; }
+    .green { fill: #4ADE80; }
+    .amber { fill: #FCD34D; }
+    .l1 { opacity: 0; animation: show 0.2s ease forwards 0.2s; }
+    .l2 { opacity: 0; animation: show 0.2s ease forwards 0.8s; }
+    .l3 { opacity: 0; animation: show 0.2s ease forwards 1.1s; }
+    .l4 { opacity: 0; animation: show 0.2s ease forwards 1.4s; }
+    .l5 { opacity: 0; animation: show 0.2s ease forwards 2.2s; }
+    .l6 { opacity: 0; animation: show 0.2s ease forwards 2.8s; }
+    .l7 { opacity: 0; animation: show 0.2s ease forwards 3.1s; }
+    .l8 { opacity: 0; animation: show 0.2s ease forwards 3.4s; }
+    .l9 { opacity: 0; animation: show 0.2s ease forwards 3.7s; }
+    @keyframes show { to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .l1, .l2, .l3, .l4, .l5, .l6, .l7, .l8, .l9 { opacity: 1; animation: none; }
+    }
+  </style>
+  <rect class="bg" width="920" height="420" rx="12"/>
+  <rect class="bar" width="920" height="38" rx="12"/>
+  <rect class="bar" y="20" width="920" height="18"/>
+  <circle cx="22" cy="19" r="6" fill="#EF4444"/>
+  <circle cx="42" cy="19" r="6" fill="#F59E0B"/>
+  <circle cx="62" cy="19" r="6" fill="#22C55E"/>
+  <text x="460" y="24" text-anchor="middle" class="mono muted" font-size="12">@devbrucewayne/geo-check — zsh</text>
+
+  <g class="mono">
+    <text x="28" y="76" class="l1"><tspan class="teal">$</tspan><tspan class="white"> npx -y @devbrucewayne/geo-check doctor</tspan></text>
+    <text x="28" y="106" class="l2"><tspan class="green">  [OK]</tspan><tspan class="white"> zero-runtime-deps: 0 runtime dependencies</tspan></text>
+    <text x="28" y="132" class="l3"><tspan class="green">  [OK]</tspan><tspan class="white"> skills-suite: 10 skills checked (0 errors)</tspan></text>
+    <text x="28" y="158" class="l4"><tspan class="green">  [OK]</tspan><tspan class="white"> mcp-tools: 16 native MCP tools · 7 official specs</tspan></text>
+
+    <text x="28" y="206" class="l5"><tspan class="teal">$</tspan><tspan class="white"> npx -y @devbrucewayne/geo-check audit https://devbrucewayne.github.io/geo-check/</tspan></text>
+    <text x="28" y="236" class="l6"><tspan class="amber">Score:</tspan><tspan class="green" font-weight="700"> 100/100</tspan><tspan class="muted"> | OAI-SearchBot: 200 | PerplexityBot: 200 | Claude-SearchBot: 200</tspan></text>
+    <text x="28" y="262" class="l7"><tspan class="muted">Categories:</tspan><tspan class="white"> crawlers 20/20 · readability 20/20 · schema 15/15 · technical 20/20</tspan></text>
+    <text x="28" y="288" class="l8"><tspan class="muted">AI-Native :</tspan><tspan class="white"> llms.txt OK · llms-full.txt OK · agent-card.json OK · citability 10/10</tspan></text>
+    <text x="28" y="330" class="l9"><tspan class="green">✓</tspan><tspan class="white"> All core SEO &amp; GEO checks passed — 0 advisory warnings.</tspan></text>
+  </g>
+
+  <line x1="28" y1="368" x2="892" y2="368" stroke="#27272A" stroke-width="1"/>
+  <text x="28" y="396" class="mono muted" font-size="12">npm: @devbrucewayne/geo-check  ·  MCP: io.github.DevBruceWayne/geo-check  ·  MIT</text>
+  <text x="892" y="396" text-anchor="end" class="mono teal" font-size="12">npx skills add DevBruceWayne/geo-check</text>
+</svg>

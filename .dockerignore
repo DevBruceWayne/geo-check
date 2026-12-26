@@ -1,0 +1,13 @@
+.git
+.github
+node_modules
+tests
+docs
+benchmarks
+examples
+workers
+scripts
+*.tgz
+*.html
+*.log
+.DS_Store

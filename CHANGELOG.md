@@ -2,6 +2,14 @@
 
 All notable changes to `geo-check` are documented in this file.
 
+## [4.1.0] - 2026-12-26
+### Added
+- **Glama `A/A/A` Container Support (`Dockerfile`, `.dockerignore`):** minimal non-root `node:22-alpine` image running `node /app/bin/geo-check.js mcp` for Glama automated builds & live MCP Inspector.
+- **Zero-Cost Cloudflare Worker Live Audit API (`workers/live-audit/`):** SSRF-guarded edge API (`/api/health`, `/api/audit?url=`, `/api/badge?url=`) with CORS & 5-min caching + unit tests (`tests/worker.test.js`).
+- **Animated Terminal Demo SVG (`docs/demo-terminal.svg`):** lightweight CSS-animated terminal walkthrough embedded directly in `README.md`.
+- **Top-100 AI, Dev & SaaS Weekly Benchmark (`benchmarks/sites.txt`, `scripts/build-benchmarks.js`, `.github/workflows/benchmark.yml`):** expanded from 18 to **100 live domains** with automated Monday `06:00 UTC` refreshes.
+- **Playground Tab 0 (`Live URL Scorer`):** interactive live domain scorer + dynamic SVG badge snippet in `docs/index.html`.
+
 ## [4.0.3] - 2026-12-26
 ### Fixed
 - Aligned `package.json` `mcpName` and `server.json` `name` to exact GitHub casing (`io.github.DevBruceWayne/geo-check`) and shortened `server.json` `description` to `95` chars (`<= 100`) to satisfy Official MCP Registry validation.

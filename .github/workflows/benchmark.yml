@@ -1,0 +1,30 @@
+name: Weekly Top-100 GEO Benchmark
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run live 100-site benchmark
+        run: node ./scripts/build-benchmarks.js
+      - name: Commit updated benchmark artifacts
+        run: |
+          if git diff --quiet benchmarks/latest.json BENCHMARKS.md docs/benchmarks.html; then
+            echo "No benchmark changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add benchmarks/latest.json BENCHMARKS.md docs/benchmarks.html
+          git commit -m "chore(benchmarks): weekly live Top-100 GEO leaderboard update"
+          git push

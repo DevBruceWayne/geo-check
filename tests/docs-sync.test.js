@@ -68,7 +68,21 @@ test("CLI help and 18-site benchmark artifacts stay in sync", () => {
     .filter((l) => l && !l.startsWith("#"));
   const dataset = JSON.parse(readFileSync(jsonPath, "utf8"));
   assert.equal(dataset.results.length, expectedSites.length);
-  assert.equal(expectedSites.length, 18);
+  assert.equal(expectedSites.length, 100);
+});
+
+test("v4.1 growth artifacts exist (Dockerfile, demo SVG, Worker API, weekly benchmark CI)", () => {
+  for (const rel of [
+    "Dockerfile",
+    ".dockerignore",
+    "docs/demo-terminal.svg",
+    "workers/live-audit/worker.js",
+    "workers/live-audit/wrangler.toml",
+    "scripts/build-benchmarks.js",
+    ".github/workflows/benchmark.yml",
+  ]) {
+    assert.equal(existsSync(join(REPO_ROOT, rel)), true, `Missing v4.1 artifact: ${rel}`);
+  }
 });
 
 test("playbook and piri runbook include Brave Search independent index submission", () => {

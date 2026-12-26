@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>geo-check v4.0 — Free SEO, GEO, pSEO &amp; Omni-Presence Playground</title>
-<meta name="description" content="Free zero-dependency playground for geo-check v4.0: pSEO generator, Omni-Presence matrix, 16 MCP tools, 9 skills, 7-platform Maps SEO, crawler, and schema." />
+<title>geo-check v4.1 — Free SEO, GEO, Live Scorer &amp; Omni-Presence Playground</title>
+<meta name="description" content="Free zero-dependency playground for geo-check v4.1: live URL scorer, pSEO generator, Omni-Presence matrix, 16 MCP tools, 9 skills, Maps SEO, and benchmarks." />
 <link rel="canonical" href="https://devbrucewayne.github.io/geo-check/" />
-<meta property="og:title" content="geo-check v4.0 — Free SEO, GEO, pSEO & Omni-Presence OS" />
+<meta property="og:title" content="geo-check v4.1 — Free SEO, GEO, Live Scorer & Omni-Presence OS" />
 <meta property="og:description" content="Generate AI-native discovery files, 12-article blog plans, 25-directory backlink checklists, and MCP configs right in your browser." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://devbrucewayne.github.io/geo-check/" />
@@ -69,7 +69,7 @@
 <body>
 <main>
   <div class="eyebrow">
-    <span>GEO-CHECK V4.0 · LIVE PLAYGROUND</span>
+    <span>GEO-CHECK V4.1 · LIVE PLAYGROUND</span>
     <span>ZERO DEPENDENCIES · 16 MCP · 9 SKILLS</span>
   </div>
   <h1>free <em>seo, geo, blog &amp; backlink</em> operating system</h1>
@@ -77,11 +77,12 @@
   <div class="cta-bar">
     <span class="cmd">npx skills add DevBruceWayne/geo-check</span>
     <a class="btn-link" href="https://github.com/DevBruceWayne/geo-check" target="_blank" rel="noopener">GitHub Repo &rarr;</a>
-    <a class="btn-link" style="background:#0F766E;" href="./benchmarks.html">2026 Benchmarks (18 Sites) &rarr;</a>
+    <a class="btn-link" style="background:#0F766E;" href="./benchmarks.html">2026 Benchmarks (100 Sites) &rarr;</a>
   </div>
 
   <div class="tabs">
-    <button class="tab active" onclick="showTab('fix', this)">1. Fix &amp; Discovery Generator</button>
+    <button class="tab active" onclick="showTab('live', this)">0. Live URL Scorer</button>
+    <button class="tab" onclick="showTab('fix', this)">1. Fix &amp; Discovery Generator</button>
     <button class="tab" onclick="showTab('blog', this)">2. Blog &amp; Content Blueprint</button>
     <button class="tab" onclick="showTab('backlinks', this)">3. Backlink Checklist (25)</button>
     <button class="tab" onclick="showTab('prompts', this)">4. Prompts, MCP &amp; Action</button>
@@ -90,7 +91,16 @@
     <button class="tab" onclick="showTab('presence', this)">7. Omni-Presence Matrix</button>
   </div>
 
-  <section id="tab-fix" class="panel">
+  <section id="tab-live" class="panel">
+    <div class="fields">
+      <div><label>Target Website URL</label><input id="l-url" value="https://devbrucewayne.github.io/geo-check/" placeholder="https://example.com" /></div>
+      <div><label>Live Audit Worker URL (optional, free Cloudflare)</label><input id="l-api" placeholder="https://geo-check-live-audit.<sub >.workers.dev" /></div>
+    </div>
+    <button class="primary" onclick="runLiveScore()">Score Domain &amp; Get Badge</button>
+    <div id="live-out" style="margin-top:14px;"></div>
+  </section>
+
+  <section id="tab-fix" class="panel" style="display:none">
     <div class="fields">
       <div><label>Website URL</label><input id="f-url" value="https://example.com" /></div>
       <div><label>Brand / Product Name</label><input id="f-brand" value="Acme App" /></div>
@@ -205,10 +215,41 @@
   function showTab(id, btn) {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     btn.classList.add('active');
-    ['fix','blog','backlinks','prompts','specs','maps','presence'].forEach(k => {
+    ['live','fix','blog','backlinks','prompts','specs','maps','presence'].forEach(k => {
       document.getElementById('tab-' + k).style.display = k === id ? 'block' : 'none';
     });
   }
+  async function runLiveScore() {
+    const target = document.getElementById('l-url').value.trim();
+    const apiBase = document.getElementById('l-api').value.trim().replace(/\/+$/, '');
+    if (apiBase) localStorage.setItem('geo-check-worker-url', apiBase);
+    const cli = `npx -y @devbrucewayne/geo-check audit ${target} --html ./geo-report.html`;
+    if (!apiBase) {
+      document.getElementById('live-out').innerHTML =
+        codeCard("Instant Local Audit (Zero Deps)", cli, "lcli") +
+        codeCard("Deploy Free Live Worker (100k req/day)", "git clone https://github.com/DevBruceWayne/geo-check\ncd geo-check/workers/live-audit\nnpx wrangler login && npx wrangler deploy", "lwkr");
+      return;
+    }
+    document.getElementById('live-out').innerHTML = '<div class="chk-meta">Auditing ' + esc(target) + '...</div>';
+    try {
+      const res = await fetch(apiBase + '/api/audit?url=' + encodeURIComponent(target));
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Audit failed');
+      const badgeMd = `![GEO Score](${apiBase}/api/badge?url=${encodeURIComponent(target)})`;
+      const rows = Object.entries(data.categories || {}).map(([k, v]) => `<tr><td><code>${esc(k)}</code></td><td><strong>${v.score}/${v.max}</strong></td></tr>`).join('');
+      const fixes = (data.fixes || []).map(f => `<li>${esc(f)}</li>`).join('') || '<li>All checks passed!</li>';
+      document.getElementById('live-out').innerHTML =
+        `<table><thead><tr><th>Score: ${data.score}/100</th><th>${esc(data.url)}</th></tr></thead><tbody>${rows}</tbody></table>` +
+        `<ul style="margin:12px 0 0 18px;font-size:13.5px;">${fixes}</ul>` +
+        codeCard("Shareable Live Badge (Markdown)", badgeMd, "lbdg") +
+        codeCard("Full CLI Report", cli, "lcli2");
+    } catch (err) {
+      document.getElementById('live-out').innerHTML = codeCard("Worker Error — Run Locally Instead", String(err) + "\n\n" + cli, "lerr");
+    }
+  }
+  const savedWorker = localStorage.getItem('geo-check-worker-url');
+  if (savedWorker && document.getElementById('l-api')) document.getElementById('l-api').value = savedWorker;
+  runLiveScore();
   function codeCard(name, body, idx) {
     return '<div class="out-card"><div class="out-bar"><span>' + esc(name) +
       '</span><button class="copy" onclick="copyEl(\'code-' + idx + '\')">Copy</button></div><pre id="code-' + idx + '">' + esc(body) + '</pre></div>';
