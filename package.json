@@ -1,6 +1,6 @@
 {
-  "name": "geo-check",
-  "version": "4.0.1",
+  "name": "@devbrucewayne/geo-check",
+  "version": "4.0.2",
   "mcpName": "io.github.devbrucewayne/geo-check",
   "description": "Zero-dependency SEO, GEO, pSEO, Omni-Presence Matrix, 7-Platform Maps, Crawler, Schema, Blog & Backlink OS — CLI, 16-tool MCP server, Local Studio v2, GitHub Action, and 9 specialist agent skills.",
   "repository": {
@@ -20,7 +20,7 @@
     ".": "./src/index.js"
   },
   "bin": {
-    "geo-check": "./bin/geo-check.js"
+    "geo-check": "bin/geo-check.js"
   },
   "files": [
     "bin/",

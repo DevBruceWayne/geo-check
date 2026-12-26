@@ -1,4 +1,4 @@
-# geo-check v4.0.1 — Full Reference
+# geo-check v4.0.2 — Full Reference
 
 > Zero-dependency Full-Stack SEO, GEO, pSEO, Omni-Presence, Maps, Blog & Backlink Operating System for Google Search, ChatGPT Search, Perplexity, Claude Search, and Edge Copilot.
 
@@ -7,7 +7,7 @@
 - Runtime Dependencies: 0 (`node >= 18`)
 - Playground: https://devbrucewayne.github.io/geo-check/
 - Repository: https://github.com/DevBruceWayne/geo-check
-- Latest Release: https://github.com/DevBruceWayne/geo-check/releases/tag/v4.0.1
+- Latest Release: https://github.com/DevBruceWayne/geo-check/releases/tag/v4.0.2
 
 ## Quick Install
 ```bash

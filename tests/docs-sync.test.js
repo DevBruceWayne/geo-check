@@ -83,6 +83,8 @@ test("playbook and piri runbook include Brave Search independent index submissio
 
 test("npm packaging metadata, MCP registry manifests, and IDE plugin manifests stay in sync", () => {
   const pkg = JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8"));
+  assert.equal(pkg.name, "@devbrucewayne/geo-check");
+  assert.equal(pkg.bin["geo-check"], "bin/geo-check.js");
   assert.equal(pkg.version, VERSION);
   assert.equal(pkg.mcpName, "io.github.devbrucewayne/geo-check");
   assert.equal(pkg.publishConfig?.access, "public");

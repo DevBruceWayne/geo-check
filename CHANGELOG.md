@@ -2,6 +2,11 @@
 
 All notable changes to `geo-check` are documented in this file.
 
+## [4.0.2] - 2026-12-26
+### Changed
+- Renamed npm package to scoped **`@devbrucewayne/geo-check`** (avoids npm typosquatting collision with `es-check`) and updated `server.json` (`packages[0].identifier`), docs, and plugin manifests to `4.0.2`.
+- Cleaned `package.json` `bin["geo-check"]` to `"bin/geo-check.js"` so `npm publish` emits zero auto-correction warnings.
+
 ## [4.0.1] - 2026-12-26
 ### Added
 - **MCP Registry & Directory Manifests:** added `server.json` (Official MCP Registry schema `2025-12-11`, `io.github.devbrucewayne/geo-check`), `glama.json` (Glama ownership & indexing), and `smithery.yaml` (Smithery stdio runner with optional BYOK env keys).

@@ -1,7 +1,7 @@
 # geo-check
 
 [![CI](https://github.com/DevBruceWayne/geo-check/actions/workflows/ci.yml/badge.svg)](https://github.com/DevBruceWayne/geo-check/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-4.0.1-161514)
+![Version](https://img.shields.io/badge/version-4.0.2-161514)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-0F766E)
 ![MCP Tools](https://img.shields.io/badge/MCP_tools-16-1D4ED8)
 ![Skills](https://img.shields.io/badge/agent_skills-9_+_router-4338CA)
@@ -17,6 +17,9 @@ Zero-dependency **Full-Stack SEO, GEO, pSEO, Omni-Presence Matrix, 7-Platform Ma
 ```bash
 # Install all 9 specialist skills + router directly via skills CLI (keyless, zero deps)
 npx skills add DevBruceWayne/geo-check
+
+# Run directly from npm (scoped package)
+npx @devbrucewayne/geo-check doctor
 
 # Export official primary-source rules into .claude/rules/, .cursor/rules/ & AGENTS guide
 npx github:DevBruceWayne/geo-check rules export . --target all
