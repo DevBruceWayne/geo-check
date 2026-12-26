@@ -171,6 +171,7 @@ const VALUE_FLAGS = [
   "--base-path",
   "--brand",
   "--max-similarity",
+  "--type",
 ];
 
 function getFlagValue(flag) {
@@ -327,9 +328,12 @@ function printProjectResult(projList) {
   for (const item of projList) {
     const wm = item.webmaster || {};
     const wmList = ["bing", "yandex", "google", "indexNow"].filter((k) => wm[k]);
-    console.log(`\n=== Project SEO & GEO Audit: ${item.name} (${item.stack}) ===`);
+    const roleLabel = item.appRole && item.appRole !== "public-web" ? ` [${item.appRole}]` : "";
+    const scoreText =
+      typeof item.score === "number" ? `${item.score}/100` : `N/A (${item.appRole || "non-public"})`;
+    console.log(`\n=== Project SEO & GEO Audit: ${item.name} (${item.stack})${roleLabel} ===`);
     console.log(
-      `Score: ${item.score}/100 | robots: ${item.robotsFile ? "OK" : "MISSING"} | sitemap: ${
+      `Score: ${scoreText} | robots: ${item.robotsFile ? "OK" : "MISSING"} | sitemap: ${
         item.sitemapFile ? "OK" : "MISSING"
       } | llms.txt: ${item.llmsFile ? "OK" : "MISSING"} | llms-full: ${
         item.llmsFullFile ? "OK" : "MISSING"
@@ -614,16 +618,30 @@ if (subcommand === "mcp") {
   }
 
   if (subcommand === "maps") {
-    const businessName = positionals[0] || "";
+    const rawPos = positionals[0] || "";
+    const isPosUrl = /^https?:\/\//i.test(rawPos);
+    const effectiveSiteUrl = siteUrl || (isPosUrl ? rawPos : "https://example.com");
+    let businessName = getFlagValue("--name") || "";
     if (!businessName) {
-      console.error('Usage: geo-check maps "<businessName>" [--city <c>] [--category <cat>] [--site-url <url>] [--phone <p>] [--address <a>] [--competitors <a,b,c>] [--audit <url|file>] [--out-dir <dir>] [--html <file>] [--json] [--min-score <n>] [--lang en|tr]');
+      if (isPosUrl) {
+        try {
+          businessName = new URL(rawPos).hostname.replace(/^www\./, "");
+        } catch {
+          businessName = rawPos;
+        }
+      } else {
+        businessName = rawPos;
+      }
+    }
+    if (!businessName) {
+      console.error('Usage: geo-check maps "<businessName|url>" [--name <name>] [--city <c>] [--category <cat>] [--site-url <url>] [--phone <p>] [--address <a>] [--competitors <a,b,c>] [--audit <url|file>] [--out-dir <dir>] [--html <file>] [--json] [--min-score <n>] [--lang en|tr]');
       process.exit(1);
     }
     const plan = generateLocalMapsPlan({
       name: businessName,
       city: getFlagValue("--city") || "Istanbul",
       category: category || "Local Business",
-      siteUrl: siteUrl || "https://example.com",
+      siteUrl: effectiveSiteUrl,
       phone: getFlagValue("--phone") || "+90 212 000 00 00",
       address: getFlagValue("--address") || "Street Address, District",
       competitors: getFlagValue("--competitors") || "",
@@ -667,8 +685,9 @@ if (subcommand === "mcp") {
   if (subcommand === "presence") {
     const rawTarget = positionals[0] || siteUrl || "";
     const targetName = getFlagValue("--name") || "";
+    const entityType = getFlagValue("--type") || "auto";
     if (!rawTarget && !targetName) {
-      console.error("Usage: geo-check presence [url] [--name <brand>] [--city <c>] [--category <cat>] [--offline] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]");
+      console.error("Usage: geo-check presence [url] [--name <brand>] [--city <c>] [--category <cat>] [--type auto|saas|local|oss] [--offline] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]");
       process.exit(1);
     }
     const report = await checkOmniPresence({
@@ -676,6 +695,7 @@ if (subcommand === "mcp") {
       name: targetName,
       city: getFlagValue("--city") || "",
       category: category || "",
+      type: entityType,
       liveExternal: !offline,
       lang,
     });
@@ -1110,7 +1130,12 @@ if (subcommand === "mcp") {
     writeHtml(reportPath, primary);
 
     printProjectResult(projList);
-    if (minScore !== null && projList.some((item) => item.score < minScore)) process.exit(1);
+    if (
+      minScore !== null &&
+      projList.filter((item) => item.seoApplicable !== false && typeof item.score === "number").some((item) => item.score < minScore)
+    ) {
+      process.exit(1);
+    }
     process.exit(0);
   }
 
@@ -1173,12 +1198,22 @@ if (subcommand === "mcp") {
 
     if (asSarif) {
       console.log(JSON.stringify(formatSarifReport(primary), null, 2));
-      if (minScore !== null && projList.some((item) => item.score < minScore)) process.exit(1);
+      if (
+        minScore !== null &&
+        projList.filter((item) => item.seoApplicable !== false && typeof item.score === "number").some((item) => item.score < minScore)
+      ) {
+        process.exit(1);
+      }
       process.exit(0);
     }
 
     printProjectResult(projList);
-    if (minScore !== null && projList.some((item) => item.score < minScore)) process.exit(1);
+    if (
+      minScore !== null &&
+      projList.filter((item) => item.seoApplicable !== false && typeof item.score === "number").some((item) => item.score < minScore)
+    ) {
+      process.exit(1);
+    }
     process.exit(0);
   }
 

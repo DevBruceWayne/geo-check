@@ -112,10 +112,18 @@ export function detectPlatform(html, headers = {}) {
   const powered = (headers["x-powered-by"] || "").toLowerCase();
 
   if (server.includes("cloudflare") || headers["cf-ray"]) detected.push("Cloudflare");
-  if (html.includes("__NEXT_DATA__") || powered.includes("next.js")) detected.push("Next.js");
+  if (
+    html.includes("__NEXT_DATA__") ||
+    html.includes("/_next/static/") ||
+    html.includes("/_next/image") ||
+    html.includes("__next_f.push") ||
+    powered.includes("next.js")
+  ) {
+    detected.push("Next.js");
+  }
   if (html.includes("wp-content/") || html.includes("wp-includes/")) detected.push("WordPress");
   if (html.includes("cdn.shopify.com") || headers["x-shopify-stage"]) detected.push("Shopify");
-  if (/<div[^>]+id=["'](root|app)["'][^>]*><\/div>/i.test(html) && !html.includes("__NEXT_DATA__")) {
+  if (/<div[^>]+id=["'](root|app)["'][^>]*><\/div>/i.test(html) && !detected.includes("Next.js")) {
     detected.push("Client-Side SPA");
   }
   if (detected.length === 0) detected.push("Static / Custom HTML");
@@ -138,10 +146,16 @@ function collectJsonLd(node, types, flags) {
   }
 
   if (node.sameAs) {
-    if (Array.isArray(node.sameAs) && node.sameAs.some((u) => typeof u === "string" && u.trim())) {
-      flags.hasSameAs = true;
+    if (Array.isArray(node.sameAs)) {
+      for (const u of node.sameAs) {
+        if (typeof u === "string" && u.trim()) {
+          flags.hasSameAs = true;
+          if (flags.sameAs) flags.sameAs.add(u.trim());
+        }
+      }
     } else if (typeof node.sameAs === "string" && node.sameAs.trim()) {
       flags.hasSameAs = true;
+      if (flags.sameAs) flags.sameAs.add(node.sameAs.trim());
     }
   }
 
@@ -187,10 +201,30 @@ export function analyzeHtml(html) {
   const listOrTableCount = (html.match(/<(ul|ol|table)\b/gi) || []).length;
 
   const imgTags = [...html.matchAll(/<img\b[^>]*>/gi)].map((m) => m[0]);
-  const imgsWithAlt = imgTags.filter((tag) => /\balt=["'][^"']+["']/i.test(tag)).length;
+  let imgsWithAlt = 0;
+  let decorativeImgs = 0;
+  let missingAltImgs = 0;
+  for (const tag of imgTags) {
+    const altMatch = tag.match(/\balt=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+    const hasAriaHidden = /\baria-hidden=["']true["']/i.test(tag);
+    const hasDecorativeRole = /\brole=["'](?:presentation|none)["']/i.test(tag);
+    if (altMatch) {
+      const val = (altMatch[1] ?? altMatch[2] ?? altMatch[3] ?? "").trim();
+      if (val.length > 0) {
+        imgsWithAlt += 1;
+      } else {
+        decorativeImgs += 1;
+      }
+    } else if (hasAriaHidden || hasDecorativeRole) {
+      decorativeImgs += 1;
+    } else {
+      missingAltImgs += 1;
+    }
+  }
+  const meaningfulImgCount = Math.max(0, imgTags.length - decorativeImgs);
 
   const jsonLdBlocks = [];
-  const flags = { hasSameAs: false, hasAuthor: false, hasDates: false };
+  const flags = { hasSameAs: false, sameAs: new Set(), hasAuthor: false, hasDates: false };
   for (const m of html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
     try {
       const parsed = JSON.parse(m[1].trim());
@@ -231,6 +265,9 @@ export function analyzeHtml(html) {
     listOrTableCount,
     imgCount: imgTags.length,
     imgsWithAlt,
+    decorativeImgs,
+    missingAltImgs,
+    meaningfulImgCount,
     wordCount,
     statMentions,
     hasAuthor,
@@ -238,6 +275,7 @@ export function analyzeHtml(html) {
     ssrReadable: wordCount >= 40 && (Boolean(title) || h1Matches.length > 0),
     jsonLdTypes: jsonLdBlocks,
     hasSameAs: flags.hasSameAs,
+    sameAs: [...flags.sameAs],
   };
 }
 
@@ -470,8 +508,11 @@ export function scoreAudit(report, lang = "en") {
         : "Add question headings (h2/h3 ?) or structured lists/tables to improve AI citability."
     );
   }
-  const imgCount = report.html?.imgCount || 0;
-  const imgRatio = imgCount === 0 ? 1 : (report.html?.imgsWithAlt || 0) / imgCount;
+  const denom =
+    typeof report.html?.meaningfulImgCount === "number"
+      ? report.html.meaningfulImgCount
+      : (report.html?.imgCount || 0);
+  const imgRatio = denom === 0 ? 1 : Math.min(1, (report.html?.imgsWithAlt || 0) / denom);
   if (imgRatio >= 0.8) {
     citabilityPts += 5;
   } else {

@@ -117,6 +117,7 @@ export async function checkOmniPresence({
   name = "",
   city = "",
   category = "",
+  type = "auto",
   fetchImpl = fetch,
   auditImpl = auditSite,
   env = process.env,
@@ -148,12 +149,32 @@ export async function checkOmniPresence({
     }
   }
 
+  const requestedType = String(type || "auto").trim().toLowerCase();
+  const rawJsonLdTypes = Array.isArray(siteAudit?.html?.jsonLdTypes) ? siteAudit.html.jsonLdTypes : [];
+  const rawSameAs = Array.isArray(siteAudit?.html?.sameAs) ? siteAudit.html.sameAs : [];
+  const hasLocalSchemaFlag = Boolean(localAudit?.signals?.localBusinessSchema?.ok);
+  const hasCity = Boolean(String(city || "").trim());
+
+  let entityType = "local";
+  if (["saas", "local", "oss"].includes(requestedType)) {
+    entityType = requestedType;
+  } else if (hasCity || hasLocalSchemaFlag) {
+    entityType = "local";
+  } else if (rawSameAs.some((u) => /github\.com|npmjs\.com/i.test(String(u))) && !rawJsonLdTypes.includes("LocalBusiness")) {
+    entityType = "oss";
+  } else if (
+    rawJsonLdTypes.some((t) => /^(SoftwareApplication|WebApplication|MobileApplication|APIReference)$/i.test(String(t))) ||
+    rawSameAs.some((u) => /apps\.apple\.com|play\.google\.com/i.test(String(u)))
+  ) {
+    entityType = "saas";
+  }
+
   // Layer 2: Keyless public API checks (OSM Nominatim, Wikidata, DuckDuckGo Instant Answer)
   let osmResult = { checked: false, skippedNonLocal: false, found: false, match: null };
   let wikidataResult = { checked: false, found: false, match: null };
   let ddgResult = { checked: false, found: false, match: null };
 
-  const shouldCheckOsm = Boolean(String(city || "").trim() || localAudit?.signals?.localBusinessSchema?.ok);
+  const shouldCheckOsm = entityType === "local" && Boolean(hasCity || hasLocalSchemaFlag);
   if (liveExternal && brand) {
     const qOsm = encodeURIComponent([brand, city].filter(Boolean).join(" "));
     const qWiki = encodeURIComponent(brand);
@@ -334,72 +355,147 @@ export async function checkOmniPresence({
   const hasLocalSchema = Boolean(localAudit?.signals?.localBusinessSchema?.ok);
   const sameAsList = Array.isArray(siteAudit?.html?.sameAs) ? siteAudit.html.sameAs.join(" ").toLowerCase() : "";
 
-  const maps = [
+  const maps =
+    entityType !== "local"
+      ? [
+          { id: "google-maps", name: "Google Maps" },
+          { id: "apple-maps", name: "Apple Maps" },
+          { id: "bing-places", name: "Bing Places" },
+          { id: "yandex-maps", name: "Yandex Maps" },
+          { id: "openstreetmap", name: "OpenStreetMap" },
+          { id: "foursquare", name: "Foursquare Places" },
+        ].map((m) => ({
+          ...m,
+          status: "SKIPPED_NON_LOCAL",
+          evidence: "not-applicable",
+          detail: tr
+            ? "Dijital urun (SaaS/OSS) — fiziksel harita kaydi zorunlu degil (yerel denetim icin --type local)."
+            : "Digital/online product — physical map listings not required (pass --type local to audit storefronts).",
+          verifyUrl: "",
+          actionUrl: "",
+        }))
+      : [
+          {
+            id: "google-maps",
+            name: "Google Maps",
+            status: hasSiteMap || hasLocalSchema ? "LINKED_ON_SITE" : "MISSING_SIGNAL",
+            evidence: "site-signal",
+            detail: hasSiteMap ? "hasMap / Google Maps link detected" : hasLocalSchema ? "LocalBusiness schema found (add hasMap)" : "No LocalBusiness/hasMap signal on site",
+            verifyUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([brand, city].filter(Boolean).join(" "))}`,
+            actionUrl: "https://business.google.com",
+          },
+          {
+            id: "apple-maps",
+            name: "Apple Maps",
+            status: /maps\.apple\.com/.test(sameAsList) ? "LINKED_ON_SITE" : "MISSING_SIGNAL",
+            evidence: "site-signal",
+            detail: /maps\.apple\.com/.test(sameAsList) ? "Apple Maps linked in sameAs" : "Claim via Apple Business Connect",
+            verifyUrl: `https://maps.apple.com/?q=${encodeURIComponent([brand, city].filter(Boolean).join(" "))}`,
+            actionUrl: "https://businessconnect.apple.com",
+          },
+          {
+            id: "bing-places",
+            name: "Bing Places",
+            status: hasLocalSchema ? "READY" : "MISSING_SIGNAL",
+            evidence: "site-signal",
+            detail: hasLocalSchema ? "Ready to import from Google Business Profile" : "Add LocalBusiness schema & import from GBP",
+            verifyUrl: `https://www.bing.com/maps?q=${encodeURIComponent([brand, city].filter(Boolean).join(" "))}`,
+            actionUrl: "https://www.bingplaces.com",
+          },
+          {
+            id: "yandex-maps",
+            name: "Yandex Maps",
+            status: /yandex\.[a-z.]+\/maps/.test(sameAsList) ? "LINKED_ON_SITE" : "MISSING_SIGNAL",
+            evidence: "site-signal",
+            detail: /yandex\.[a-z.]+\/maps/.test(sameAsList) ? "Yandex Maps linked in sameAs" : "Register business on Yandex Business",
+            verifyUrl: `https://yandex.com/maps/?text=${encodeURIComponent([brand, city].filter(Boolean).join(" "))}`,
+            actionUrl: "https://yandex.com/business",
+          },
+          {
+            id: "openstreetmap",
+            name: "OpenStreetMap",
+            status: osmResult.checked
+              ? osmResult.found
+                ? "PRESENT"
+                : "ABSENT"
+              : osmResult.skippedNonLocal
+                ? "SKIPPED_NON_LOCAL"
+                : "UNKNOWN",
+            evidence: osmResult.checked ? "public-api" : osmResult.skippedNonLocal ? "not-applicable" : "manual-check",
+            detail: osmResult.checked
+              ? osmResult.found
+                ? `Found: ${osmResult.match.displayName}`
+                : "No strict brand+city Nominatim OSM match found"
+              : osmResult.skippedNonLocal
+                ? "Pass --city <city> to verify physical location on OpenStreetMap"
+                : "Offline mode — OSM check skipped",
+            verifyUrl: `https://www.openstreetmap.org/search?query=${encodeURIComponent([brand, city].filter(Boolean).join(" "))}`,
+            actionUrl: "https://www.openstreetmap.org",
+          },
+          {
+            id: "foursquare",
+            name: "Foursquare Places",
+            status: /foursquare\.com/.test(sameAsList) ? "LINKED_ON_SITE" : "MISSING_SIGNAL",
+            evidence: "site-signal",
+            detail: /foursquare\.com/.test(sameAsList) ? "Foursquare linked in sameAs" : "Claim venue to feed location APIs",
+            verifyUrl: `https://foursquare.com/explore?q=${encodeURIComponent(brand)}`,
+            actionUrl: "https://foursquare.com",
+          },
+        ];
+
+  const hasAppStoreLink = /apps\.apple\.com|play\.google\.com/i.test(sameAsList);
+  const hasAppSchema = rawJsonLdTypes.some((t) => /^(MobileApplication|WebApplication)$/i.test(String(t)));
+  const hasGitHubLink = /github\.com/i.test(sameAsList);
+  const hasPkgLink = /npmjs\.com|pypi\.org/i.test(sameAsList);
+  const hasSocialLink = /(?:x\.com|twitter\.com|linkedin\.com|youtube\.com|instagram\.com)/i.test(sameAsList);
+
+  const ecosystem = [
     {
-      id: "google-maps",
-      name: "Google Maps",
-      status: hasSiteMap || hasLocalSchema ? "LINKED_ON_SITE" : "MISSING_SIGNAL",
-      evidence: "site-signal",
-      detail: hasSiteMap ? "hasMap / Google Maps link detected" : hasLocalSchema ? "LocalBusiness schema found (add hasMap)" : "No LocalBusiness/hasMap signal on site",
-      verifyUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([brand, city].filter(Boolean).join(" "))}`,
-      actionUrl: "https://business.google.com",
+      id: "app-stores",
+      name: "App Store / Google Play",
+      status: entityType === "saas" ? (hasAppStoreLink ? "PRESENT" : hasAppSchema ? "READY" : "MISSING_SIGNAL") : "SKIPPED_NON_LOCAL",
+      evidence: entityType === "saas" ? "site-signal" : "not-applicable",
+      detail:
+        entityType === "saas"
+          ? hasAppStoreLink
+            ? "Store listing URL linked in JSON-LD sameAs"
+            : hasAppSchema
+              ? "Web/MobileApplication schema found (add store URLs to sameAs)"
+              : "Add App Store / Play Store URLs to sameAs if mobile app exists"
+          : "Only scored for SaaS/app profiles",
+      verifyUrl: hasAppStoreLink ? rawSameAs.find((u) => /apps\.apple\.com|play\.google\.com/i.test(String(u))) || "" : "",
+      actionUrl: "https://appstoreconnect.apple.com",
     },
     {
-      id: "apple-maps",
-      name: "Apple Maps",
-      status: /maps\.apple\.com/.test(sameAsList) ? "LINKED_ON_SITE" : "MISSING_SIGNAL",
-      evidence: "site-signal",
-      detail: /maps\.apple\.com/.test(sameAsList) ? "Apple Maps linked in sameAs" : "Claim via Apple Business Connect",
-      verifyUrl: `https://maps.apple.com/?q=${encodeURIComponent([brand, city].filter(Boolean).join(" "))}`,
-      actionUrl: "https://businessconnect.apple.com",
+      id: "github-repo",
+      name: "GitHub Repository",
+      status: entityType === "local" ? "SKIPPED_NON_LOCAL" : hasGitHubLink ? "PRESENT" : "MISSING_SIGNAL",
+      evidence: entityType === "local" ? "not-applicable" : "site-signal",
+      detail: hasGitHubLink ? "GitHub URL linked in JSON-LD sameAs" : "Link public GitHub repo in sameAs (if applicable)",
+      verifyUrl: hasGitHubLink ? rawSameAs.find((u) => /github\.com/i.test(String(u))) || "" : "",
+      actionUrl: "https://github.com",
     },
     {
-      id: "bing-places",
-      name: "Bing Places",
-      status: hasLocalSchema ? "READY" : "MISSING_SIGNAL",
-      evidence: "site-signal",
-      detail: hasLocalSchema ? "Ready to import from Google Business Profile" : "Add LocalBusiness schema & import from GBP",
-      verifyUrl: `https://www.bing.com/maps?q=${encodeURIComponent([brand, city].filter(Boolean).join(" "))}`,
-      actionUrl: "https://www.bingplaces.com",
+      id: "package-registry",
+      name: "Package Registry (npm / PyPI)",
+      status: entityType === "oss" ? (hasPkgLink ? "PRESENT" : "MISSING_SIGNAL") : "SKIPPED_NON_LOCAL",
+      evidence: entityType === "oss" ? "site-signal" : "not-applicable",
+      detail: hasPkgLink ? "Package registry URL linked in sameAs" : "Add npm or PyPI URL in JSON-LD sameAs",
+      verifyUrl: hasPkgLink ? rawSameAs.find((u) => /npmjs\.com|pypi\.org/i.test(String(u))) || "" : "",
+      actionUrl: "https://www.npmjs.com",
     },
     {
-      id: "yandex-maps",
-      name: "Yandex Maps",
-      status: /yandex\.[a-z.]+\/maps/.test(sameAsList) ? "LINKED_ON_SITE" : "MISSING_SIGNAL",
+      id: "social-authority",
+      name: "Verified Social Profiles (sameAs)",
+      status: hasSocialLink ? "PRESENT" : siteAudit?.html?.hasSameAs ? "PARTIAL" : "MISSING_SIGNAL",
       evidence: "site-signal",
-      detail: /yandex\.[a-z.]+\/maps/.test(sameAsList) ? "Yandex Maps linked in sameAs" : "Register business on Yandex Business",
-      verifyUrl: `https://yandex.com/maps/?text=${encodeURIComponent([brand, city].filter(Boolean).join(" "))}`,
-      actionUrl: "https://yandex.com/business",
-    },
-    {
-      id: "openstreetmap",
-      name: "OpenStreetMap",
-      status: osmResult.checked
-        ? osmResult.found
-          ? "PRESENT"
-          : "ABSENT"
-        : osmResult.skippedNonLocal
-          ? "SKIPPED_NON_LOCAL"
-          : "UNKNOWN",
-      evidence: osmResult.checked ? "public-api" : osmResult.skippedNonLocal ? "not-applicable" : "manual-check",
-      detail: osmResult.checked
-        ? osmResult.found
-          ? `Found: ${osmResult.match.displayName}`
-          : "No strict brand+city Nominatim OSM match found"
-        : osmResult.skippedNonLocal
-          ? "Pass --city <city> to verify physical location on OpenStreetMap"
-          : "Offline mode — OSM check skipped",
-      verifyUrl: `https://www.openstreetmap.org/search?query=${encodeURIComponent([brand, city].filter(Boolean).join(" "))}`,
-      actionUrl: "https://www.openstreetmap.org",
-    },
-    {
-      id: "foursquare",
-      name: "Foursquare Places",
-      status: /foursquare\.com/.test(sameAsList) ? "LINKED_ON_SITE" : "MISSING_SIGNAL",
-      evidence: "site-signal",
-      detail: /foursquare\.com/.test(sameAsList) ? "Foursquare linked in sameAs" : "Claim venue to feed location APIs",
-      verifyUrl: `https://foursquare.com/explore?q=${encodeURIComponent(brand)}`,
-      actionUrl: "https://foursquare.com",
+      detail: hasSocialLink
+        ? "Official social profile(s) linked in sameAs"
+        : siteAudit?.html?.hasSameAs
+          ? "sameAs present; add X, LinkedIn, or YouTube URLs"
+          : "No official social profiles found in JSON-LD sameAs",
+      verifyUrl: siteUrl || "",
+      actionUrl: "https://schema.org/sameAs",
     },
   ];
 
@@ -601,7 +697,11 @@ export async function checkOmniPresence({
     );
     actions.push("Submit canonical URL at https://search.brave.com/submit-url.");
   }
-  if (maps.find((m) => m.id === "google-maps")?.status === "LINKED_ON_SITE" && maps.find((m) => m.id === "apple-maps")?.status === "MISSING_SIGNAL") {
+  if (
+    entityType === "local" &&
+    maps.find((m) => m.id === "google-maps")?.status === "LINKED_ON_SITE" &&
+    maps.find((m) => m.id === "apple-maps")?.status === "MISSING_SIGNAL"
+  ) {
     contrasts.push(
       tr
         ? "Sitede Google Maps sinyali var ama Apple Maps ve Yandex Haritalar eksik."
@@ -631,18 +731,21 @@ export async function checkOmniPresence({
         ? "Site taramaya açık ama /llms.txt eksik — ChatGPT, Perplexity ve Claude temiz özet bulamıyor."
         : "Site is crawlable, but /llms.txt is missing — AI assistants lack a clean curated index."
     );
-    actions.push(`Run: npx github:DevBruceWayne/geo-check fix ${siteUrl} --out-dir ./geo-out`);
+    actions.push(`Run: npx -y @devbrucewayne/geo-check fix ${siteUrl} --out-dir ./geo-out`);
   }
 
+  const ecoScore = layerScore(ecosystem);
   const scores = {
     search: layerScore(search),
-    maps: layerScore(maps),
+    maps: entityType === "local" ? layerScore(maps) : null,
     ai: layerScore(ai),
     knowledgeGraph: layerScore(knowledgeGraph),
+    ecosystem: ecoScore,
   };
-  const presenceScore = Math.round(
-    scores.search * 0.3 + scores.ai * 0.35 + scores.maps * 0.2 + scores.knowledgeGraph * 0.15
-  );
+  const presenceScore =
+    entityType === "local"
+      ? Math.round(scores.search * 0.3 + scores.ai * 0.35 + scores.maps * 0.2 + scores.knowledgeGraph * 0.15)
+      : Math.round(scores.search * 0.35 + scores.ai * 0.4 + scores.knowledgeGraph * 0.15 + scores.ecosystem * 0.1);
 
   const agentVerificationPrompt = tr
     ? `"${brand}"${siteUrl ? ` (${siteUrl})` : ""}${city ? `, ${city}` : ""} için eksik kalan platformları tarayıcıda canlı kontrol et (CAPTCHA varsa bana bırak): Google ("site:${host || brand}"), Bing, Brave Search, Yandex, Google Haritalar, Apple Haritalar, Yandex Haritalar, ChatGPT, Perplexity, Claude ve Gemini üzerinde "var / yok" tablosunu kanıtıyla çıkar.`
@@ -654,11 +757,12 @@ export async function checkOmniPresence({
     host,
     city,
     category,
+    entityType,
     lang,
     liveExternal,
     presenceScore,
     scores,
-    layers: { search, maps, knowledgeGraph, ai },
+    layers: { search, maps, knowledgeGraph, ai, ecosystem },
     contrasts,
     actions,
     agentVerificationPrompt,
@@ -694,13 +798,16 @@ export function formatPresenceMarkdown(report, lang = "en") {
       ? `# Çoklu Platform Görünürlük Matrisi: ${report.brand}`
       : `# Omni-Presence Visibility Matrix: ${report.brand}`,
     "",
-    `- **${tr ? "Genel Skor" : "Overall Score"}:** ${report.presenceScore}/100 | Search: ${report.scores.search} | AI: ${report.scores.ai} | Maps: ${report.scores.maps} | Knowledge Graph: ${report.scores.knowledgeGraph}`,
+    `- **${tr ? "Genel Skor" : "Overall Score"}:** ${report.presenceScore}/100 (${report.entityType || "local"}) | Search: ${report.scores.search} | AI: ${report.scores.ai} | Maps: ${report.scores.maps === null ? "N/A" : report.scores.maps} | Knowledge Graph: ${report.scores.knowledgeGraph}${typeof report.scores.ecosystem === "number" ? ` | Ecosystem: ${report.scores.ecosystem}` : ""}`,
     "",
     ...contrastBlock,
     ...section(tr ? "1. Arama Motorları" : "1. Search Engines", report.layers.search),
     ...section(tr ? "2. Haritalar ve Yerel Arama" : "2. Maps & Local", report.layers.maps),
     ...section(tr ? "3. Bilgi Grafiği" : "3. Knowledge Graph", report.layers.knowledgeGraph),
     ...section(tr ? "4. Yapay Zeka Yanıt Motorları" : "4. AI Answer Engines", report.layers.ai),
+    ...(Array.isArray(report.layers.ecosystem) && report.layers.ecosystem.length > 0
+      ? section(tr ? "5. Dijital Ekosistem" : "5. Digital Ecosystem", report.layers.ecosystem)
+      : []),
   ].join("\n");
 }
 
@@ -766,7 +873,7 @@ export function renderHtmlPresenceReport(report, lang = "en") {
     <div class="kpi"><div class="kpi-lbl">OVERALL</div><div class="kpi-val">${report.presenceScore}/100</div></div>
     <div class="kpi"><div class="kpi-lbl">SEARCH</div><div class="kpi-val">${report.scores.search}</div></div>
     <div class="kpi"><div class="kpi-lbl">AI ENGINES</div><div class="kpi-val">${report.scores.ai}</div></div>
-    <div class="kpi"><div class="kpi-lbl">MAPS</div><div class="kpi-val">${report.scores.maps}</div></div>
+    <div class="kpi"><div class="kpi-lbl">MAPS</div><div class="kpi-val">${report.scores.maps === null ? "N/A" : report.scores.maps}</div></div>
     <div class="kpi"><div class="kpi-lbl">KNOWLEDGE</div><div class="kpi-val">${report.scores.knowledgeGraph}</div></div>
   </div>
   ${contrastHtml}
@@ -774,6 +881,7 @@ export function renderHtmlPresenceReport(report, lang = "en") {
   ${renderGroup(tr ? "2. Haritalar ve Yerel Arama" : "2. Maps & Local", report.layers.maps)}
   ${renderGroup(tr ? "3. Bilgi Grafiği" : "3. Knowledge Graph", report.layers.knowledgeGraph)}
   ${renderGroup(tr ? "4. Yapay Zeka Yanıt Motorları" : "4. AI Answer Engines", report.layers.ai)}
+  ${Array.isArray(report.layers.ecosystem) && report.layers.ecosystem.length > 0 ? renderGroup(tr ? "5. Dijital Ekosistem" : "5. Digital Ecosystem", report.layers.ecosystem) : ""}
 </main>
 </body>
 </html>`;

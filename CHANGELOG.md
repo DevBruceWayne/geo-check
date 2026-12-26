@@ -2,6 +2,20 @@
 
 All notable changes to `geo-check` are documented in this file.
 
+## [4.2.0] - 2026-12-27
+### Added
+- **WCAG Decorative Image Handling (`src/audit.js`):** distinguishes meaningful images from explicit decorative `alt=""`, `aria-hidden="true"`, and `role="presentation|none"` icons (`decorativeImgs`, `missingAltImgs`, `meaningfulImgCount`) so accessible sites are no longer penalized on Citability.
+- **Next.js App Router Detection & `sameAs` Extraction (`src/audit.js`):** detects Next.js sites with `x-powered-by` disabled via `/_next/static/`, `/_next/image`, and `__next_f.push`, and exports parsed JSON-LD `sameAs` URLs.
+- **Monorepo Role Intelligence (`src/project.js`):** adds `classifyProjectRole()` to distinguish `public-web`, `mobile-native` (Expo / React Native), `private-portal` (checks inverse `noindex` / `Disallow: /` hygiene), and `internal-tool`, and detects Next.js `metadata.verification.google` / `yandex` / `bing`.
+- **SaaS / OSS vs Local Presence Mode (`src/presence.js`, `src/mcp.js`, CLI `--type`):** adds `--type auto|saas|local|oss` and a new `ecosystem` layer (App Stores, GitHub, npm/PyPI, social `sameAs`) so digital products are not penalized for missing physical map pins.
+- **Expanded Schema.org Rich Results Rules (`src/schema.js`):** adds built-in rules for `WebApplication`, `MobileApplication`, `ItemList`, `Course`, and `EducationalOrganization`.
+- **Cloudflare Worker `HEAD` Support (`workers/live-audit/worker.js`):** handles `HEAD` requests on `/api/health`, `/api/audit`, and `/api/badge` for uptime monitors.
+
+### Fixed
+- Positional URL support in `geo-check maps <url>` (derives domain name when `--name` is omitted).
+- Scoped `npx -y @devbrucewayne/geo-check` commands in `src/specs.js` and `src/presence.js`.
+- Skipped `non-public` monorepo apps from `--min-score` failures in `project` and `init`.
+
 ## [4.1.1] - 2026-12-26
 ### Fixed
 - Shortened `action.yml` `description` to `121` chars (`< 125`) to satisfy GitHub Actions Marketplace publication requirements.

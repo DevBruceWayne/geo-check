@@ -340,9 +340,9 @@ ${ruleRows}
 
 ## ${tr ? "Doğrulama Komutları" : "Verification Commands"}
 \`\`\`bash
-npx geo-check audit ${siteUrl} --min-score 90
-npx geo-check project . --sarif
-npx geo-check skills validate
+npx -y @devbrucewayne/geo-check audit ${siteUrl} --min-score 90
+npx -y @devbrucewayne/geo-check project . --sarif
+npx -y @devbrucewayne/geo-check skills validate
 \`\`\`
 `;
 

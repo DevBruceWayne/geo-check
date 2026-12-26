@@ -46,6 +46,27 @@ export const SCHEMA_RULES = {
     recommended: ["name"],
     arrayNonEmpty: ["itemListElement"],
   },
+  WebApplication: {
+    required: ["name", "applicationCategory"],
+    recommended: ["url", "operatingSystem", "offers", "description"],
+  },
+  MobileApplication: {
+    required: ["name", "operatingSystem"],
+    recommended: ["applicationCategory", "offers", "installUrl", "description"],
+  },
+  ItemList: {
+    required: ["itemListElement"],
+    recommended: ["name", "numberOfItems", "url"],
+    arrayNonEmpty: ["itemListElement"],
+  },
+  Course: {
+    required: ["name", "description"],
+    recommended: ["provider", "offers", "url"],
+  },
+  EducationalOrganization: {
+    required: ["name", "url"],
+    recommended: ["logo", "sameAs", "description"],
+  },
 };
 
 function isPresent(value) {

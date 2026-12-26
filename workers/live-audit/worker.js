@@ -3,12 +3,12 @@
  * Strict SSRF protection blocks localhost, private IPv4/IPv6 ranges, and non-HTTP schemes.
  */
 
-const WORKER_VERSION = "4.1.0";
+const WORKER_VERSION = "4.2.0";
 const FETCH_TIMEOUT_MS = 7000;
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
@@ -314,43 +314,50 @@ export default {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
-    if (request.method !== "GET") {
+    if (request.method !== "GET" && request.method !== "HEAD") {
       return jsonResponse({ error: "Method not allowed" }, 405);
     }
+    const isHead = request.method === "HEAD";
+    const finalize = (res) =>
+      isHead ? new Response(null, { status: res.status, headers: res.headers }) : res;
 
     if (reqUrl.pathname === "/api/health" || reqUrl.pathname === "/") {
-      return jsonResponse({
-        ok: true,
-        service: "geo-check-live-audit",
-        version: WORKER_VERSION,
-        endpoints: ["/api/audit?url=https://example.com", "/api/badge?url=https://example.com"],
-      });
+      return finalize(
+        jsonResponse({
+          ok: true,
+          service: "geo-check-live-audit",
+          version: WORKER_VERSION,
+          endpoints: ["/api/audit?url=https://example.com", "/api/badge?url=https://example.com"],
+        })
+      );
     }
 
     if (reqUrl.pathname === "/api/audit" || reqUrl.pathname === "/api/badge") {
       const target = reqUrl.searchParams.get("url") || "";
       if (!target) {
-        return jsonResponse({ error: "Missing required query parameter: url" }, 400);
+        return finalize(jsonResponse({ error: "Missing required query parameter: url" }, 400));
       }
       try {
         const result = await auditUrlLite(target);
         if (reqUrl.pathname === "/api/badge") {
           const label = (reqUrl.searchParams.get("label") || "GEO Score").slice(0, 32);
-          return new Response(renderBadgeSvg(result.score, label), {
-            status: 200,
-            headers: {
-              "Content-Type": "image/svg+xml; charset=utf-8",
-              "Cache-Control": "public, max-age=300",
-              ...CORS_HEADERS,
-            },
-          });
+          return finalize(
+            new Response(renderBadgeSvg(result.score, label), {
+              status: 200,
+              headers: {
+                "Content-Type": "image/svg+xml; charset=utf-8",
+                "Cache-Control": "public, max-age=300",
+                ...CORS_HEADERS,
+              },
+            })
+          );
         }
-        return jsonResponse(result, 200, { "Cache-Control": "public, max-age=300" });
+        return finalize(jsonResponse(result, 200, { "Cache-Control": "public, max-age=300" }));
       } catch (err) {
-        return jsonResponse({ error: err?.message || String(err) }, 400);
+        return finalize(jsonResponse({ error: err?.message || String(err) }, 400));
       }
     }
 
-    return jsonResponse({ error: "Not found" }, 404);
+    return finalize(jsonResponse({ error: "Not found" }, 404));
   },
 };

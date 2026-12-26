@@ -3,7 +3,7 @@
 [![CI](https://github.com/DevBruceWayne/geo-check/actions/workflows/ci.yml/badge.svg)](https://github.com/DevBruceWayne/geo-check/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@devbrucewayne/geo-check?color=CB3837)](https://www.npmjs.com/package/@devbrucewayne/geo-check)
 [![GitHub Marketplace](https://img.shields.io/badge/Marketplace-Action-161514?logo=github)](https://github.com/marketplace/actions/geo-check-seo-ai-visibility-audit)
-![Version](https://img.shields.io/badge/version-4.1.1-161514)
+![Version](https://img.shields.io/badge/version-4.2.0-161514)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-0F766E)
 ![MCP Tools](https://img.shields.io/badge/MCP_tools-16-1D4ED8)
 ![Skills](https://img.shields.io/badge/agent_skills-9_+_router-4338CA)

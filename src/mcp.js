@@ -279,6 +279,11 @@ export const MCP_TOOLS = [
         name: { type: "string", description: "Brand or business name." },
         city: { type: "string", description: "Optional city for map/local checks." },
         category: { type: "string", description: "Optional business or product category." },
+        type: {
+          type: "string",
+          enum: ["auto", "saas", "local", "oss"],
+          description: "Entity profile for scoring (default auto). Skips physical map penalties for digital SaaS/OSS products.",
+        },
         liveExternal: { type: "boolean", description: "Query keyless public APIs (OSM, Wikidata, DuckDuckGo). Default true." },
         lang: { type: "string", enum: ["en", "tr"], description: "Output language (en or tr)." },
       },
@@ -621,6 +626,7 @@ export async function handleMcpMessage(msg, deps = {}) {
             name: input.name || "",
             city: input.city || "",
             category: input.category || "",
+            type: input.type || "auto",
             liveExternal: input.liveExternal === undefined ? true : Boolean(input.liveExternal),
             lang,
           });

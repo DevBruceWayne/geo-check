@@ -3,7 +3,7 @@
  */
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { analyzeHtml, parseRobotsTxt } from "./audit.js";
 import { generateFixes, generateIndexNowKey } from "./generators.js";
 
@@ -137,12 +137,61 @@ function detectProjectFiles(root) {
  * @param {string} rootDir
  * @returns {string[]}
  */
+export function classifyProjectRole(rootDir, pkg = {}, stack = "") {
+  if (stack === "Expo / React Native" || stack === "React Native") {
+    return "mobile-native";
+  }
+  const normalized = String(rootDir || "").replace(/\\/g, "/");
+  const pkgName = String(pkg.name || "");
+  const dirName = basename(rootDir || "");
+  if (
+    /(?:^|\/)(?:tools|e2e|scripts)\//i.test(normalized) ||
+    /(?:^|[-_/])(?:aso|e2e|storybook|tools?|scripts?)(?:$|[-_/])/i.test(pkgName) ||
+    /(?:^|[-_/])(?:aso|e2e|storybook|tools?|scripts?)(?:$|[-_/])/i.test(dirName)
+  ) {
+    return "internal-tool";
+  }
+  const isPublicHint = /(?:^|[-_/])(?:landing|marketing|www|public|docs|blog|site)(?:$|[-_/])/i;
+  const isPrivateHint = /(?:^|[-_/])(?:admin|backoffice|dashboard|portal|console|staff|internal|coach|student|parent|partner-portal)(?:$|[-_/])/i;
+  if (!isPublicHint.test(dirName) && !isPublicHint.test(pkgName) && (isPrivateHint.test(dirName) || isPrivateHint.test(pkgName))) {
+    return "private-portal";
+  }
+  return "public-web";
+}
+
 export function discoverMonorepoWebApps(rootDir) {
   const root = resolve(rootDir);
   const apps = [];
+  const ignoredDirs = new Set([
+    "node_modules",
+    "dist",
+    "build",
+    ".next",
+    "e2e",
+    "scripts",
+    "docs",
+    "tools",
+    "ios",
+    "android",
+    "supabase",
+    "deploy",
+    "graft",
+  ]);
   const walk = (dir, depth) => {
     if (!existsSync(dir) || depth > 3) return;
     const pkgPath = join(dir, "package.json");
+    let pkg = null;
+    if (existsSync(pkgPath)) {
+      try {
+        pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+      } catch {
+        pkg = null;
+      }
+    }
+    const deps = { ...(pkg?.dependencies || {}), ...(pkg?.devDependencies || {}) };
+    if (depth > 0 && (deps.expo || deps["react-native"])) {
+      return;
+    }
     const hasEntry =
       existsSync(join(dir, "index.html")) ||
       existsSync(join(dir, "app")) ||
@@ -155,11 +204,7 @@ export function discoverMonorepoWebApps(rootDir) {
       }
     }
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      if (
-        !entry.isDirectory() ||
-        entry.name.startsWith(".") ||
-        ["node_modules", "dist", "build", ".next", "e2e", "scripts", "docs"].includes(entry.name)
-      ) {
+      if (!entry.isDirectory() || entry.name.startsWith(".") || ignoredDirs.has(entry.name)) {
         continue;
       }
       walk(join(dir, entry.name), depth + 1);
@@ -189,11 +234,16 @@ export function auditLocalProject(projectDir, lang = "en") {
 
   const deps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
   let stack = "Static HTML";
-  if (deps.next) stack = "Next.js";
+  if (deps.expo) stack = "Expo / React Native";
+  else if (deps["react-native"]) stack = "React Native";
+  else if (deps.next) stack = "Next.js";
   else if (deps.astro) stack = "Astro";
   else if (deps.nuxt) stack = "Nuxt";
   else if (deps.vite && (deps.react || deps.vue)) stack = "Vite Client-Side SPA";
   else if (deps.react) stack = "React SPA";
+
+  const appRole = classifyProjectRole(root, pkg, stack);
+  const seoApplicable = appRole === "public-web";
 
   const files = detectProjectFiles(root);
 
@@ -228,12 +278,87 @@ export function auditLocalProject(projectDir, lang = "en") {
   const publicFiles = existsSync(join(root, "public")) ? readdirSync(join(root, "public")) : [];
   const rootFiles = readdirSync(root);
   const allStaticFiles = [...publicFiles, ...rootFiles];
+  const combinedMetaSource = `${layoutContent}\n${htmlContent}`;
   const webmaster = {
-    bing: allStaticFiles.includes("BingSiteAuth.xml"),
-    yandex: allStaticFiles.some((f) => /^yandex_[a-f0-9]+\.html$/i.test(f)),
-    google: allStaticFiles.some((f) => /^google[a-f0-9]+\.html$/i.test(f)),
+    bing:
+      allStaticFiles.includes("BingSiteAuth.xml") ||
+      /msvalidate\.01|BING_SITE_VERIFICATION/i.test(combinedMetaSource),
+    yandex:
+      allStaticFiles.some((f) => /^yandex_[a-f0-9]+\.html$/i.test(f)) ||
+      /yandex-verification|YANDEX_SITE_VERIFICATION|verification\s*:\s*\{[\s\S]{0,240}\byandex\s*:/i.test(combinedMetaSource),
+    google:
+      allStaticFiles.some((f) => /^google[a-f0-9]+\.html$/i.test(f)) ||
+      /google-site-verification|GOOGLE_SITE_VERIFICATION|verification\s*:\s*\{[\s\S]{0,240}\bgoogle\s*:/i.test(combinedMetaSource),
     indexNow: allStaticFiles.some((f) => /^[a-f0-9]{32}\.txt$/i.test(f)),
   };
+
+  if (appRole === "mobile-native" || appRole === "internal-tool") {
+    return {
+      mode: "project",
+      projectDir: root,
+      name: pkg.name || root.split("/").pop(),
+      stack,
+      appRole,
+      seoApplicable: false,
+      routeCount,
+      score: null,
+      categories: null,
+      filesChecked: rootFiles.length,
+      ...files,
+      entryFile: htmlPath || layoutPath || null,
+      webmaster,
+      findings: [
+        {
+          severity: "info",
+          file: root,
+          issue: tr
+            ? `${appRole === "mobile-native" ? "Mobil uygulama" : "Ic arac"} (${stack}) web SEO puanlamasina dahil edilmedi.`
+            : `${appRole === "mobile-native" ? "Native mobile app" : "Internal tool"} (${stack}) skipped from web SEO scoring.`,
+          fix: tr
+            ? "Web SEO ve AI gorunurluk denetimi icin yalniz halka acik pazarlama/web uygulamalarini hedefle."
+            : "Target public marketing/web apps for web SEO and AI search visibility scoring.",
+        },
+      ],
+    };
+  }
+
+  if (appRole === "private-portal") {
+    const hasRobotsNoindex =
+      /robots\s*:\s*\{[\s\S]{0,160}\bindex\s*:\s*false/i.test(combinedMetaSource) ||
+      /<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(combinedMetaSource) ||
+      /disallow\s*:\s*\/(?:\s|$)/i.test(robotsContent);
+    const portalFindings = hasRobotsNoindex
+      ? []
+      : [
+          {
+            severity: "medium",
+            file: layoutPath || htmlPath || root,
+            issue: tr
+              ? "Ozel/girisli panel tespit edildi ancak noindex veya robots.txt Disallow: / gorulmedi."
+              : "Private portal detected without explicit noindex metadata or robots.txt Disallow: /.",
+            fix: tr
+              ? "Arama motorlarina ve AI botlarina sizmamasi icin layout metadata icine robots: { index: false, follow: false } ekle."
+              : "Add robots: { index: false, follow: false } in root layout metadata or Disallow: / in robots.txt.",
+          },
+        ];
+    return {
+      mode: "project",
+      projectDir: root,
+      name: pkg.name || root.split("/").pop(),
+      stack,
+      appRole,
+      seoApplicable: false,
+      privacyProtected: hasRobotsNoindex,
+      routeCount,
+      score: null,
+      categories: null,
+      filesChecked: rootFiles.length,
+      ...files,
+      entryFile: htmlPath || layoutPath || null,
+      webmaster,
+      findings: portalFindings,
+    };
+  }
 
   let crawlerPts = 0;
   let readabilityPts = 0;
@@ -419,6 +544,8 @@ export function auditLocalProject(projectDir, lang = "en") {
     projectDir: root,
     name: pkg.name || root.split("/").pop(),
     stack,
+    appRole,
+    seoApplicable,
     routeCount,
     score,
     categories: {

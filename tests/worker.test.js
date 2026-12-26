@@ -54,4 +54,13 @@ test("worker fetch handles OPTIONS, /api/health, and SSRF 400 with CORS", async 
 
   const blocked = await worker.fetch(new Request("https://worker.test/api/audit?url=http://10.0.0.1/"));
   assert.equal(blocked.status, 400);
+
+  const headHealth = await worker.fetch(new Request("https://worker.test/api/health", { method: "HEAD" }));
+  assert.equal(headHealth.status, 200);
+  assert.equal(await headHealth.text(), "");
+  assert.equal(headHealth.headers.get("Access-Control-Allow-Methods"), "GET, HEAD, OPTIONS");
+
+  const headBadge = await worker.fetch(new Request("https://worker.test/api/badge?url=http://10.0.0.1/", { method: "HEAD" }));
+  assert.equal(headBadge.status, 400);
+  assert.equal(await headBadge.text(), "");
 });
