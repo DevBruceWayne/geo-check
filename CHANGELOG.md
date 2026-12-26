@@ -2,6 +2,13 @@
 
 All notable changes to `geo-check` are documented in this file.
 
+## [3.4.0] - 2026-12-26
+### Added
+- **Omni-Presence Visibility Matrix (`geo-check presence`, `src/presence.js`):** audits any website, project, or business across **4 visibility layers** — Search Engines (`Google`, `Bing`, `Brave Search`, `Yandex`, `DuckDuckGo`), Maps (`Google Maps`, `Apple Maps`, `Bing Places`, `Yandex Maps`, `OpenStreetMap`, `Foursquare`), Knowledge Graph (`Wikidata`, on-site `JSON-LD / sameAs`), and AI Answer Engines (`ChatGPT Search`, `Perplexity`, `Claude Search`, `Google Gemini`).
+- **Strictly Honest Evidence Tags:** labels every single row as `live-api`, `public-api` (keyless OSM Nominatim, Wikidata, DuckDuckGo), `crawl-readiness`, or `site-signal` with direct verification links — zero fake scores and zero CAPTCHA bypass.
+- **Cross-Platform Contrast Diagnostics & Cream HTML Report:** automatically highlights gaps like *"open to Googlebot but OAI-SearchBot HTTP 403"*, *"missing on OpenStreetMap"*, *"missing Wikidata entity"*, and *"Google Maps linked but Apple/Yandex missing"*, plus a browser-agent verification prompt for keyless rows.
+- **`gozcu` Skill v2 & 15th native MCP tool (`geo_presence_matrix`).**
+
 ## [3.3.0] - 2026-12-26
 ### Added
 - **7-Platform Local & Maps 90-Day SEO Engine (`geo-check maps`, `src/maps.js`):** covers **Google Business Profile (Maps)**, **Apple Business Connect**, **Bing Places**, **Yandex Business**, **OpenStreetMap (OSM)**, **Foursquare Places**, and **Waze Places** with Exact-NAP synchronization, a week-by-week 30/60/90-day playbook, ready `LocalBusiness` JSON-LD (`hasMap`, `PostalAddress`, `openingHours`, optional `geo`), cream HTML report, and a ready Claude/Codex/Grok competitor audit prompt.

@@ -80,6 +80,12 @@ export {
   writeMapsPack,
 } from "./maps.js";
 
+export {
+  checkOmniPresence,
+  formatPresenceMarkdown,
+  renderHtmlPresenceReport,
+} from "./presence.js";
+
 export { runCitationCheck } from "./cite.js";
 export { formatSarifReport } from "./sarif.js";
 export { createDashboardServer, startDashboardServer } from "./server.js";

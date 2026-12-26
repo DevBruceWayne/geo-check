@@ -61,6 +61,11 @@ import {
   renderHtmlMapsReport,
   writeMapsPack,
 } from "../src/maps.js";
+import {
+  checkOmniPresence,
+  formatPresenceMarkdown,
+  renderHtmlPresenceReport,
+} from "../src/presence.js";
 import { formatSchemaMarkdown, validateSchemaEntities } from "../src/schema.js";
 import { installAgentSkills, listBundledSkills, validateSkillSuite } from "../src/skills.js";
 import { formatSarifReport } from "../src/sarif.js";
@@ -89,6 +94,7 @@ const SUBCOMMANDS = new Set([
   "crawl",
   "schema",
   "maps",
+  "presence",
 ]);
 const hasSubcommand = rawArgs.length > 0 && SUBCOMMANDS.has(rawArgs[0]);
 const subcommand = hasSubcommand ? rawArgs[0] : "";
@@ -114,6 +120,7 @@ const withIndexNowKey = args.includes("--with-indexnow-key");
 const withDiff = args.includes("--diff");
 const withSaveHistory = args.includes("--save-history");
 const dryRun = args.includes("--dry-run");
+const offline = args.includes("--offline");
 const force = args.includes("--force");
 
 const VALUE_FLAGS = [
@@ -146,6 +153,7 @@ const VALUE_FLAGS = [
   "--competitors",
   "--hours",
   "--audit",
+  "--name",
   "--provider",
   "--port",
   "--audience",
@@ -211,6 +219,9 @@ Subcommands:
   geo-check maps <businessName> [--city <c>] [--category <cat>] [--site-url <url>] [--phone <p>] [--address <a>] [--competitors <a,b,c>] [--audit <url|file>] [--out-dir <dir>] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]
       Build a 7-platform, 90-day Local & Maps SEO playbook (Google, Apple, Bing, Yandex, OSM, Foursquare, Waze) and audit local site signals.
 
+  geo-check presence [url] [--name <brand>] [--city <c>] [--category <cat>] [--offline] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]
+      Cross-platform Omni-Presence Visibility Matrix across Search (Google, Bing, Brave, Yandex, DDG), Maps (6), Knowledge Graph (Wikidata), and AI Engines (ChatGPT, Perplexity, Claude, Gemini).
+
   geo-check blog [dir] [--site-url <url>] [--audience <text>] [--write-drafts <outDir>] [--lint] [--cannibalize] [--stale-days <n>] [--autolink] [--apply] [--md] [--json] [--lang en|tr]
       Read the codebase to build a 12-article 4-cluster blog blueprint, scaffold MDX drafts, lint, detect cannibalization, or inject internal links.
 
@@ -254,7 +265,7 @@ Subcommands:
       List, install, or mechanically validate bundled SEO & AI Visibility agent skills.
 
   geo-check mcp
-      Start the zero-dependency native stdio MCP server (14 tools for Claude Desktop, Cursor, Codex, Claude Code).
+      Start the zero-dependency native stdio MCP server (15 tools for Claude Desktop, Cursor, Codex, Claude Code).
 
 Options:
   --version, -v   Print version (${VERSION})
@@ -627,6 +638,35 @@ if (subcommand === "mcp") {
       }
     }
     if (localAudit && minScore !== null && localAudit.score < minScore) process.exit(1);
+    process.exit(0);
+  }
+
+  if (subcommand === "presence") {
+    const rawTarget = positionals[0] || siteUrl || "";
+    const targetName = getFlagValue("--name") || "";
+    if (!rawTarget && !targetName) {
+      console.error("Usage: geo-check presence [url] [--name <brand>] [--city <c>] [--category <cat>] [--offline] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]");
+      process.exit(1);
+    }
+    const report = await checkOmniPresence({
+      url: rawTarget,
+      name: targetName,
+      city: getFlagValue("--city") || "",
+      category: category || "",
+      liveExternal: !offline,
+      lang,
+    });
+    if (htmlOut) {
+      mkdirSync(dirname(htmlOut), { recursive: true });
+      writeFileSync(htmlOut, renderHtmlPresenceReport(report, lang), "utf8");
+      console.log(`HTML Presence Report written to: ${htmlOut}`);
+    }
+    if (asJson) {
+      console.log(JSON.stringify(report, null, 2));
+    } else {
+      console.log(formatPresenceMarkdown(report, lang));
+    }
+    if (minScore !== null && report.presenceScore < minScore) process.exit(1);
     process.exit(0);
   }
 

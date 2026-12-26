@@ -96,9 +96,9 @@ test("auditLocalSiteSignals scores 100/100 on compliant LocalBusiness page and f
   assert.ok(fail.findings.length >= 6);
 });
 
-test("MCP exposes geo_maps_plan as the 14th tool", async () => {
+test("MCP exposes geo_maps_plan tool", async () => {
   const list = await handleMcpMessage({ jsonrpc: "2.0", id: 30, method: "tools/list" });
-  assert.equal(list.result.tools.length, 14);
+  assert.ok(list.result.tools.length >= 14);
   assert.ok(list.result.tools.some((t) => t.name === "geo_maps_plan"));
 
   const call = await handleMcpMessage({

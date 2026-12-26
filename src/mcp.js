@@ -25,6 +25,10 @@ import {
   formatMapsPlanMarkdown,
   generateLocalMapsPlan,
 } from "./maps.js";
+import {
+  checkOmniPresence,
+  formatPresenceMarkdown,
+} from "./presence.js";
 import { formatSchemaMarkdown, validateSchemaEntities } from "./schema.js";
 import { listBundledSkills } from "./skills.js";
 import { EVIDENCE_RULES, OFFICIAL_SPECS, generateAgentRulesFile } from "./specs.js";
@@ -263,6 +267,22 @@ export const MCP_TOOLS = [
       required: ["name"],
     },
   },
+  {
+    name: "geo_presence_matrix",
+    description:
+      "Build an evidence-backed Omni-Presence Visibility Matrix across Search Engines (Google, Bing, Brave, Yandex, DuckDuckGo), Maps (Google, Apple, Bing, Yandex, OSM, Foursquare), Knowledge Graph (Wikidata, JSON-LD), and AI Answer Engines (ChatGPT, Perplexity, Claude, Gemini) with cross-platform contrast diagnostics.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        url: { type: "string", description: "Website URL (optional if name is given)." },
+        name: { type: "string", description: "Brand or business name." },
+        city: { type: "string", description: "Optional city for map/local checks." },
+        category: { type: "string", description: "Optional business or product category." },
+        liveExternal: { type: "boolean", description: "Query keyless public APIs (OSM, Wikidata, DuckDuckGo). Default true." },
+        lang: { type: "string", enum: ["en", "tr"], description: "Output language (en or tr)." },
+      },
+    },
+  },
 ];
 
 function jsonRpcResult(id, result) {
@@ -313,6 +333,7 @@ export async function handleMcpMessage(msg, deps = {}) {
     crawlSite: deps.crawlSite || crawlSite,
     validateSchemaEntities: deps.validateSchemaEntities || validateSchemaEntities,
     auditLocalSiteSignals: deps.auditLocalSiteSignals || auditLocalSiteSignals,
+    checkOmniPresence: deps.checkOmniPresence || checkOmniPresence,
   };
 
   if (method === "initialize") {
@@ -556,6 +577,26 @@ export async function handleMcpMessage(msg, deps = {}) {
               plan,
               localAudit,
               markdown: formatMapsPlanMarkdown(plan, lang),
+            })
+          );
+        }
+        case "geo_presence_matrix": {
+          if (!input.url && !input.name) {
+            return jsonRpcError(id, -32602, "Provide at least 'url' or 'name'.");
+          }
+          const report = await services.checkOmniPresence({
+            url: input.url || "",
+            name: input.name || "",
+            city: input.city || "",
+            category: input.category || "",
+            liveExternal: input.liveExternal === undefined ? true : Boolean(input.liveExternal),
+            lang,
+          });
+          return jsonRpcResult(
+            id,
+            toolText({
+              report,
+              markdown: formatPresenceMarkdown(report, lang),
             })
           );
         }
