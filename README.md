@@ -79,6 +79,11 @@ Tools: `geo_audit_url`, `geo_audit_project`, `geo_compare_urls`, `geo_batch_audi
 
 **MCP Registries & Manifests:** ships ready-to-publish [`server.json`](server.json) (Official MCP Registry `io.github.DevBruceWayne/geo-check`), [`glama.json`](glama.json) (Glama), [`smithery.yaml`](smithery.yaml) (Smithery), plus Claude Code, Cursor, and Gemini CLI plugin manifests.
 
+### Glama MCP Server Listing
+[![geo-check MCP Server](https://glama.ai/mcp/servers/DevBruceWayne/geo-check/badges/card.svg)](https://glama.ai/mcp/servers/DevBruceWayne/geo-check)
+
+View all 16 tools, check live quality/maintenance grades, or test `geo-check` online via [MCP Inspector on Glama](https://glama.ai/mcp/servers/DevBruceWayne/geo-check).
+
 ## 7 Official Primary Sources (Zero 2018 Folklore)
 Every audit finding (`citedFixes`) and exported agent rule traces directly to:
 1. [Google Search Central](https://developers.google.com/search/docs)
