@@ -242,10 +242,11 @@ export function generateVisibilityPlaybook(opts = {}) {
   npx geo-check indexnow --host ${host} --key <YOUR_32_CHAR_KEY> --url ${siteUrl}/
   \`\`\`
 
-## Phase 4 · Yandex Webmaster (\`piri\`)
+## Phase 4 · Yandex Webmaster & Brave Search Independent Index (\`piri\`)
 - [ ] Open \`https://webmaster.yandex.com\` and add \`${siteUrl}\`.
 - [ ] Verify ownership via \`yandex_*.html\` in \`public/\` (or DNS TXT).
 - [ ] Submit \`${siteUrl}/sitemap.xml\` and confirm zero crawl errors.
+- [ ] Open \`https://search.brave.com/submit-url\` and submit \`${siteUrl}/\` (Brave runs an independent index feeding Brave Search and AI search APIs).
 
 ## Phase 5 · Local & Maps Visibility (\`piri\`)
 - [ ] Run \`npx geo-check fix ${siteUrl} --local --out-dir ./geo-local\`

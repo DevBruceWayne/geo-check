@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { generateVisibilityPlaybook } from "../src/generators.js";
 import { MCP_TOOLS } from "../src/mcp.js";
 import { auditLocalProject } from "../src/project.js";
 import { listBundledSkills } from "../src/skills.js";
@@ -68,4 +69,14 @@ test("CLI help and 18-site benchmark artifacts stay in sync", () => {
   const dataset = JSON.parse(readFileSync(jsonPath, "utf8"));
   assert.equal(dataset.results.length, expectedSites.length);
   assert.equal(expectedSites.length, 18);
+});
+
+test("playbook and piri runbook include Brave Search independent index submission", () => {
+  const playbook = generateVisibilityPlaybook({ siteUrl: "https://example.com" });
+  const runbook = readFileSync(
+    join(REPO_ROOT, "skills", "piri", "references", "consoles-and-maps-runbook.md"),
+    "utf8"
+  );
+  assert.match(playbook, /https:\/\/search\.brave\.com\/submit-url/);
+  assert.match(runbook, /https:\/\/search\.brave\.com\/submit-url/);
 });
