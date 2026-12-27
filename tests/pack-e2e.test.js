@@ -81,7 +81,7 @@ test("npm pack tarball installs offline and runs --version, doctor, and MCP stdi
     assert.equal(lines.length, 2);
     assert.equal(lines[0].result.serverInfo.name, "geo-check");
     assert.equal(lines[0].result.serverInfo.version, VERSION);
-    assert.equal(lines[1].result.tools.length, 18);
+    assert.equal(lines[1].result.tools.length, 19);
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

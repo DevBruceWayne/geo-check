@@ -2,6 +2,13 @@
 
 All notable changes to `geo-check` are documented in this file.
 
+## [4.5.0] - 2026-12-27
+### Added
+- **Tiered Internal Link Architecture Engine (`src/links.js`, `geo-check links`):** classifies sites into Tier 1 (money), Tier 2 (supporting hubs & best external backlink targets), and Tier 3 (long-tail), computes zero-dependency **TF-IDF cosine similarity**, detects downward `Tier 1 -> Tier 3` equity leakage, overlays EN/TR Google Search Console CSV exports (`--gsc`), flags striking-distance pages (pos 4-20), and renders a visual 3-tier HTML diagram (`--html`).
+- **MCP Tool #19 (`geo_tiered_links`):** exposed directly to Claude Code, Cursor, Codex, and Gemini CLI.
+- **Local Studio v3 (`12` tabs):** added `Tiered Links` tab (`POST /api/links`).
+- **Upgraded `kale` Skill:** integrated 3-tier internal link topology and 14-day review cadence with GitHub-first commands.
+
 ## [4.4.0] - 2026-12-27
 ### Added
 - **Local Studio v3 (`src/server.js`):** upgraded from 9 to **11 tabs** with live `Vitals` (`POST /api/vitals`) and `Keywords` (`POST /api/keywords`) panels (EN/TR).

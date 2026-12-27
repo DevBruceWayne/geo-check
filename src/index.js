@@ -105,6 +105,16 @@ export {
   formatKeywordsMarkdown,
 } from "./keywords.js";
 
+export {
+  analyzeTieredLinks,
+  buildTieredLinkArchitecture,
+  classifyPageTier,
+  computeSemanticSimilarity,
+  formatTieredLinksMarkdown,
+  parseGscCsv,
+  renderHtmlTieredLinksReport,
+} from "./links.js";
+
 export { runCitationCheck } from "./cite.js";
 export { formatSarifReport } from "./sarif.js";
 export { createDashboardServer, startDashboardServer } from "./server.js";

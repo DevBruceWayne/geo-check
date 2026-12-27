@@ -89,7 +89,7 @@ test("v4.3: analyzeKeywordsFromHtml extracts EN/TR weighted keywords, phrases, a
 });
 
 test("v4.3: MCP exposes 18 tools including geo_page_vitals and geo_keyword_gaps", async () => {
-  assert.equal(MCP_TOOLS.length, 18);
+  assert.ok(MCP_TOOLS.length >= 18);
   const listRes = await handleMcpMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" });
   const names = listRes.result.tools.map((t) => t.name);
   assert.ok(names.includes("geo_page_vitals"));

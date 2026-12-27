@@ -29,6 +29,7 @@ import { auditLocalProject } from "./project.js";
 import { formatSchemaMarkdown, validateSchemaEntities } from "./schema.js";
 import { auditPageVitals, formatVitalsMarkdown } from "./vitals.js";
 import { auditPageKeywords, formatKeywordsMarkdown } from "./keywords.js";
+import { analyzeTieredLinks, formatTieredLinksMarkdown } from "./links.js";
 import { EVIDENCE_RULES, OFFICIAL_SPECS, generateAgentRulesFile } from "./specs.js";
 import { VERSION } from "./version.js";
 
@@ -105,7 +106,7 @@ function renderDashboardHtml(defaultDir) {
   <main>
     <div class="eyebrow">
       <span>GEO-CHECK V${VERSION} · LOCAL STUDIO</span>
-      <span>127.0.0.1 · 11 TABS · ZERO DEPENDENCIES</span>
+      <span>127.0.0.1 · 12 TABS · ZERO DEPENDENCIES</span>
     </div>
     <h1>seo, geo, <em>omni-presence &amp; maps</em> studio</h1>
     <div class="tabs">
@@ -120,6 +121,7 @@ function renderDashboardHtml(defaultDir) {
       <button class="tab" onclick="setTab('fix', this)">Fix</button>
       <button class="tab" onclick="setTab('blog', this)">Blog</button>
       <button class="tab" onclick="setTab('backlinks', this)">Backlinks</button>
+      <button class="tab" onclick="setTab('links', this)">Tiered Links</button>
     </div>
 
     <div class="panel" id="panel-audit">
@@ -230,6 +232,15 @@ function renderDashboardHtml(defaultDir) {
       </div>
     </div>
 
+    <div class="panel" id="panel-links" style="display:none">
+      <div class="row">
+        <input id="links-target" value="${escapedDir}" placeholder="Live URL or local project directory" />
+        <input id="links-money" placeholder="Money paths (e.g. /pricing,/demo)" />
+        <select id="links-lang" style="max-width:110px"><option value="en">EN</option><option value="tr">TR</option></select>
+        <button class="primary" onclick="runApi('/api/links', { target: val('links-target'), moneyPaths: val('links-money'), lang: val('links-lang') })">Map Tiers</button>
+      </div>
+    </div>
+
     <div class="status" id="status">Ready.</div>
     <pre id="out">{ "hint": "Pick a tab and run an action." }</pre>
 
@@ -240,7 +251,7 @@ function renderDashboardHtml(defaultDir) {
   </main>
   <script>
     const val = (id) => document.getElementById(id).value.trim();
-    const TABS = ['audit','vitals','keywords','presence','crawl','schema','maps','compare','fix','blog','backlinks'];
+    const TABS = ['audit','vitals','keywords','presence','crawl','schema','maps','compare','fix','blog','backlinks','links'];
     function setTab(name, btn) {
       document.querySelectorAll('.tab').forEach(t => { if (t.getAttribute('onclick')?.startsWith('setTab')) t.classList.remove('active'); });
       btn.classList.add('active');
@@ -284,6 +295,7 @@ export function createDashboardServer(opts = {}) {
   const presenceImpl = opts.presenceImpl || checkOmniPresence;
   const vitalsImpl = opts.vitalsImpl || auditPageVitals;
   const keywordsImpl = opts.keywordsImpl || auditPageKeywords;
+  const linksImpl = opts.linksImpl || analyzeTieredLinks;
 
   return createServer(async (req, res) => {
     const urlPath = (req.url || "/").split("?")[0];
@@ -294,7 +306,7 @@ export function createDashboardServer(opts = {}) {
       return;
     }
     if (req.method === "GET" && urlPath === "/api/health") {
-      sendJson(res, 200, { ok: true, name: "geo-check", version: VERSION, tabs: 11 });
+      sendJson(res, 200, { ok: true, name: "geo-check", version: VERSION, tabs: 12 });
       return;
     }
     if (req.method !== "POST") {
@@ -320,6 +332,16 @@ export function createDashboardServer(opts = {}) {
         if (!body.target) return sendJson(res, 400, { error: "target is required" });
         const report = await keywordsImpl(body.target, { lang });
         return sendJson(res, 200, { report, markdown: formatKeywordsMarkdown(report, lang) });
+      }
+      if (urlPath === "/api/links") {
+        if (!body.target) return sendJson(res, 400, { error: "target is required" });
+        const report = await linksImpl(body.target, {
+          moneyPaths: body.moneyPaths || "",
+          gscCsv: body.gscCsv || "",
+          maxPages: body.maxPages,
+          lang,
+        });
+        return sendJson(res, 200, { report, markdown: formatTieredLinksMarkdown(report, lang) });
       }
       if (urlPath === "/api/presence") {
         if (!body.url && !body.name) {

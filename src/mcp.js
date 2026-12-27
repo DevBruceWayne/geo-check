@@ -33,6 +33,7 @@ import { formatPseoMarkdown, generatePseoPages } from "./pseo.js";
 import { formatSchemaMarkdown, validateSchemaEntities } from "./schema.js";
 import { auditPageVitals, formatVitalsMarkdown } from "./vitals.js";
 import { auditPageKeywords, formatKeywordsMarkdown } from "./keywords.js";
+import { analyzeTieredLinks, formatTieredLinksMarkdown } from "./links.js";
 import { listBundledSkills } from "./skills.js";
 import { EVIDENCE_RULES, OFFICIAL_SPECS, generateAgentRulesFile } from "./specs.js";
 import { VERSION } from "./version.js";
@@ -348,6 +349,26 @@ export const MCP_TOOLS = [
       required: ["target"],
     },
   },
+  {
+    name: "geo_tiered_links",
+    description:
+      "Build a 3-tier internal link architecture (Tier 1 money, Tier 2 backlink hubs, Tier 3 long-tail) using zero-dependency TF-IDF cosine similarity, optional GSC CSV overlay, and downward leakage detection.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        target: { type: "string", description: "Live URL or local project/docs directory path." },
+        moneyPaths: {
+          type: "array",
+          items: { type: "string" },
+          description: "Optional Tier 1 money page paths (e.g. ['/pricing', '/demo']).",
+        },
+        gscCsv: { type: "string", description: "Optional GSC CSV file path or raw CSV string." },
+        maxPages: { type: "number", description: "Max pages to crawl for live URLs (default 25)." },
+        lang: { type: "string", enum: ["en", "tr"], description: "Output language (en or tr)." },
+      },
+      required: ["target"],
+    },
+  },
 ];
 
 function jsonRpcResult(id, result) {
@@ -401,6 +422,7 @@ export async function handleMcpMessage(msg, deps = {}) {
     checkOmniPresence: deps.checkOmniPresence || checkOmniPresence,
     auditPageVitals: deps.auditPageVitals || auditPageVitals,
     auditPageKeywords: deps.auditPageKeywords || auditPageKeywords,
+    analyzeTieredLinks: deps.analyzeTieredLinks || analyzeTieredLinks,
   };
 
   if (method === "initialize") {
@@ -716,6 +738,24 @@ export async function handleMcpMessage(msg, deps = {}) {
             toolText({
               report,
               markdown: formatKeywordsMarkdown(report, lang),
+            })
+          );
+        }
+        case "geo_tiered_links": {
+          if (!input.target || typeof input.target !== "string") {
+            return jsonRpcError(id, -32602, "Parameter 'target' is required.");
+          }
+          const report = await services.analyzeTieredLinks(input.target, {
+            moneyPaths: input.moneyPaths,
+            gscCsv: input.gscCsv,
+            maxPages: input.maxPages,
+            lang,
+          });
+          return jsonRpcResult(
+            id,
+            toolText({
+              report,
+              markdown: formatTieredLinksMarkdown(report, lang),
             })
           );
         }

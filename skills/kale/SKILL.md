@@ -15,18 +15,24 @@ description: Authority, Backlinks & Internal Link Architect — audits internal 
 
 ## Workflow
 
-1. **Generate the Backlink & Internal Link Plan**
+1. **Build a 3-Tier Internal Link Architecture (No Downward Leakage)**
    ```bash
-   npx geo-check backlinks . --site-url https://example.com --out-dir ./geo-backlinks
+   npx -y github:DevBruceWayne/geo-check links . --money /pricing,/features --html ./tiered-links.html
+   ```
+   Enforce upward equity flow (`Tier 3 -> Tier 2 -> Tier 1`), eliminate `Tier 1 -> Tier 3` leakage links, overlay GSC CSV exports with `--gsc gsc.csv`, and focus external backlinks on **Tier 2** hub pages. Re-run every **14 days**.
+
+2. **Generate the Backlink & Internal Link Plan**
+   ```bash
+   npx -y github:DevBruceWayne/geo-check backlinks . --site-url https://example.com --out-dir ./geo-backlinks
    ```
    Review the prioritized 25-channel directory checklist, detected orphan routes, and generated outreach templates (`show-hn.md`, `awesome-list-pr.md`, `directory-listing.md`, `partner-integration.md`).
 
-2. **Fix Internal Orphan Routes First**
+3. **Fix Internal Orphan Routes First**
    Follow `references/whitehat-authority-playbook.md` to add contextual inbound links from navigation, pillar pages, or footer menus to every orphan route.
 
-3. **Ship Linkable Assets & Attribution Badges**
+4. **Ship Linkable Assets & Attribution Badges**
    ```bash
-   npx geo-check badge https://example.com --out ./geo-badge.svg
+   npx -y github:DevBruceWayne/geo-check badge https://example.com --out ./geo-badge.svg
    ```
    Publish real reproducible benchmark data or free SVG badges/templates that earn natural citations from developers, newsletters, and LLMs.
 
