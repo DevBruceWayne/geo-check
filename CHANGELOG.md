@@ -2,6 +2,13 @@
 
 All notable changes to `geo-check` are documented in this file.
 
+## [4.3.0] - 2026-12-27
+### Added
+- **Page Vitals, HTML Budget & Security Header Auditor (`src/vitals.js`, `geo-check vitals`):** zero-dependency 100-point audit for TTFB, HTML payload size, compression, render-blocking `<head>` scripts, CLS image dimensions, lazy loading, DOM count, caching, and HTTPS/HSTS/nosniff/CSP headers.
+- **Keyword, Heading Intent & Question Gap Engine (`src/keywords.js`, `geo-check keywords`):** Unicode-safe EN/TR tokenization, weighted keyword scoring across `<title>`, `<h1>`, `<h2>/<h3>`, description, slug, and body, Title-H1-Body alignment score, and 6 ready-to-paste AI-citable question headings.
+- **MCP Tools #17 & #18 (`src/mcp.js`):** added `geo_page_vitals` and `geo_keyword_gaps` (18 native MCP tools total).
+- **GitHub-First Distribution:** switched default CLI and MCP config commands to `npx -y github:DevBruceWayne/geo-check` and `npx skills add DevBruceWayne/geo-check`, with manual `workflow_dispatch` npm publish.
+
 ## [4.2.0] - 2026-12-27
 ### Added
 - **WCAG Decorative Image Handling (`src/audit.js`):** distinguishes meaningful images from explicit decorative `alt=""`, `aria-hidden="true"`, and `role="presentation|none"` icons (`decorativeImgs`, `missingAltImgs`, `meaningfulImgCount`) so accessible sites are no longer penalized on Citability.

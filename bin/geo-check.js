@@ -72,6 +72,8 @@ import {
   writePseoPack,
 } from "../src/pseo.js";
 import { formatSchemaMarkdown, validateSchemaEntities } from "../src/schema.js";
+import { auditPageVitals, formatVitalsMarkdown } from "../src/vitals.js";
+import { auditPageKeywords, formatKeywordsMarkdown } from "../src/keywords.js";
 import { installAgentSkills, listBundledSkills, validateSkillSuite } from "../src/skills.js";
 import { formatSarifReport } from "../src/sarif.js";
 import { startDashboardServer } from "../src/server.js";
@@ -102,6 +104,8 @@ const SUBCOMMANDS = new Set([
   "maps",
   "presence",
   "pseo",
+  "vitals",
+  "keywords",
   "doctor",
 ]);
 const hasSubcommand = rawArgs.length > 0 && SUBCOMMANDS.has(rawArgs[0]);
@@ -229,6 +233,12 @@ Subcommands:
 
   geo-check schema <url-or-file> [--json] [--md] [--lang en|tr]
       Validate JSON-LD Schema.org entities (including @graph) against Google Rich Results required/recommended fields.
+
+  geo-check vitals <url-or-file> [--json] [--md] [--min-score <n>] [--lang en|tr]
+      Audit TTFB, HTML payload budget, compression, render-blocking head scripts, CLS image dimensions, DOM size & security headers.
+
+  geo-check keywords <url-or-file> [--json] [--md] [--min-score <n>] [--lang en|tr]
+      Extract weighted keywords, 2-3 word phrases, Title-H1-Body alignment, and 6 AI-citable question headings.
 
   geo-check maps <businessName> [--city <c>] [--category <cat>] [--site-url <url>] [--phone <p>] [--address <a>] [--competitors <a,b,c>] [--audit <url|file>] [--out-dir <dir>] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]
       Build a 7-platform, 90-day Local & Maps SEO playbook (Google, Apple, Bing, Yandex, OSM, Foursquare, Waze) and audit local site signals.
@@ -753,6 +763,38 @@ if (subcommand === "mcp") {
     process.exit(0);
   }
 
+  if (subcommand === "vitals") {
+    const target = positionals[0] || siteUrl || "";
+    if (!target) {
+      console.error("Usage: geo-check vitals <url-or-file> [--json] [--md] [--min-score <n>] [--lang en|tr]");
+      process.exit(1);
+    }
+    const report = await auditPageVitals(target, { lang });
+    if (asJson) {
+      console.log(JSON.stringify(report, null, 2));
+    } else {
+      console.log(formatVitalsMarkdown(report, lang));
+    }
+    if (minScore !== null && report.score < minScore) process.exit(1);
+    process.exit(0);
+  }
+
+  if (subcommand === "keywords") {
+    const target = positionals[0] || siteUrl || "";
+    if (!target) {
+      console.error("Usage: geo-check keywords <url-or-file> [--json] [--md] [--min-score <n>] [--lang en|tr]");
+      process.exit(1);
+    }
+    const report = await auditPageKeywords(target, { lang });
+    if (asJson) {
+      console.log(JSON.stringify(report, null, 2));
+    } else {
+      console.log(formatKeywordsMarkdown(report, lang));
+    }
+    if (minScore !== null && report.score < minScore) process.exit(1);
+    process.exit(0);
+  }
+
   if (subcommand === "doctor") {
     const nodeMajor = Number(process.versions.node.split(".")[0]);
     const skillCheck = validateSkillSuite();
@@ -774,7 +816,7 @@ if (subcommand === "mcp") {
       { id: "node-version", ok: nodeMajor >= 18, detail: `Node ${process.versions.node} (requires >=18)` },
       { id: "zero-runtime-deps", ok: runtimeDeps === 0, detail: `${runtimeDeps} runtime dependencies` },
       { id: "skills-suite", ok: skillCheck.ok, detail: `${skillCheck.checked} skills checked (${skillCheck.errors.length} errors)` },
-      { id: "mcp-tools", ok: MCP_TOOLS.length >= 16, detail: `${MCP_TOOLS.length} native MCP tools registered` },
+      { id: "mcp-tools", ok: MCP_TOOLS.length >= 18, detail: `${MCP_TOOLS.length} native MCP tools registered` },
       { id: "official-specs", ok: OFFICIAL_SPECS.length === 7 && EVIDENCE_RULES.length >= 18, detail: `${OFFICIAL_SPECS.length} specs / ${EVIDENCE_RULES.length} traceable rules` },
     ];
     const ok = checks.every((c) => c.ok);

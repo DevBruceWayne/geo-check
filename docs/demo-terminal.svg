@@ -34,7 +34,7 @@
     <text x="28" y="76" class="l1"><tspan class="teal">$</tspan><tspan class="white"> npx -y @devbrucewayne/geo-check doctor</tspan></text>
     <text x="28" y="106" class="l2"><tspan class="green">  [OK]</tspan><tspan class="white"> zero-runtime-deps: 0 runtime dependencies</tspan></text>
     <text x="28" y="132" class="l3"><tspan class="green">  [OK]</tspan><tspan class="white"> skills-suite: 10 skills checked (0 errors)</tspan></text>
-    <text x="28" y="158" class="l4"><tspan class="green">  [OK]</tspan><tspan class="white"> mcp-tools: 16 native MCP tools · 7 official specs</tspan></text>
+    <text x="28" y="158" class="l4"><tspan class="green">  [OK]</tspan><tspan class="white"> mcp-tools: 18 native MCP tools · 7 official specs</tspan></text>
 
     <text x="28" y="206" class="l5"><tspan class="teal">$</tspan><tspan class="white"> npx -y @devbrucewayne/geo-check audit https://devbrucewayne.github.io/geo-check/</tspan></text>
     <text x="28" y="236" class="l6"><tspan class="amber">Score:</tspan><tspan class="green" font-weight="700"> 100/100</tspan><tspan class="muted"> | OAI-SearchBot: 200 | PerplexityBot: 200 | Claude-SearchBot: 200</tspan></text>

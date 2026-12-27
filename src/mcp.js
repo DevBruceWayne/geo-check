@@ -31,6 +31,8 @@ import {
 } from "./presence.js";
 import { formatPseoMarkdown, generatePseoPages } from "./pseo.js";
 import { formatSchemaMarkdown, validateSchemaEntities } from "./schema.js";
+import { auditPageVitals, formatVitalsMarkdown } from "./vitals.js";
+import { auditPageKeywords, formatKeywordsMarkdown } from "./keywords.js";
 import { listBundledSkills } from "./skills.js";
 import { EVIDENCE_RULES, OFFICIAL_SPECS, generateAgentRulesFile } from "./specs.js";
 import { VERSION } from "./version.js";
@@ -320,6 +322,32 @@ export const MCP_TOOLS = [
       },
     },
   },
+  {
+    name: "geo_page_vitals",
+    description:
+      "Audit a live URL, local HTML file, or raw HTML string for TTFB, HTML payload budget, compression, render-blocking head scripts, CLS image dimensions, DOM size, caching, and security headers (100 pts).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        target: { type: "string", description: "Live URL, local HTML file path, or raw HTML string." },
+        lang: { type: "string", enum: ["en", "tr"], description: "Output language (en or tr)." },
+      },
+      required: ["target"],
+    },
+  },
+  {
+    name: "geo_keyword_gaps",
+    description:
+      "Analyze a live URL, local HTML file, or raw HTML string for weighted keywords, 2-3 word phrases, Title-H1-Body alignment score, and 6 ready-to-paste AI-citable question headings (EN/TR).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        target: { type: "string", description: "Live URL, local HTML file path, or raw HTML string." },
+        lang: { type: "string", enum: ["en", "tr"], description: "Output language (en or tr)." },
+      },
+      required: ["target"],
+    },
+  },
 ];
 
 function jsonRpcResult(id, result) {
@@ -371,6 +399,8 @@ export async function handleMcpMessage(msg, deps = {}) {
     validateSchemaEntities: deps.validateSchemaEntities || validateSchemaEntities,
     auditLocalSiteSignals: deps.auditLocalSiteSignals || auditLocalSiteSignals,
     checkOmniPresence: deps.checkOmniPresence || checkOmniPresence,
+    auditPageVitals: deps.auditPageVitals || auditPageVitals,
+    auditPageKeywords: deps.auditPageKeywords || auditPageKeywords,
   };
 
   if (method === "initialize") {
@@ -660,6 +690,32 @@ export async function handleMcpMessage(msg, deps = {}) {
                 pages: plan.pages.map(({ content, ...meta }) => meta),
               },
               markdown: formatPseoMarkdown(plan, lang),
+            })
+          );
+        }
+        case "geo_page_vitals": {
+          if (!input.target || typeof input.target !== "string") {
+            return jsonRpcError(id, -32602, "Parameter 'target' is required.");
+          }
+          const report = await services.auditPageVitals(input.target, { lang });
+          return jsonRpcResult(
+            id,
+            toolText({
+              report,
+              markdown: formatVitalsMarkdown(report, lang),
+            })
+          );
+        }
+        case "geo_keyword_gaps": {
+          if (!input.target || typeof input.target !== "string") {
+            return jsonRpcError(id, -32602, "Parameter 'target' is required.");
+          }
+          const report = await services.auditPageKeywords(input.target, { lang });
+          return jsonRpcResult(
+            id,
+            toolText({
+              report,
+              markdown: formatKeywordsMarkdown(report, lang),
             })
           );
         }

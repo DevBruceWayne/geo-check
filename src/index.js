@@ -93,6 +93,18 @@ export {
   writePseoPack,
 } from "./pseo.js";
 
+export {
+  analyzePageVitalsHtml,
+  auditPageVitals,
+  formatVitalsMarkdown,
+} from "./vitals.js";
+
+export {
+  analyzeKeywordsFromHtml,
+  auditPageKeywords,
+  formatKeywordsMarkdown,
+} from "./keywords.js";
+
 export { runCitationCheck } from "./cite.js";
 export { formatSarifReport } from "./sarif.js";
 export { createDashboardServer, startDashboardServer } from "./server.js";

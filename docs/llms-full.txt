@@ -38,7 +38,9 @@ npx github:DevBruceWayne/geo-check init --site-url https://example.com --apply
 19. `maps <businessName>` — Generates a 7-platform, 90-day Local & Maps SEO playbook (Google, Apple, Bing, Yandex, OSM, Foursquare, Waze) and audits local site signals (`--audit`).
 20. `presence [url]` — Omni-Presence Visibility Matrix across Search (5), Maps (6), Knowledge Graph (Wikidata + JSON-LD), and AI Answer Engines (ChatGPT, Perplexity, Claude, Gemini) with contrast diagnostics.
 21. `pseo --file <data.csv|json>` — Duplicate-safe Programmatic SEO generator (`city-service`, `comparison`, `directory`) with `@graph` JSON-LD, Jaccard similarity guard, thin-content warnings, `sitemap-pseo.xml`, and hub index.
-22. `doctor` — Self-check verifying Node runtime, zero runtime dependencies, skill suite integrity, 16 MCP tools, official specs, and optional BYOK keys.
+22. `doctor` — Self-check verifying Node runtime, zero runtime dependencies, skill suite integrity, 18 MCP tools, official specs, and optional BYOK keys.
+23. `vitals` — Zero-dep page speed, HTML payload budget, render-blocking `<head>` script, CLS image dimension, DOM size, caching & security header auditor.
+24. `keywords` — Unicode-safe EN/TR keyword weight analysis, 2-3 word phrases, Title-H1-Body alignment score, and 6 AI-citable question headings.
 
 ## 16 Native MCP Tools
 - `geo_audit_url`
