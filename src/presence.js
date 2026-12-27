@@ -731,7 +731,7 @@ export async function checkOmniPresence({
         ? "Site taramaya açık ama /llms.txt eksik — ChatGPT, Perplexity ve Claude temiz özet bulamıyor."
         : "Site is crawlable, but /llms.txt is missing — AI assistants lack a clean curated index."
     );
-    actions.push(`Run: npx -y @devbrucewayne/geo-check fix ${siteUrl} --out-dir ./geo-out`);
+    actions.push(`Run: npx -y github:DevBruceWayne/geo-check fix ${siteUrl} --out-dir ./geo-out`);
   }
 
   const ecoScore = layerScore(ecosystem);

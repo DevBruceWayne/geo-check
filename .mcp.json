@@ -2,7 +2,7 @@
   "mcpServers": {
     "geo-check": {
       "command": "npx",
-      "args": ["-y", "@devbrucewayne/geo-check", "mcp"]
+      "args": ["-y", "github:DevBruceWayne/geo-check", "mcp"]
     }
   }
 }

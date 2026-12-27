@@ -209,7 +209,7 @@ test("v4.2: schema validator supports WebApplication, MobileApplication, ItemLis
 
 test("v4.2: specs.js uses scoped npx command and CLI maps accepts positional URL", () => {
   const rulesMd = generateAgentRulesFile("markdown", { siteUrl: "https://acme.example", lang: "en" });
-  assert.match(rulesMd, /npx -y @devbrucewayne\/geo-check audit https:\/\/acme\.example/);
+  assert.match(rulesMd, /npx -y github:DevBruceWayne\/geo-check audit https:\/\/acme\.example/);
 
   const res = spawnSync(process.execPath, [CLI_PATH, "maps", "https://acme.example", "--json"], {
     encoding: "utf8",

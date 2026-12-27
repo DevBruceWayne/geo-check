@@ -20,8 +20,8 @@ Zero-dependency **Full-Stack SEO, GEO, pSEO, Omni-Presence Matrix, 7-Platform Ma
 # Install all 9 specialist skills + router directly via skills CLI (keyless, zero deps)
 npx skills add DevBruceWayne/geo-check
 
-# Run directly from npm (scoped package)
-npx @devbrucewayne/geo-check doctor
+# Run latest directly from GitHub (always up to date, zero setup)
+npx -y github:DevBruceWayne/geo-check doctor
 
 # Export official primary-source rules into .claude/rules/, .cursor/rules/ & AGENTS guide
 npx github:DevBruceWayne/geo-check rules export . --target all
@@ -72,7 +72,7 @@ npx github:DevBruceWayne/geo-check backlinks . --site-url https://example.com --
   "mcpServers": {
     "geo-check": {
       "command": "npx",
-      "args": ["-y", "@devbrucewayne/geo-check", "mcp"]
+      "args": ["-y", "github:DevBruceWayne/geo-check", "mcp"]
     }
   }
 }
