@@ -3,7 +3,7 @@
  * Strict SSRF protection blocks localhost, private IPv4/IPv6 ranges, and non-HTTP schemes.
  */
 
-const WORKER_VERSION = "4.2.0";
+const WORKER_VERSION = "4.4.0";
 const FETCH_TIMEOUT_MS = 7000;
 
 const CORS_HEADERS = {
@@ -98,14 +98,21 @@ async function safeFetch(url, fetchImpl, headers = {}) {
     const res = await fetchImpl(url, {
       redirect: "follow",
       signal: ctrl.signal,
-      headers: { "User-Agent": "geo-check-live-audit/4.1", ...headers },
+      headers: { "User-Agent": "geo-check-live-audit/4.4", ...headers },
     });
     const text = await res.text();
     const contentType = res.headers?.get?.("content-type") || "";
     const xRobots = res.headers?.get?.("x-robots-tag") || "";
-    return { ok: res.ok, status: res.status, text, contentType, xRobots };
+    const contentEncoding = res.headers?.get?.("content-encoding") || "";
+    const cacheControl = res.headers?.get?.("cache-control") || "";
+    const etag = res.headers?.get?.("etag") || "";
+    const hsts = res.headers?.get?.("strict-transport-security") || "";
+    const nosniff = res.headers?.get?.("x-content-type-options") || "";
+    const csp = res.headers?.get?.("content-security-policy") || "";
+    const referrerPolicy = res.headers?.get?.("referrer-policy") || "";
+    return { ok: res.ok, status: res.status, text, contentType, xRobots, contentEncoding, cacheControl, etag, hsts, nosniff, csp, referrerPolicy };
   } catch (err) {
-    return { ok: false, status: 0, text: "", contentType: "", xRobots: "", error: err?.message || String(err) };
+    return { ok: false, status: 0, text: "", contentType: "", xRobots: "", contentEncoding: "", cacheControl: "", etag: "", hsts: "", nosniff: "", csp: "", referrerPolicy: "", error: err?.message || String(err) };
   } finally {
     clearTimeout(timer);
   }
@@ -296,6 +303,116 @@ export async function auditUrlLite(targetUrl, fetchImpl = fetch) {
   };
 }
 
+/**
+ * Lightweight edge Page Vitals, HTML Budget & Security Header audit (zero Node APIs).
+ * @param {string} targetUrl
+ * @param {typeof fetch} [fetchImpl]
+ */
+export async function auditVitalsLite(targetUrl, fetchImpl = fetch) {
+  let parsed;
+  try {
+    parsed = new URL(targetUrl);
+  } catch {
+    throw new Error("Invalid URL format.");
+  }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    throw new Error("Only http:// and https:// URLs are allowed.");
+  }
+  if (isBlockedHost(parsed.hostname)) {
+    throw new Error("Private, loopback, and internal hosts are blocked.");
+  }
+
+  const normalizedUrl = parsed.toString();
+  const started = Date.now();
+  const pageRes = await safeFetch(normalizedUrl, fetchImpl, {
+    "accept-encoding": "gzip, deflate, br",
+  });
+  const ttfbMs = Date.now() - started;
+  const html = pageRes.text || "";
+  const htmlKb = Math.round((new TextEncoder().encode(html).length / 1024) * 10) / 10;
+
+  const headMatch = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i);
+  const headHtml = headMatch ? headMatch[1] : html.slice(0, 8000);
+  const headScripts = [...headHtml.matchAll(/<script\b([^>]*)>/gi)].map((m) => m[1]);
+  const blockingScripts = headScripts.filter(
+    (attrs) => /\bsrc\s*=\s*["'][^"']+["']/i.test(attrs) && !/\b(async|defer)\b/i.test(attrs) && !/\btype\s*=\s*["']module["']/i.test(attrs)
+  ).length;
+  const stylesheetCount = (html.match(/<link\b[^>]*rel\s*=\s*["']stylesheet["'][^>]*>/gi) || []).length;
+  const hasViewport = /<meta\b[^>]*name\s*=\s*["']viewport["']/i.test(html);
+  const imgTags = [...html.matchAll(/<img\b[^>]*>/gi)].map((m) => m[0]);
+  const imgsMissingDimensions = imgTags.filter(
+    (tag) => !(/\bwidth\s*=\s*["']?\d+/i.test(tag) && /\bheight\s*=\s*["']?\d+/i.test(tag))
+  ).length;
+  const domElements = (html.match(/<[a-z][a-z0-9-]*\b/gi) || []).length;
+  const isCompressed = /\b(br|gzip|zstd|deflate)\b/i.test(pageRes.contentEncoding || "");
+  const hasCaching = Boolean(pageRes.cacheControl || pageRes.etag);
+  const isHttps = normalizedUrl.startsWith("https://");
+  const hasHsts = Boolean(pageRes.hsts);
+  const hasNosniff = /nosniff/i.test(pageRes.nosniff || "");
+  const hasCspOrReferrer = Boolean(pageRes.csp || pageRes.referrerPolicy);
+
+  const fixes = [];
+  let ttfbPts = ttfbMs <= 600 ? 20 : ttfbMs <= 1200 ? 14 : ttfbMs <= 2500 ? 8 : 0;
+  if (ttfbPts < 14) fixes.push(`Slow TTFB (${ttfbMs} ms); enable edge caching.`);
+
+  let payloadPts = (htmlKb <= 150 ? 8 : htmlKb <= 300 ? 4 : 0) + (isCompressed ? 7 : 0);
+  if (htmlKb > 150) fixes.push(`Trim HTML payload (${htmlKb} KB > 150 KB).`);
+  if (!isCompressed) fixes.push("Enable Brotli or gzip compression.");
+
+  let renderPts = 20;
+  if (blockingScripts > 0) {
+    renderPts -= Math.min(12, blockingScripts * 6);
+    fixes.push(`Found ${blockingScripts} render-blocking <script> tag(s) in <head>.`);
+  }
+  if (stylesheetCount > 3) {
+    renderPts -= Math.min(8, (stylesheetCount - 3) * 2);
+  }
+  renderPts = Math.max(0, renderPts);
+
+  let stabilityPts = (hasViewport ? 5 : 0) + (imgTags.length === 0 || imgsMissingDimensions === 0 ? 6 : 0) + 4;
+  if (!hasViewport) fixes.push("Add <meta name=\"viewport\">.");
+  if (imgsMissingDimensions > 0) fixes.push(`Add width/height to ${imgsMissingDimensions} image(s) to prevent CLS.`);
+
+  let domCachePts = (domElements <= 1500 ? 8 : domElements <= 2500 ? 4 : 0) + (hasCaching ? 7 : 0);
+  if (!hasCaching) fixes.push("Add Cache-Control or ETag header.");
+
+  let secPts = (isHttps ? 5 : 0) + (hasHsts ? 4 : 0) + (hasNosniff ? 3 : 0) + (hasCspOrReferrer ? 3 : 0);
+  if (!isHttps) fixes.push("Serve page over HTTPS.");
+
+  const score = Math.max(0, Math.min(100, ttfbPts + payloadPts + renderPts + stabilityPts + domCachePts + secPts));
+  return {
+    url: normalizedUrl,
+    score,
+    pageStatus: pageRes.status,
+    metrics: {
+      ttfbMs,
+      htmlKb,
+      isCompressed,
+      blockingScripts,
+      stylesheetCount,
+      hasViewport,
+      imgCount: imgTags.length,
+      imgsMissingDimensions,
+      domElements,
+      hasCaching,
+      isHttps,
+      hasHsts,
+      hasNosniff,
+      hasCspOrReferrer,
+    },
+    categories: {
+      ttfb: { score: ttfbPts, max: 20 },
+      payload: { score: payloadPts, max: 15 },
+      renderBlocking: { score: renderPts, max: 20 },
+      layoutStability: { score: stabilityPts, max: 15 },
+      domAndCaching: { score: domCachePts, max: 15 },
+      security: { score: secPts, max: 15 },
+    },
+    fixes,
+    measuredAt: new Date().toISOString(),
+  };
+}
+
 function jsonResponse(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data, null, 2), {
     status,
@@ -327,9 +444,26 @@ export default {
           ok: true,
           service: "geo-check-live-audit",
           version: WORKER_VERSION,
-          endpoints: ["/api/audit?url=https://example.com", "/api/badge?url=https://example.com"],
+          endpoints: [
+            "/api/audit?url=https://example.com",
+            "/api/badge?url=https://example.com",
+            "/api/vitals?url=https://example.com",
+          ],
         })
       );
+    }
+
+    if (reqUrl.pathname === "/api/vitals") {
+      const target = reqUrl.searchParams.get("url") || "";
+      if (!target) {
+        return finalize(jsonResponse({ error: "Missing required query parameter: url" }, 400));
+      }
+      try {
+        const result = await auditVitalsLite(target);
+        return finalize(jsonResponse(result, 200, { "Cache-Control": "public, max-age=300" }));
+      } catch (err) {
+        return finalize(jsonResponse({ error: err?.message || String(err) }, 400));
+      }
     }
 
     if (reqUrl.pathname === "/api/audit" || reqUrl.pathname === "/api/badge") {

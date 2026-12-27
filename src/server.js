@@ -27,6 +27,8 @@ import {
 } from "./presence.js";
 import { auditLocalProject } from "./project.js";
 import { formatSchemaMarkdown, validateSchemaEntities } from "./schema.js";
+import { auditPageVitals, formatVitalsMarkdown } from "./vitals.js";
+import { auditPageKeywords, formatKeywordsMarkdown } from "./keywords.js";
 import { EVIDENCE_RULES, OFFICIAL_SPECS, generateAgentRulesFile } from "./specs.js";
 import { VERSION } from "./version.js";
 
@@ -103,11 +105,13 @@ function renderDashboardHtml(defaultDir) {
   <main>
     <div class="eyebrow">
       <span>GEO-CHECK V${VERSION} · LOCAL STUDIO</span>
-      <span>127.0.0.1 · 9 TABS · ZERO DEPENDENCIES</span>
+      <span>127.0.0.1 · 11 TABS · ZERO DEPENDENCIES</span>
     </div>
     <h1>seo, geo, <em>omni-presence &amp; maps</em> studio</h1>
     <div class="tabs">
       <button class="tab active" onclick="setTab('audit', this)">Live Audit</button>
+      <button class="tab" onclick="setTab('vitals', this)">Vitals</button>
+      <button class="tab" onclick="setTab('keywords', this)">Keywords</button>
       <button class="tab" onclick="setTab('presence', this)">Omni-Presence</button>
       <button class="tab" onclick="setTab('crawl', this)">Full Crawl</button>
       <button class="tab" onclick="setTab('schema', this)">Schema</button>
@@ -122,6 +126,22 @@ function renderDashboardHtml(defaultDir) {
       <div class="row">
         <input id="audit-url" value="https://example.com" placeholder="https://example.com" />
         <button class="primary" onclick="runApi('/api/audit', { url: val('audit-url') })">Run Audit</button>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-vitals" style="display:none">
+      <div class="row">
+        <input id="vitals-target" value="https://example.com" placeholder="URL, local HTML file, or raw HTML" />
+        <select id="vitals-lang" style="max-width:110px"><option value="en">EN</option><option value="tr">TR</option></select>
+        <button class="primary" onclick="runApi('/api/vitals', { target: val('vitals-target'), lang: val('vitals-lang') })">Run Vitals</button>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-keywords" style="display:none">
+      <div class="row">
+        <input id="kw-target" value="https://example.com" placeholder="URL, local HTML file, or raw HTML" />
+        <select id="kw-lang" style="max-width:110px"><option value="en">EN</option><option value="tr">TR</option></select>
+        <button class="primary" onclick="runApi('/api/keywords', { target: val('kw-target'), lang: val('kw-lang') })">Find Gaps</button>
       </div>
     </div>
 
@@ -220,7 +240,7 @@ function renderDashboardHtml(defaultDir) {
   </main>
   <script>
     const val = (id) => document.getElementById(id).value.trim();
-    const TABS = ['audit','presence','crawl','schema','maps','compare','fix','blog','backlinks'];
+    const TABS = ['audit','vitals','keywords','presence','crawl','schema','maps','compare','fix','blog','backlinks'];
     function setTab(name, btn) {
       document.querySelectorAll('.tab').forEach(t => { if (t.getAttribute('onclick')?.startsWith('setTab')) t.classList.remove('active'); });
       btn.classList.add('active');
@@ -262,6 +282,8 @@ export function createDashboardServer(opts = {}) {
   const schemaImpl = opts.schemaImpl || validateSchemaEntities;
   const mapsAuditImpl = opts.mapsAuditImpl || auditLocalSiteSignals;
   const presenceImpl = opts.presenceImpl || checkOmniPresence;
+  const vitalsImpl = opts.vitalsImpl || auditPageVitals;
+  const keywordsImpl = opts.keywordsImpl || auditPageKeywords;
 
   return createServer(async (req, res) => {
     const urlPath = (req.url || "/").split("?")[0];
@@ -272,7 +294,7 @@ export function createDashboardServer(opts = {}) {
       return;
     }
     if (req.method === "GET" && urlPath === "/api/health") {
-      sendJson(res, 200, { ok: true, name: "geo-check", version: VERSION, tabs: 9 });
+      sendJson(res, 200, { ok: true, name: "geo-check", version: VERSION, tabs: 11 });
       return;
     }
     if (req.method !== "POST") {
@@ -288,6 +310,16 @@ export function createDashboardServer(opts = {}) {
         if (!body.url) return sendJson(res, 400, { error: "url is required" });
         const report = await auditImpl(body.url, lang);
         return sendJson(res, 200, report);
+      }
+      if (urlPath === "/api/vitals") {
+        if (!body.target) return sendJson(res, 400, { error: "target is required" });
+        const report = await vitalsImpl(body.target, { lang });
+        return sendJson(res, 200, { report, markdown: formatVitalsMarkdown(report, lang) });
+      }
+      if (urlPath === "/api/keywords") {
+        if (!body.target) return sendJson(res, 400, { error: "target is required" });
+        const report = await keywordsImpl(body.target, { lang });
+        return sendJson(res, 200, { report, markdown: formatKeywordsMarkdown(report, lang) });
       }
       if (urlPath === "/api/presence") {
         if (!body.url && !body.name) {

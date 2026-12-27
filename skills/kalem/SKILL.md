@@ -15,19 +15,25 @@ description: Content & Blog Architecture Master — reads the repository to desi
 
 ## Workflow
 
-1. **Generate a 12-Article Blueprint From the Codebase**
+1. **Find Keyword & Question Gaps First**
    ```bash
-   npx geo-check blog . --site-url https://example.com --lang en
-   npx geo-check blog . --site-url https://example.com --write-drafts ./content/blog
+   npx -y github:DevBruceWayne/geo-check keywords https://example.com --lang en
+   ```
+   Check `alignment.score` (`<title>` <-> `<h1>` <-> body) and pick 2-3 high-intent question headings from `questionOpportunities`.
+
+2. **Generate a 12-Article Blueprint From the Codebase**
+   ```bash
+   npx -y github:DevBruceWayne/geo-check blog . --site-url https://example.com --lang en
+   npx -y github:DevBruceWayne/geo-check blog . --site-url https://example.com --write-drafts ./content/blog
    ```
    Review all 4 clusters (`pillar`, `comparison`, `tutorial`, `faq-glossary`) and align titles with verified product capabilities.
 
-2. **Author High-Citation Content (Zero AI Slop)**
+3. **Author High-Citation Content (Zero AI Slop)**
    Follow `references/blog-citability-blueprint.md`: open with a concise direct-answer capsule, use question-based `##`/`###` headings (`?`), include semantic Markdown tables, cite verified numbers, and link to at least 2 real internal routes.
 
-3. **Lint Every Draft Before Publishing**
+4. **Lint Every Draft Before Publishing**
    ```bash
-   npx geo-check blog ./content/blog --lint
+   npx -y github:DevBruceWayne/geo-check blog ./content/blog --lint
    ```
    Fix any missing frontmatter, thin word count (`< 300`), missing internal links, or cliché filler flagged by the linter.
 

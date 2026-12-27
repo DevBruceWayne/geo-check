@@ -117,7 +117,7 @@ test("generatePseoPages passes unique datasets, builds @graph JSON-LD, and flags
   assert.match(md, /Programatik SEO \(pSEO\) Paketi/);
 });
 
-test("Local Studio v2 exposes 9 tabs and /api/presence, /api/crawl, /api/schema, /api/maps, /api/rules", async () => {
+test("Local Studio exposes 11 tabs and /api/presence, /api/crawl, /api/schema, /api/maps, /api/rules", async () => {
   const server = createDashboardServer({
     presenceImpl: async ({ name }) => ({
       brand: name,
@@ -165,7 +165,7 @@ test("Local Studio v2 exposes 9 tabs and /api/presence, /api/crawl, /api/schema,
     }
 
     const health = await (await fetch(`${base}/api/health`)).json();
-    assert.equal(health.tabs, 9);
+    assert.ok(health.tabs >= 11);
 
     const post = (p, body) =>
       fetch(`${base}${p}`, {

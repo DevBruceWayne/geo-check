@@ -15,12 +15,13 @@ description: Crawler Gatekeeper & Technical Breakthrough — opens robots.txt fo
 
 ## Workflow
 
-1. **Diagnose Bot Access & Raw HTML**
+1. **Diagnose Bot Access, Raw HTML & Page Vitals**
    ```bash
-   npx geo-check audit https://example.com --json
-   npx geo-check project . --lang en
+   npx -y github:DevBruceWayne/geo-check audit https://example.com --json
+   npx -y github:DevBruceWayne/geo-check vitals https://example.com --json
+   npx -y github:DevBruceWayne/geo-check project . --lang en
    ```
-   Inspect `aiFetchStatus`, `perplexityFetchStatus`, `claudeFetchStatus`, `robots.bots`, `html.ssrReadable`, and `platforms`.
+   Inspect `aiFetchStatus`, `perplexityFetchStatus`, `claudeFetchStatus`, `robots.bots`, `html.ssrReadable`, `platforms`, `blockingScripts`, and `ttfbMs`.
 
 2. **Open `robots.txt` Properly**
    Apply the exact framework recipe in `references/framework-ssr-waf.md`. Explicitly allow `OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot`, `Claude-SearchBot`, `Googlebot`, and `Bingbot` with `Allow: /` and include `Sitemap: https://example.com/sitemap.xml`. Never duplicate static `public/robots.txt` if Next.js already serves `app/robots.ts` or `app/robots.txt/route.ts`.
@@ -38,3 +39,4 @@ description: Crawler Gatekeeper & Technical Breakthrough — opens robots.txt fo
 - `OAI-SearchBot`, `PerplexityBot`, and `Claude-SearchBot` all return `HTTP 200`.
 - `robots.txt` allows all core search crawlers and declares `Sitemap:`.
 - Raw HTML for key routes passes `ssrReadable: true` (`>= 40` visible words) with zero accidental `noindex` tags.
+- `vitals` reports zero render-blocking `<head>` scripts, explicit image `width/height` dimensions, and HTTPS/compression enabled.

@@ -2,6 +2,12 @@
 
 All notable changes to `geo-check` are documented in this file.
 
+## [4.4.0] - 2026-12-27
+### Added
+- **Local Studio v3 (`src/server.js`):** upgraded from 9 to **11 tabs** with live `Vitals` (`POST /api/vitals`) and `Keywords` (`POST /api/keywords`) panels (EN/TR).
+- **Cloudflare Worker `/api/vitals` Endpoint (`workers/live-audit/worker.js`):** SSRF-guarded edge Page Vitals, HTML Budget & Security Header scorer (`GET` + `HEAD` + CORS + 5-min cache).
+- **Upgraded `alparslan` & `kalem` Skills:** integrated `vitals` diagnostics into `alparslan` and `keywords` gap analysis into `kalem`, aligned to GitHub-first `npx -y github:DevBruceWayne/geo-check` commands.
+
 ## [4.3.0] - 2026-12-27
 ### Added
 - **Page Vitals, HTML Budget & Security Header Auditor (`src/vitals.js`, `geo-check vitals`):** zero-dependency 100-point audit for TTFB, HTML payload size, compression, render-blocking `<head>` scripts, CLS image dimensions, lazy loading, DOM count, caching, and HTTPS/HSTS/nosniff/CSP headers.
