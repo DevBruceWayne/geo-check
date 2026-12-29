@@ -11,6 +11,8 @@
 
 Zero-dependency **Full-Stack SEO, GEO, pSEO, Tiered Internal Links, Omni-Presence Matrix, 7-Platform Maps, Vitals, Keywords, Crawler, Schema, Blog & Backlink Operating System** — CLI, **19-tool stdio MCP server**, **Local Studio v3 (12 tabs)**, **live GitHub Pages Playground**, **GitHub Action**, **BYOK AI citation checker**, and **9 specialist agent skills** in one package. No monthly SaaS bills, no heavy frameworks, no dependencies.
 
+> **Sibling Toolkit:** Pair `geo-check` (*Discovery: SEO, GEO, AI crawlers, Maps*) with **[`DevBruceWayne/growth-check`](https://github.com/DevBruceWayne/growth-check)** (*Conversion & Growth: Codebase X-Ray, CRO, anti-slop copy, analytics, launch packs, email & A/B experiments*).
+
 **[Open Live Playground &rarr;](https://devbrucewayne.github.io/geo-check/)** · **[Live Audit API &rarr;](https://geo-check-live-audit.fatihmcicek5.workers.dev/api/health)** · **[2026 Live Benchmark (100 Sites) &rarr;](BENCHMARKS.md)** · **[HTML Leaderboard &rarr;](https://devbrucewayne.github.io/geo-check/benchmarks.html)** · **[Glama MCP &rarr;](https://glama.ai/mcp/servers/DevBruceWayne/geo-check)**
 
 ![geo-check animated terminal demo](docs/demo-terminal.svg)

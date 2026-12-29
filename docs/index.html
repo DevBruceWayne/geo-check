@@ -6,6 +6,8 @@
 <title>geo-check v4.5 — Free SEO, GEO, Tiered Links &amp; Omni-Presence Playground</title>
 <meta name="description" content="Free zero-dependency playground for geo-check v4.5: tiered internal links, live URL scorer, pSEO generator, Omni-Presence matrix, vitals, keywords, 19 MCP tools, 9 skills, Maps SEO, and benchmarks." />
 <link rel="canonical" href="https://devbrucewayne.github.io/geo-check/" />
+<link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+<link rel="manifest" href="./manifest.json" />
 <meta property="og:title" content="geo-check v4.5 — Free SEO, GEO, Tiered Links & Omni-Presence OS" />
 <meta property="og:description" content="Generate AI-native discovery files, 12-article blog plans, 25-directory backlink checklists, and MCP configs right in your browser." />
 <meta property="og:type" content="website" />
@@ -69,7 +71,7 @@
 <body>
 <main>
   <div class="eyebrow">
-    <span>GEO-CHECK V4.1 · LIVE PLAYGROUND</span>
+    <span>GEO-CHECK V4.5 · LIVE PLAYGROUND</span>
     <span>ZERO DEPENDENCIES · 19 MCP · 9 SKILLS</span>
   </div>
   <h1>free <em>seo, geo, blog &amp; backlink</em> operating system</h1>
@@ -78,6 +80,7 @@
     <span class="cmd">npx skills add DevBruceWayne/geo-check</span>
     <a class="btn-link" href="https://github.com/DevBruceWayne/geo-check" target="_blank" rel="noopener">GitHub Repo &rarr;</a>
     <a class="btn-link" style="background:#0F766E;" href="./benchmarks.html">2026 Benchmarks (100 Sites) &rarr;</a>
+    <a class="btn-link" style="background:#52229C;" href="https://github.com/DevBruceWayne/growth-check" target="_blank" rel="noopener">Sibling: growth-check (CRO &amp; Growth) &rarr;</a>
   </div>
 
   <div class="tabs">
@@ -177,9 +180,25 @@
     <div id="presence-out"></div>
   </section>
 
+  <section class="panel" aria-label="FAQ">
+    <h2 style="font-family:'SF Mono',Menlo,monospace;font-size:12px;text-transform:uppercase;letter-spacing:0.1em;color:#6B665E;margin-bottom:12px;">FAQ</h2>
+    <details style="padding:10px 0;border-bottom:1px solid #E5DFD3;">
+      <summary style="font-weight:600;cursor:pointer;">Is geo-check really free with zero dependencies?</summary>
+      <p class="chk-meta" style="margin-top:6px;">Yes. MIT licensed, 0 runtime npm packages, runs directly via GitHub (<code>npx -y github:DevBruceWayne/geo-check</code>) or local clone.</p>
+    </details>
+    <details style="padding:10px 0;border-bottom:1px solid #E5DFD3;">
+      <summary style="font-weight:600;cursor:pointer;">Does this playground store cookies or personal data?</summary>
+      <p class="chk-meta" style="margin-top:6px;">No cookies, no accounts, and no personal data are collected. Only your optional Worker API URL stays in local browser storage.</p>
+    </details>
+    <details style="padding:10px 0;">
+      <summary style="font-weight:600;cursor:pointer;">How do geo-check and growth-check work together?</summary>
+      <p class="chk-meta" style="margin-top:6px;"><code>geo-check</code> handles discovery (SEO, GEO, AI crawlers, Schema, Maps). Sibling <a href="https://github.com/DevBruceWayne/growth-check" target="_blank" rel="noopener"><code>growth-check</code></a> handles conversion (CRO, anti-slop copy, analytics, launch packs, email &amp; A/B tests).</p>
+    </details>
+  </section>
+
   <footer>
     <span>MIT License · Built with zero dependencies</span>
-    <span><a href="https://github.com/DevBruceWayne/geo-check">github.com/DevBruceWayne/geo-check</a> · <a href="https://x.com/DevBruceWayne">@DevBruceWayne</a></span>
+    <span><a href="https://github.com/DevBruceWayne/geo-check">GitHub</a> · <a href="https://github.com/DevBruceWayne/geo-check/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/DevBruceWayne/geo-check/issues">Contact / Issues</a> · <a href="https://github.com/DevBruceWayne/growth-check">growth-check</a> · <a href="https://x.com/DevBruceWayne">@DevBruceWayne</a></span>
   </footer>
 </main>
 <script>
@@ -212,18 +231,42 @@
   ];
 
   const esc = (s) => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  function captureFirstTouchUtm() {
+    try {
+      const p = new URLSearchParams(window.location.search);
+      const utm = {
+        utm_source: p.get("utm_source") || "",
+        utm_medium: p.get("utm_medium") || "",
+        utm_campaign: p.get("utm_campaign") || ""
+      };
+      if (utm.utm_source && !localStorage.getItem("geo_first_utm")) {
+        localStorage.setItem("geo_first_utm", JSON.stringify(utm));
+      }
+      return utm;
+    } catch { return {}; }
+  }
+  function trackEvent(name, props) {
+    try {
+      if (typeof window.umami?.track === "function") {
+        window.umami.track(name, Object.assign({}, props || {}, captureFirstTouchUtm()));
+      }
+    } catch {}
+  }
+  captureFirstTouchUtm();
   function showTab(id, btn) {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     btn.classList.add('active');
     ['live','fix','blog','backlinks','prompts','specs','maps','presence'].forEach(k => {
       document.getElementById('tab-' + k).style.display = k === id ? 'block' : 'none';
     });
+    trackEvent('tab_switched', { tab: id });
   }
   async function runLiveScore() {
     const target = document.getElementById('l-url').value.trim();
     const apiBase = document.getElementById('l-api').value.trim().replace(/\/+$/, '');
     if (apiBase) localStorage.setItem('geo-check-worker-url', apiBase);
-    const cli = `npx -y @devbrucewayne/geo-check audit ${target} --html ./geo-report.html`;
+    trackEvent('live_audit_run', { mode: apiBase ? 'worker' : 'cli' });
+    const cli = `npx -y github:DevBruceWayne/geo-check audit ${target} --html ./geo-report.html`;
     if (!apiBase) {
       document.getElementById('live-out').innerHTML =
         codeCard("Instant Local Audit (Zero Deps)", cli, "lcli") +
