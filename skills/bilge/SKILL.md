@@ -17,8 +17,8 @@ description: AI Knowledge, Citability & llms.txt Architect — creates llms.txt,
 
 1. **Generate AI-Native Discovery Files (Framework-Aware)**
    ```bash
-   npx geo-check project . --apply --site-url https://example.com
-   npx geo-check fix https://example.com --framework next --out-dir ./geo-next
+   npx -y github:DevBruceWayne/geo-check project . --apply --site-url https://example.com
+   npx -y github:DevBruceWayne/geo-check fix https://example.com --framework next --out-dir ./geo-next
    ```
    Review and enrich `llms.txt`, `llms-full.txt`, and `/.well-known/agent-card.json` using factual product descriptions and canonical links. On GitHub Pages, add an empty `.nojekyll` file so `.well-known/` is served cleanly.
 
@@ -32,7 +32,7 @@ description: AI Knowledge, Citability & llms.txt Architect — creates llms.txt,
 
 4. **Verify Live AI-Native & Citability Scores**
    ```bash
-   npx geo-check audit https://example.com --json
+   npx -y github:DevBruceWayne/geo-check audit https://example.com --json
    ```
 
 ## References

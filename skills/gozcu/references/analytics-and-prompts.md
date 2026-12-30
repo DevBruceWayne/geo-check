@@ -28,7 +28,7 @@ Feed missing third-party citations back to **`fatih`** (content/distribution) an
 
 ## 4. Per-Release Regression Checklist
 ```bash
-npx geo-check audit https://example.com --crawl 5 --html ./geo-audit-report.html --md
+npx -y github:DevBruceWayne/geo-check audit https://example.com --crawl 5 --html ./geo-audit-report.html --md
 ```
 - Compare all 6 category scores (`crawlers`, `readability`, `schema`, `technical`, `aiNative`, `citability`) against the previous release.
 - Investigate any drop `>= 5` points or any new `403` / `404` status immediately.

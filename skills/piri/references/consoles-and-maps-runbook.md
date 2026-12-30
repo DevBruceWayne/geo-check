@@ -37,8 +37,8 @@ Keep all 3 fields character-for-character identical across every platform:
 | **Foursquare Places** | https://foursquare.com | Global location graph & enterprise APIs |
 | **Waze Places** | https://www.waze.com | Navigation pin & entrance/parking accuracy |
 
-- Run `npx geo-check maps "Business Name" --city "City" --category "Category" --site-url https://example.com --out-dir ./geo-maps` to generate the full 90-day playbook, `local-business-schema.html` JSON-LD (`hasMap` + `PostalAddress` + `OpeningHours`), HTML report, and competitor analysis prompt for Claude/Codex/Grok.
-- Verify site readiness with `npx geo-check maps "Business Name" --audit https://example.com --city "City"`.
+- Run `npx -y github:DevBruceWayne/geo-check maps "Business Name" --city "City" --category "Category" --site-url https://example.com --out-dir ./geo-maps` to generate the full 90-day playbook, `local-business-schema.html` JSON-LD (`hasMap` + `PostalAddress` + `OpeningHours`), HTML report, and competitor analysis prompt for Claude/Codex/Grok.
+- Verify site readiness with `npx -y github:DevBruceWayne/geo-check maps "Business Name" --audit https://example.com --city "City"`.
 
 ## 6. Browser-Agent Safety Rules
 - The human signs in to Google, Bing, and Yandex directly and completes any 2FA or CAPTCHA challenge.

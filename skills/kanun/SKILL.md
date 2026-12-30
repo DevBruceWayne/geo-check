@@ -17,19 +17,19 @@ description: Official Primary-Source SEO & AI Search Rules Guard — grounds eve
 
 1. **Inspect the 7 Official Primary Sources & 18 Rules**
    ```bash
-   npx geo-check rules list --lang en
+   npx -y github:DevBruceWayne/geo-check rules list --lang en
    ```
    Review `references/official-primary-specs.md` whenever validating a disputed SEO or AI-search rule.
 
 2. **Export Traceable Rule Files Into the Repository**
    ```bash
-   npx geo-check rules export . --target all --lang en
+   npx -y github:DevBruceWayne/geo-check rules export . --target all --lang en
    ```
    Installs `.claude/rules/seo-geo-official-specs.md`, `.cursor/rules/seo-geo-official-specs.mdc`, and `SEO-GEO-OFFICIAL-RULES.md` without overwriting existing files unless `--force` is passed.
 
 3. **Run Evidence-Cited Audits**
    ```bash
-   npx geo-check audit https://example.com --html ./geo-audit-report.html
+   npx -y github:DevBruceWayne/geo-check audit https://example.com --html ./geo-audit-report.html
    ```
    Confirm every finding displays its exact primary-source citation (`Google Search Central`, `Cloudflare AI Crawl Control`, `Schema.org`, `llmstxt.org`, `Bing Webmaster Guidelines`).
 

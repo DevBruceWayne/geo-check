@@ -476,8 +476,8 @@ if (subcommand === "mcp") {
         }
         console.log(
           tr
-            ? "\nKurulum: npx geo-check skills install . [--skill fatih,piri]"
-            : "\nInstall: npx geo-check skills install . [--skill fatih,piri]"
+            ? "\nKurulum: npx -y github:DevBruceWayne/geo-check skills install . [--skill fatih,piri]"
+            : "\nInstall: npx -y github:DevBruceWayne/geo-check skills install . [--skill fatih,piri]"
         );
       }
       process.exit(0);
