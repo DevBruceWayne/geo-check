@@ -3,7 +3,7 @@
 ## 1. Key File Setup & Verification
 ```bash
 # Generate and write public/<32-char-hex>.txt safely
-npx geo-check project . --apply --with-indexnow-key --site-url https://example.com
+npx -y github:DevBruceWayne/geo-check project . --apply --with-indexnow-key --site-url https://example.com
 
 # After deploy, verify exact key text is served with HTTP 200
 curl -sI https://example.com/<KEY>.txt
@@ -13,10 +13,10 @@ curl -s https://example.com/<KEY>.txt
 ## 2. Submitting URLs via `geo-check indexnow`
 ```bash
 # Validate payload locally first (zero network call)
-npx geo-check indexnow --host example.com --key <KEY> --url https://example.com/ --dry-run
+npx -y github:DevBruceWayne/geo-check indexnow --host example.com --key <KEY> --url https://example.com/ --dry-run
 
 # Live POST to https://api.indexnow.org/indexnow
-npx geo-check indexnow \
+npx -y github:DevBruceWayne/geo-check indexnow \
   --host example.com \
   --key <KEY> \
   --url https://example.com/ \

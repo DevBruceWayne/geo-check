@@ -12,7 +12,7 @@
 
 ## 4-Sprint Rollout Roadmap
 1. **Sprint 1 — Audit & Baseline (`fatih` + `gozcu`)**
-   - Run `npx geo-check project . --html ./geo-audit-report.html`.
+   - Run `npx -y github:DevBruceWayne/geo-check project . --html ./geo-audit-report.html`.
    - Record baseline scores across all 6 categories and save Markdown snapshot.
 2. **Sprint 2 — Open the Gateways (`alparslan` + `ulak`)**
    - Fix `robots.txt` for all 10 crawlers, eliminate WAF `403` blocks, ensure SSR/SSG raw HTML.

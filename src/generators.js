@@ -221,7 +221,7 @@ export function generateVisibilityPlaybook(opts = {}) {
 > Overall Commander Skill: **\`fatih\`** (delegates to \`alparslan\`, \`bilge\`, \`piri\`, \`ulak\`, and \`gozcu\`).
 
 ## Phase 1 · Codebase & AI-Native Readiness (\`alparslan\` + \`bilge\`)
-- [ ] Run \`npx geo-check init --site-url ${siteUrl} --apply\`
+- [ ] Run \`npx -y github:DevBruceWayne/geo-check init --site-url ${siteUrl} --apply\`
 - [ ] **\`alparslan\`:** Confirm \`robots.txt\` allows \`OAI-SearchBot\`, \`ChatGPT-User\`, \`PerplexityBot\`, \`Claude-SearchBot\`, \`Googlebot\`, and \`Bingbot\`, and key pages render real copy in raw HTML (SSR/SSG).
 - [ ] **\`bilge\`:** Confirm \`sitemap.xml\`, \`llms.txt\`, \`llms-full.txt\`, and \`/.well-known/agent-card.json\` exist (or are served by Next.js App Router \`route.ts\` handlers).
 - [ ] **\`bilge\`:** Add \`Organization\`, \`SoftwareApplication\`, or \`LocalBusiness\` JSON-LD with verified \`sameAs\` links (GitHub, X, LinkedIn).
@@ -239,7 +239,7 @@ export function generateVisibilityPlaybook(opts = {}) {
 - [ ] Place a 32-character hex IndexNow key file (\`<KEY>.txt\`) at \`${siteUrl}/<KEY>.txt\`.
 - [ ] Ping updated URLs instantly after deploy:
   \`\`\`bash
-  npx geo-check indexnow --host ${host} --key <YOUR_32_CHAR_KEY> --url ${siteUrl}/
+  npx -y github:DevBruceWayne/geo-check indexnow --host ${host} --key <YOUR_32_CHAR_KEY> --url ${siteUrl}/
   \`\`\`
 
 ## Phase 4 · Yandex Webmaster & Brave Search Independent Index (\`piri\`)
@@ -249,7 +249,7 @@ export function generateVisibilityPlaybook(opts = {}) {
 - [ ] Open \`https://search.brave.com/submit-url\` and submit \`${siteUrl}/\` (Brave runs an independent index feeding Brave Search and AI search APIs).
 
 ## Phase 5 · Local & Maps Visibility (\`piri\`)
-- [ ] Run \`npx geo-check fix ${siteUrl} --local --out-dir ./geo-local\`
+- [ ] Run \`npx -y github:DevBruceWayne/geo-check fix ${siteUrl} --local --out-dir ./geo-local\`
 - [ ] Keep **Name, Address, and Phone (NAP)** identical across:
   - Google Business Profile: \`https://business.google.com\`
   - Bing Places: \`https://www.bingplaces.com\` (sync from Google)
@@ -258,12 +258,12 @@ export function generateVisibilityPlaybook(opts = {}) {
 ## Phase 6 · Post-Deploy Verification, Monitoring & CI Gate (\`gozcu\` + \`fatih\`)
 - [ ] Verify live site across up to 5 internal pages:
   \`\`\`bash
-  npx geo-check audit ${siteUrl} --crawl 5 --min-score 85 --html ./geo-audit-report.html
+  npx -y github:DevBruceWayne/geo-check audit ${siteUrl} --crawl 5 --min-score 85 --html ./geo-audit-report.html
   \`\`\`
 - [ ] **Flagship \`fatih\` Commander Prompt (Claude Code / Codex / Antigravity):**
   \`\`\`text
   Use the installed fatih skill and GEO-PLAYBOOK.md.
-  Run \`npx geo-check project . --html ./geo-audit-report.html\`.
+  Run \`npx -y github:DevBruceWayne/geo-check project . --html ./geo-audit-report.html\`.
   Coordinate alparslan, bilge, piri, ulak, and gozcu to fix every HIGH and MEDIUM finding in the repo, then walk me through any remaining Search Console, Bing, IndexNow, and Yandex steps.
   \`\`\`
 - [ ] **Chrome Browser Agent Prompt (\`piri\`):**

@@ -18,9 +18,9 @@ description: Maps, Local Search & Webmaster Cartography — sets up Google Searc
 
 1. **Generate 90-Day Maps Playbook, Local Pack & Audit**
    ```bash
-   npx geo-check maps "Acme Clinic" --city "Istanbul" --category "Dentist" --site-url https://example.com --phone "+90 212 000 00 00" --out-dir ./geo-maps
-   npx geo-check maps "Acme Clinic" --audit https://example.com --city "Istanbul"
-   npx geo-check project . --playbook --site-url https://example.com
+   npx -y github:DevBruceWayne/geo-check maps "Acme Clinic" --city "Istanbul" --category "Dentist" --site-url https://example.com --phone "+90 212 000 00 00" --out-dir ./geo-maps
+   npx -y github:DevBruceWayne/geo-check maps "Acme Clinic" --audit https://example.com --city "Istanbul"
+   npx -y github:DevBruceWayne/geo-check project . --playbook --site-url https://example.com
    ```
 
 2. **Verify All 4 Search Consoles & Independent Indexes**

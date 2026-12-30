@@ -52,4 +52,4 @@ When `OAI-SearchBot`, `PerplexityBot`, or `Claude-SearchBot` returns `HTTP 403`:
 1. Open Cloudflare Dashboard -> **Security -> WAF -> Custom rules**.
 2. Add a rule matching `(http.user_agent contains "OAI-SearchBot") or (http.user_agent contains "PerplexityBot") or (http.user_agent contains "Claude-SearchBot")`.
 3. Pair with verified bot status where available (`cf.client.bot`) and action **Skip** (Bot Fight Mode / Managed Challenge / Rate Limiting as appropriate for your security posture).
-4. Re-run `npx geo-check audit https://example.com` and confirm HTTP `200`.
+4. Re-run `npx -y github:DevBruceWayne/geo-check audit https://example.com` and confirm HTTP `200`.

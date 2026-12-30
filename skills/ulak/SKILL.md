@@ -17,14 +17,14 @@ description: Instant Indexing & Live Signal Dispatch — generates IndexNow keys
 
 1. **Provision & Verify IndexNow Key**
    ```bash
-   npx geo-check project . --apply --with-indexnow-key --site-url https://example.com
+   npx -y github:DevBruceWayne/geo-check project . --apply --with-indexnow-key --site-url https://example.com
    ```
    After deployment, confirm the key file resolves with `HTTP 200` and exact matching body using `curl -s https://example.com/<KEY>.txt`.
 
 2. **Dry-Run & Dispatch IndexNow Ping**
    ```bash
-   npx geo-check indexnow --host example.com --key <KEY> --url https://example.com/ --dry-run
-   npx geo-check indexnow --host example.com --key <KEY> --url https://example.com/ --url https://example.com/pricing
+   npx -y github:DevBruceWayne/geo-check indexnow --host example.com --key <KEY> --url https://example.com/ --dry-run
+   npx -y github:DevBruceWayne/geo-check indexnow --host example.com --key <KEY> --url https://example.com/ --url https://example.com/pricing
    ```
    Follow status code troubleshooting in `references/indexnow-ci-gate.md` (`200`/`202` accepted, `403` key mismatch, `422` invalid URL/host).
 

@@ -219,6 +219,9 @@ const VALID_SUBCOMMANDS = new Set([
   "presence",
   "pseo",
   "doctor",
+  "vitals",
+  "keywords",
+  "links",
 ]);
 const FORBIDDEN_TERMS = [/\befor\b/i, /\be4less\b/i];
 
@@ -284,8 +287,8 @@ export function validateSkillSuite(skillsRoot = BUNDLED_SKILLS_ROOT, catalog = S
       }
     }
 
-    // 5. All `npx geo-check <subcmd>` or backticked `geo-check <subcmd>` invocations must use valid subcommands
-    for (const m of content.matchAll(/(?:npx\s+|`)geo-check\s+([a-z][a-z0-9-]*)/g)) {
+    // 5. All `npx -y github:DevBruceWayne/geo-check <subcmd>` or backticked `geo-check <subcmd>` invocations must use valid subcommands
+    for (const m of content.matchAll(/(?:npx\s+(?:-y\s+)?(?:github:DevBruceWayne\/)?|`)geo-check\s+([a-z][a-z0-9-]*)/g)) {
       const cmd = m[1];
       if (!VALID_SUBCOMMANDS.has(cmd)) {
         errors.push(`[${entry.name}] Unknown geo-check subcommand referenced: '${cmd}'.`);

@@ -18,8 +18,8 @@ Umbrella router for all 6 specialist skills installed alongside it.
 
 1. **Inspect Available Skills**
    ```bash
-   npx geo-check skills list --lang en
-   npx geo-check skills validate
+   npx -y github:DevBruceWayne/geo-check skills list --lang en
+   npx -y github:DevBruceWayne/geo-check skills validate
    ```
 
 2. **Route to the Right Specialist**
@@ -37,10 +37,10 @@ Umbrella router for all 6 specialist skills installed alongside it.
 
 3. **Run One-Command Onboarding, Competitor Diff, or MCP Server**
    ```bash
-   npx geo-check init --site-url https://example.com --apply
-   npx geo-check compare https://example.com https://competitor.com --md
-   npx geo-check prompts "YourBrand" --site-url https://example.com
-   npx geo-check mcp
+   npx -y github:DevBruceWayne/geo-check init --site-url https://example.com --apply
+   npx -y github:DevBruceWayne/geo-check compare https://example.com https://competitor.com --md
+   npx -y github:DevBruceWayne/geo-check prompts "YourBrand" --site-url https://example.com
+   npx -y github:DevBruceWayne/geo-check mcp
    ```
 
 ## References
@@ -48,4 +48,4 @@ Umbrella router for all 6 specialist skills installed alongside it.
 
 ## Done Criteria
 - Request is cleanly routed to the matching specialist skill (or `fatih` for end-to-end orchestration).
-- `npx geo-check skills validate` reports zero errors across the installed suite.
+- `npx -y github:DevBruceWayne/geo-check skills validate` reports zero errors across the installed suite.

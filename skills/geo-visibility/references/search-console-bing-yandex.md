@@ -17,7 +17,7 @@
 2. Host the exact key string at `https://your-domain.com/<key>.txt`.
 3. Submit changed URLs after deploy:
    ```bash
-   npx geo-check indexnow --host your-domain.com --key <KEY> --url https://your-domain.com/
+   npx -y github:DevBruceWayne/geo-check indexnow --host your-domain.com --key <KEY> --url https://your-domain.com/
    ```
 
 ## 4. Yandex Webmaster
