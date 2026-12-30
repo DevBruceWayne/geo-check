@@ -126,11 +126,11 @@ Reproducible live audit measured on **2026-12-28** with `geo-check v4.5.0` (zero
 
 ## Reproduce It Yourself
 ```bash
-npx -y @devbrucewayne/geo-check batch --file benchmarks/sites.txt --html ./benchmarks.html
+npx -y github:DevBruceWayne/geo-check batch --file benchmarks/sites.txt --html ./benchmarks.html
 ```
 
 Or audit your own domain:
 ```bash
 npx skills add DevBruceWayne/geo-check
-npx -y @devbrucewayne/geo-check audit https://example.com --html ./geo-report.html
+npx -y github:DevBruceWayne/geo-check audit https://example.com --html ./geo-report.html
 ```

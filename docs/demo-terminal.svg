@@ -28,15 +28,15 @@
   <circle cx="22" cy="19" r="6" fill="#EF4444"/>
   <circle cx="42" cy="19" r="6" fill="#F59E0B"/>
   <circle cx="62" cy="19" r="6" fill="#22C55E"/>
-  <text x="460" y="24" text-anchor="middle" class="mono muted" font-size="12">@devbrucewayne/geo-check — zsh</text>
+  <text x="460" y="24" text-anchor="middle" class="mono muted" font-size="12">DevBruceWayne/geo-check — zsh</text>
 
   <g class="mono">
-    <text x="28" y="76" class="l1"><tspan class="teal">$</tspan><tspan class="white"> npx -y @devbrucewayne/geo-check doctor</tspan></text>
+    <text x="28" y="76" class="l1"><tspan class="teal">$</tspan><tspan class="white"> npx -y github:DevBruceWayne/geo-check doctor</tspan></text>
     <text x="28" y="106" class="l2"><tspan class="green">  [OK]</tspan><tspan class="white"> zero-runtime-deps: 0 runtime dependencies</tspan></text>
     <text x="28" y="132" class="l3"><tspan class="green">  [OK]</tspan><tspan class="white"> skills-suite: 10 skills checked (0 errors)</tspan></text>
     <text x="28" y="158" class="l4"><tspan class="green">  [OK]</tspan><tspan class="white"> mcp-tools: 19 native MCP tools · 7 official specs</tspan></text>
 
-    <text x="28" y="206" class="l5"><tspan class="teal">$</tspan><tspan class="white"> npx -y @devbrucewayne/geo-check audit https://devbrucewayne.github.io/geo-check/</tspan></text>
+    <text x="28" y="206" class="l5"><tspan class="teal">$</tspan><tspan class="white"> npx -y github:DevBruceWayne/geo-check audit https://devbrucewayne.github.io/geo-check/</tspan></text>
     <text x="28" y="236" class="l6"><tspan class="amber">Score:</tspan><tspan class="green" font-weight="700"> 100/100</tspan><tspan class="muted"> | OAI-SearchBot: 200 | PerplexityBot: 200 | Claude-SearchBot: 200</tspan></text>
     <text x="28" y="262" class="l7"><tspan class="muted">Categories:</tspan><tspan class="white"> crawlers 20/20 · readability 20/20 · schema 15/15 · technical 20/20</tspan></text>
     <text x="28" y="288" class="l8"><tspan class="muted">AI-Native :</tspan><tspan class="white"> llms.txt OK · llms-full.txt OK · agent-card.json OK · citability 10/10</tspan></text>
@@ -44,6 +44,6 @@
   </g>
 
   <line x1="28" y1="368" x2="892" y2="368" stroke="#27272A" stroke-width="1"/>
-  <text x="28" y="396" class="mono muted" font-size="12">npm: @devbrucewayne/geo-check  ·  MCP: io.github.DevBruceWayne/geo-check  ·  MIT</text>
+  <text x="28" y="396" class="mono muted" font-size="12">GitHub: DevBruceWayne/geo-check  ·  MCP: io.github.DevBruceWayne/geo-check  ·  MIT</text>
   <text x="892" y="396" text-anchor="end" class="mono teal" font-size="12">npx skills add DevBruceWayne/geo-check</text>
 </svg>

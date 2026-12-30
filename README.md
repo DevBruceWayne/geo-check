@@ -1,7 +1,7 @@
 # geo-check
 
 [![CI](https://github.com/DevBruceWayne/geo-check/actions/workflows/ci.yml/badge.svg)](https://github.com/DevBruceWayne/geo-check/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/@devbrucewayne/geo-check?color=CB3837)](https://www.npmjs.com/package/@devbrucewayne/geo-check)
+[![GitHub Stars](https://img.shields.io/github/stars/DevBruceWayne/geo-check?style=flat&color=161514)](https://github.com/DevBruceWayne/geo-check/stargazers)
 [![GitHub Marketplace](https://img.shields.io/badge/Marketplace-Action-161514?logo=github)](https://github.com/marketplace/actions/geo-check-seo-ai-visibility-audit)
 ![Version](https://img.shields.io/badge/version-4.5.0-161514)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-0F766E)
