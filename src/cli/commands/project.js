@@ -24,6 +24,28 @@ function scanProject(targetDir, lang) {
   return [initial];
 }
 
+function writePlaybook(targetDir, primary, siteUrl) {
+  const playbookPath = join(targetDir, "GEO-PLAYBOOK.md");
+  writeFileSync(
+    playbookPath,
+    generateVisibilityPlaybook({
+      name: primary.name,
+      siteUrl: siteUrl || "https://your-domain.com",
+      stack: primary.stack,
+    }),
+    "utf8"
+  );
+  console.log(`Playbook written to: ${playbookPath}`);
+}
+
+function projectExitCode(projects, minScore) {
+  if (minScore === null) return 0;
+  const failed = projects.some(({ seoApplicable, score }) =>
+    seoApplicable !== false && typeof score === "number" && score < minScore
+  );
+  return failed ? 1 : 0;
+}
+
 export function project(options) {
   const {
     args, positionals, lang, siteUrl, minScore, projectFlagDir, htmlOut, asSarif, withApply,
@@ -52,40 +74,15 @@ export function project(options) {
   const projList = scanProject(targetDir, lang);
   const primary = projList[0];
 
-  if (args.includes("--playbook")) {
-    const playbookPath = join(targetDir, "GEO-PLAYBOOK.md");
-    writeFileSync(
-      playbookPath,
-      generateVisibilityPlaybook({
-        name: primary.name,
-        siteUrl: siteUrl || "https://your-domain.com",
-        stack: primary.stack,
-      }),
-      "utf8"
-    );
-    console.log(`Playbook written to: ${playbookPath}`);
-  }
+  if (args.includes("--playbook")) writePlaybook(targetDir, primary, siteUrl);
   if (htmlOut) writeHtml(htmlOut, primary, options);
 
   if (asSarif) {
     console.log(JSON.stringify(formatSarifReport(primary), null, 2));
-    if (
-      minScore !== null &&
-      projList.filter((item) => item.seoApplicable !== false && typeof item.score === "number").some((item) => item.score < minScore)
-    ) {
-      return 1;
-    }
-    return 0;
+  } else {
+    printProjectResult(projList, options);
   }
-
-  printProjectResult(projList, options);
-  if (
-    minScore !== null &&
-    projList.filter((item) => item.seoApplicable !== false && typeof item.score === "number").some((item) => item.score < minScore)
-  ) {
-    return 1;
-  }
-  return 0;
+  return projectExitCode(projList, minScore);
 }
 
 export function init(options) {
@@ -120,29 +117,12 @@ export function init(options) {
   const projList = scanProject(targetDir, lang);
   const primary = projList[0];
 
-  const playbookPath = join(targetDir, "GEO-PLAYBOOK.md");
-  writeFileSync(
-    playbookPath,
-    generateVisibilityPlaybook({
-      name: primary.name,
-      siteUrl: siteUrl || "https://your-domain.com",
-      stack: primary.stack,
-    }),
-    "utf8"
-  );
-  console.log(`Playbook written to: ${playbookPath}`);
-
+  writePlaybook(targetDir, primary, siteUrl);
   const reportPath = htmlOut || join(targetDir, "geo-audit-report.html");
   writeHtml(reportPath, primary, options);
 
   printProjectResult(projList, options);
-  if (
-    minScore !== null &&
-    projList.filter((item) => item.seoApplicable !== false && typeof item.score === "number").some((item) => item.score < minScore)
-  ) {
-    return 1;
-  }
-  return 0;
+  return projectExitCode(projList, minScore);
 }
 
 export async function badge(options) {

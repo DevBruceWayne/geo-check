@@ -45,3 +45,26 @@ test("IndexNow dry run collects repeated --url values and positional URLs exactl
   assert.equal(response.dryRun, true);
   assert.deepEqual(response.payload.urlList, urls);
 });
+
+test("every registered command resolves to a handler, including aliases", async () => {
+  const { commands, isCommand } = await import("../src/cli/registry.js");
+  for (const [name, command] of Object.entries(commands)) {
+    assert.equal(isCommand(name), true);
+    assert.equal(typeof await command.load(), "function", name);
+  }
+  assert.equal(isCommand("constructor"), false);
+  assert.equal(isCommand("__proto__"), false);
+});
+
+test("missing targets show the same usage as --help and fail on stderr", (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), "geo-help-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const help = runCli(["--help"], cwd);
+  assert.equal(help.status, 0, help.stderr);
+  const usage = help.stdout.split("\n").find((line) => line.startsWith("  geo-check schema "));
+  assert.ok(usage);
+  const missing = runCli(["schema"], cwd);
+  assert.equal(missing.status, 1);
+  assert.equal(missing.stdout, "");
+  assert.equal(missing.stderr.trim(), `Usage: ${usage.trim()}`);
+});

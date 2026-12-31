@@ -12,7 +12,7 @@ export const commands = Object.freeze({
   },
   schema: {
     load: async () => (await import("./commands/analysis.js")).schema,
-    usage: "<url-or-file> [--json] [--md] [--lang en|tr]",
+    usage: "<url-or-file> [--json] [--md] [--min-score <n>] [--lang en|tr]",
     description: "Validate JSON-LD Schema.org entities (including @graph) against Google Rich Results required/recommended fields.",
   },
   vitals: {
@@ -27,17 +27,17 @@ export const commands = Object.freeze({
   },
   links: {
     load: async () => (await import("./commands/analysis.js")).links,
-    usage: "<url-or-dir> [--money /pricing,/demo] [--gsc ./gsc.csv] [--max-pages <n>] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]",
+    usage: "<url-or-dir> [--money /pricing,/demo] [--gsc ./gsc.csv] [--min-similarity <0-1>] [--max-pages <n>] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]",
     description: "Build a 3-tier internal link architecture (TF-IDF cosine similarity, downward leakage alerts, Tier-2 backlink targets).",
   },
   maps: {
     load: async () => (await import("./commands/visibility.js")).maps,
-    usage: "<businessName> [--city <c>] [--category <cat>] [--site-url <url>] [--phone <p>] [--address <a>] [--competitors <a,b,c>] [--audit <url|file>] [--out-dir <dir>] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]",
+    usage: "<businessName|url> [--name <name>] [--city <c>] [--category <cat>] [--site-url <url>] [--phone <p>] [--address <a>] [--competitors <a,b,c>] [--audit <url|file>] [--out-dir <dir>] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]",
     description: "Build a 7-platform, 90-day Local & Maps SEO playbook (Google, Apple, Bing, Yandex, OSM, Foursquare, Waze) and audit local site signals.",
   },
   presence: {
     load: async () => (await import("./commands/visibility.js")).presence,
-    usage: "[url] [--name <brand>] [--city <c>] [--category <cat>] [--offline] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]",
+    usage: "[url] [--name <brand>] [--city <c>] [--category <cat>] [--type auto|saas|local|oss] [--offline] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]",
     description: "Cross-platform Omni-Presence Visibility Matrix across Search (Google, Bing, Brave, Yandex, DDG), Maps (6), Knowledge Graph (Wikidata), and AI Engines (ChatGPT, Perplexity, Claude, Gemini).",
   },
   pseo: {
@@ -77,7 +77,7 @@ export const commands = Object.freeze({
   },
   audit: {
     load: async () => (await import("./commands/audit.js")).audit,
-    usage: "[url...] [--crawl <n>] [--html <file>] [--md] [--json] [--min-score <n>] [--diff] [--save-history] [--lang en|tr]",
+    usage: "[url...] [--crawl <n>] [--html <file>] [--md] [--json] [--sarif] [--min-score <n>] [--diff] [--save-history] [--lang en|tr]",
     description: "Audit one or more live URLs across 6 categories (100 pts) with soft-404, X-Robots-Tag, and sitemap XML checks.",
   },
   compare: {
@@ -97,7 +97,7 @@ export const commands = Object.freeze({
   },
   project: {
     load: async () => (await import("./commands/project.js")).project,
-    usage: "[dir] [--apply] [--with-indexnow-key] [--site-url <url>] [--html <file>] [--playbook] [--init-script] [--min-score <n>] [--diff] [--save-history] [--lang en|tr]",
+    usage: "[dir] [--apply] [--with-indexnow-key] [--site-url <url>] [--html <file>] [--playbook] [--init-script] [--json] [--sarif] [--min-score <n>] [--diff] [--save-history] [--lang en|tr]",
     description: "Scan a local codebase or monorepo (Next.js App Router, Astro, Vite SPA, Static HTML).",
   },
   fix: {

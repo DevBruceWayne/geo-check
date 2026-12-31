@@ -1,11 +1,19 @@
 import { VERSION } from "../version.js";
 import { commands } from "./registry.js";
 
+function usageLine(name) {
+  const { usage } = commands[name];
+  return `geo-check ${name}${usage ? " " + usage : ""}`;
+}
+
+export function usageError(name) {
+  console.error(`Usage: ${usageLine(name)}`);
+  return 1;
+}
+
 export function printHelp() {
   const listing = Object.entries(commands)
-    .map(([name, { usage, description }]) =>
-      `  geo-check ${name}${usage ? " " + usage : ""}\n      ${description}`
-    )
+    .map(([name, { description }]) => `  ${usageLine(name)}\n      ${description}`)
     .join("\n\n");
 
   console.log(`geo-check v${VERSION} — Zero-dependency SEO & AI Search Visibility (GEO) Toolkit

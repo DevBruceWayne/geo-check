@@ -16,6 +16,7 @@ import {
   writeBlogScaffolds,
 } from "../../blog.js";
 import { formatPseoMarkdown, generatePseoPages, writePseoPack } from "../../pseo.js";
+import { usageError } from "../help.js";
 
 export function blog(options) {
   const { args, positionals, getFlagValue, lang, siteUrl, asJson, withApply } = options;
@@ -62,7 +63,11 @@ export function blog(options) {
     }
     return 0;
   }
-  const plan = generateBlogArchitecture(targetDir, { siteUrl: siteUrl || "https://example.com", lang, audience: getFlagValue("--audience") });
+  const plan = generateBlogArchitecture(targetDir, {
+    siteUrl: siteUrl || "https://example.com",
+    lang,
+    audience: getFlagValue("--audience"),
+  });
   const draftsDir = getFlagValue("--write-drafts");
   if (draftsDir) {
     const written = writeBlogScaffolds(plan, draftsDir, { siteUrl: plan.siteUrl, lang });
@@ -138,10 +143,7 @@ export async function backlinks(options) {
 export function pseo(options) {
   const { positionals, getFlagValue, lang, siteUrl, outDir, asJson } = options;
   const filePath = getFlagValue("--file") || positionals[0] || "";
-  if (!filePath) {
-    console.error("Usage: geo-check pseo --file <data.csv|json> [--site-url <url>] [--brand <name>] [--template city-service|comparison|directory] [--format html|mdx] [--base-path </guides>] [--max-similarity <0-1>] [--out-dir <dir>] [--md] [--json] [--lang en|tr]");
-    return 1;
-  }
+  if (!filePath) return usageError(options.subcommand);
   const maxSimRaw = getFlagValue("--max-similarity");
   const plan = generatePseoPages(filePath, {
     siteUrl: siteUrl || "https://example.com",

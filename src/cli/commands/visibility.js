@@ -1,5 +1,3 @@
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
 import {
   auditLocalSiteSignals,
   formatMapsPlanMarkdown,
@@ -8,6 +6,8 @@ import {
   writeMapsPack,
 } from "../../maps.js";
 import { checkOmniPresence, formatPresenceMarkdown, renderHtmlPresenceReport } from "../../presence.js";
+import { printScoredReport, writeHtmlReport } from "../output.js";
+import { usageError } from "../help.js";
 
 export async function maps(options) {
   const {
@@ -28,10 +28,7 @@ export async function maps(options) {
       businessName = rawPos;
     }
   }
-  if (!businessName) {
-    console.error('Usage: geo-check maps "<businessName|url>" [--name <name>] [--city <c>] [--category <cat>] [--site-url <url>] [--phone <p>] [--address <a>] [--competitors <a,b,c>] [--audit <url|file>] [--out-dir <dir>] [--html <file>] [--json] [--min-score <n>] [--lang en|tr]');
-    return 1;
-  }
+  if (!businessName) return usageError(options.subcommand);
   const plan = generateLocalMapsPlan({
     name: businessName,
     city: getFlagValue("--city") || "Istanbul",
@@ -59,11 +56,7 @@ export async function maps(options) {
       for (const p of written.created) console.log(`  [+] ${p}`);
     }
   }
-  if (htmlOut) {
-    mkdirSync(dirname(htmlOut), { recursive: true });
-    writeFileSync(htmlOut, renderHtmlMapsReport(plan, lang), "utf8");
-    if (!asJson) console.log(`HTML Maps Report written to: ${htmlOut}`);
-  }
+  if (htmlOut) writeHtmlReport(options, renderHtmlMapsReport(plan, lang), "Maps");
   if (asJson) {
     console.log(JSON.stringify({ plan, localAudit }, null, 2));
   } else {
@@ -78,14 +71,11 @@ export async function maps(options) {
 }
 
 export async function presence(options) {
-  const { args, positionals, getFlagValue, lang, siteUrl, minScore, htmlOut, category, asJson } = options;
+  const { args, positionals, getFlagValue, lang, siteUrl, htmlOut, category } = options;
   const rawTarget = positionals[0] || siteUrl || "";
   const targetName = getFlagValue("--name") || "";
   const entityType = getFlagValue("--type") || "auto";
-  if (!rawTarget && !targetName) {
-    console.error("Usage: geo-check presence [url] [--name <brand>] [--city <c>] [--category <cat>] [--type auto|saas|local|oss] [--offline] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]");
-    return 1;
-  }
+  if (!rawTarget && !targetName) return usageError(options.subcommand);
   const report = await checkOmniPresence({
     url: rawTarget,
     name: targetName,
@@ -95,16 +85,6 @@ export async function presence(options) {
     liveExternal: !args.includes("--offline"),
     lang,
   });
-  if (htmlOut) {
-    mkdirSync(dirname(htmlOut), { recursive: true });
-    writeFileSync(htmlOut, renderHtmlPresenceReport(report, lang), "utf8");
-    if (!asJson) console.log(`HTML Presence Report written to: ${htmlOut}`);
-  }
-  if (asJson) {
-    console.log(JSON.stringify(report, null, 2));
-  } else {
-    console.log(formatPresenceMarkdown(report, lang));
-  }
-  if (minScore !== null && report.presenceScore < minScore) return 1;
-  return 0;
+  if (htmlOut) writeHtmlReport(options, renderHtmlPresenceReport(report, lang), "Presence");
+  return printScoredReport(options, report, formatPresenceMarkdown, report.presenceScore);
 }

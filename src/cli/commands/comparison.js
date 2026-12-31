@@ -3,15 +3,13 @@ import { dirname } from "node:path";
 import { auditSite } from "../../audit.js";
 import { formatBatchMarkdown, renderHtmlBatchReport, runBatchAudit } from "../../batch.js";
 import { compareAudits, formatCompareMarkdown, renderHtmlCompareReport } from "../../compare.js";
+import { usageError } from "../help.js";
 
 export async function compare(options) {
   const { positionals, config, lang, siteUrl, htmlOut, asJson, asMd } = options;
   const primaryUrl = positionals[0] || siteUrl;
   const competitorUrl = positionals[1] || (Array.isArray(config?.competitors) ? config.competitors[0] : "");
-  if (!primaryUrl || !competitorUrl) {
-    console.error("Usage: geo-check compare <primaryUrl> <competitorUrl> [--html <file>] [--md] [--json] [--lang en|tr]");
-    return 1;
-  }
+  if (!primaryUrl || !competitorUrl) return usageError(options.subcommand);
   const [primary, competitor] = await Promise.all([
     auditSite(primaryUrl, lang),
     auditSite(competitorUrl, lang),
@@ -76,10 +74,7 @@ export async function batch(options) {
   if (urls.length === 0 && Array.isArray(config?.urls)) {
     urls = [...config.urls];
   }
-  if (urls.length === 0) {
-    console.error("Usage: geo-check batch <url...> [--file <urls.txt>] [--concurrency <n>] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]");
-    return 1;
-  }
+  if (urls.length === 0) return usageError(options.subcommand);
   const concurrency = Number(getFlagValue("--concurrency") || 4);
   const batch = await runBatchAudit(urls, { lang, concurrency });
 

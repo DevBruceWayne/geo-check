@@ -1,13 +1,11 @@
 import { runCitationCheck } from "../../cite.js";
 import { generateCitationPromptPack } from "../../generators.js";
+import { usageError } from "../help.js";
 
 export function prompts(options) {
   const { positionals, lang, siteUrl, category, asJson } = options;
   const brand = positionals[0] || "";
-  if (!brand) {
-    console.error("Usage: geo-check prompts <brand> [--site-url <url>] [--category <cat>] [--json] [--lang en|tr]");
-    return 1;
-  }
+  if (!brand) return usageError(options.subcommand);
   const pack = generateCitationPromptPack({ brand, siteUrl, category, lang });
   if (asJson) {
     console.log(JSON.stringify(pack, null, 2));
@@ -30,10 +28,7 @@ export function prompts(options) {
 export async function cite(options) {
   const { positionals, getFlagValue, lang, siteUrl, category, asJson, dryRun } = options;
   const brand = positionals[0] || "";
-  if (!brand) {
-    console.error("Usage: geo-check cite <brand> [--site-url <url>] [--category <cat>] [--provider auto|perplexity|openai] [--dry-run] [--json] [--lang en|tr]");
-    return 1;
-  }
+  if (!brand) return usageError(options.subcommand);
   const provider = getFlagValue("--provider") || "auto";
   const res = await runCitationCheck({ brand, siteUrl, category, lang, provider, dryRun });
   if (asJson) {

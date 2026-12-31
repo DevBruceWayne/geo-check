@@ -79,14 +79,8 @@ export async function audit(options) {
 
   if (asSarif) {
     console.log(JSON.stringify(formatSarifReport(results[0]), null, 2));
-    if (minScore !== null && results.some((r) => r.score < minScore)) return 1;
-    return 0;
+  } else {
+    printLiveResults(results, options);
   }
-
-  printLiveResults(results, options);
-
-  if (minScore !== null && results.some((r) => r.score < minScore)) {
-    return 1;
-  }
-  return 0;
+  return minScore !== null && results.some((r) => r.score < minScore) ? 1 : 0;
 }
