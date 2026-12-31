@@ -51,3 +51,38 @@ test("MCP distinguishes invalid arguments from tool execution errors", async () 
   assert.equal(failed.result.isError, true);
   assert.match(failed.result.content[0].text, /Project unavailable/);
 });
+
+test("tools/list contains only public definitions and required inputs reach the right validator", async () => {
+  const request = { jsonrpc: "2.0", id: 1 };
+  const { result } = await handleMcpMessage({ ...request, method: "tools/list" });
+  const names = new Set();
+  for (const tool of result.tools) {
+    assert.deepEqual(Object.keys(tool).sort(), ["description", "inputSchema", "name"]);
+    assert.ok(!names.has(tool.name), tool.name);
+    names.add(tool.name);
+    if (!tool.inputSchema.required?.length) continue;
+
+    const response = await handleMcpMessage({
+      ...request, method: "tools/call", params: { name: tool.name, arguments: {} },
+    });
+    assert.equal(response.error?.code, -32602, tool.name);
+    for (const field of tool.inputSchema.required) {
+      assert.ok(response.error.message.includes(`'${field}'`), tool.name);
+    }
+  }
+});
+
+test("geo_audit_url forwards language and uses the same injected audit for extra pages", async () => {
+  const url = "https://example.com/";
+  const response = await handleMcpMessage({
+    jsonrpc: "2.0", id: 0, method: "tools/call",
+    params: { name: "geo_audit_url", arguments: { url, crawl: 1, lang: "tr" } },
+  }, {
+    auditSite: async (target, lang) => target === url
+      ? { url, lang, internalUrls: [url, url + "first", url + "second"] }
+      : { url: target, lang },
+  });
+  const data = JSON.parse(response.result.content[0].text);
+  assert.equal(data.primary.lang, "tr");
+  assert.deepEqual(data.crawled, [{ url: url + "first", lang: "tr" }]);
+});
