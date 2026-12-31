@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
@@ -49,10 +50,19 @@ test("GitHub Pages docs/ dogfoods discovery files to 100/100", () => {
   assert.equal(report.score, 100, `Expected docs/ score 100, got ${report.score}: ${JSON.stringify(report.findings)}`);
 });
 
-test("CLI help and 18-site benchmark artifacts stay in sync", () => {
-  const cli = readFileSync(join(REPO_ROOT, "bin", "geo-check.js"), "utf8");
-  assert.match(cli, /9-skill Turkish heritage visibility suite/);
+test("CLI help exposes the same commands as the README", () => {
+  const help = execFileSync(process.execPath, [join(REPO_ROOT, "bin", "geo-check.js"), "--help"], {
+    encoding: "utf8",
+  });
+  const readme = readFileSync(join(REPO_ROOT, "README.md"), "utf8");
+  const commands = [...help.matchAll(/^  geo-check ([a-z-]+)\b/gm)].map((m) => m[1]);
+  const documented = [...readme.matchAll(/^\| `geo-check ([a-z-]+)\b/gm)].map((m) => m[1]);
 
+  assert.match(help, /9-skill Turkish heritage visibility suite/);
+  assert.deepEqual(commands.sort(), documented.sort());
+});
+
+test("benchmark artifacts match the configured sites", () => {
   const sitesPath = join(REPO_ROOT, "benchmarks", "sites.txt");
   const jsonPath = join(REPO_ROOT, "benchmarks", "latest.json");
   const mdPath = join(REPO_ROOT, "BENCHMARKS.md");

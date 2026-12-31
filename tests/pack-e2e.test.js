@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { MCP_PROTOCOL_VERSION } from "../src/mcp.js";
+import { MCP_PROTOCOL_VERSION, MCP_TOOLS } from "../src/mcp.js";
 import { VERSION } from "../src/version.js";
 
 const REPO_ROOT = resolve(".");
@@ -81,7 +81,18 @@ test("npm pack tarball installs offline and runs --version, doctor, and MCP stdi
     assert.equal(lines.length, 2);
     assert.equal(lines[0].result.serverInfo.name, "geo-check");
     assert.equal(lines[0].result.serverInfo.version, VERSION);
-    assert.equal(lines[1].result.tools.length, 19);
+    assert.deepEqual(lines[1].result.tools, MCP_TOOLS);
+
+    // Resolve the installed package via its public entry point, outside the checkout.
+    const api = spawnSync(process.execPath, ["--input-type=module", "-e", `
+      import { handleMcpMessage } from "@devbrucewayne/geo-check";
+      const response = await handleMcpMessage({
+        jsonrpc: "2.0", id: 0, method: "tools/call", params: { name: "geo_list_skills" },
+      });
+      console.log(response.result.content[0].text);
+    `], { cwd: consumer, encoding: "utf8", timeout: 15000 });
+    assert.equal(api.status, 0, api.stderr);
+    assert.ok(JSON.parse(api.stdout).skills.some((skill) => skill.name === "geo-visibility"));
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
