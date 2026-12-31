@@ -4,7 +4,6 @@ const VALUE_FLAGS = new Set([
   "--out-dir",
   "--lang",
   "--min-score",
-  "--project",
   "--html",
   "--site-url",
   "--crawl",
@@ -56,14 +55,16 @@ export function parseArgs(argv, config = null) {
   const args = subcommand ? argv.slice(1) : argv;
   const positionals = [];
   const values = new Map();
+  // In badge mode --project selects a local scan. Its target stays positional.
+  const takesValue = (flag) => flag === "--project" ? subcommand !== "badge" : VALUE_FLAGS.has(flag);
 
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
-    if (VALUE_FLAGS.has(arg) && i + 1 < args.length) {
+    if (takesValue(arg) && i + 1 < args.length) {
       if (!values.has(arg)) values.set(arg, []);
       values.get(arg).push(args[i + 1]);
     }
-    if (!arg.startsWith("-") && !VALUE_FLAGS.has(args[i - 1])) {
+    if (!arg.startsWith("-") && !takesValue(args[i - 1])) {
       positionals.push(arg);
     }
   }

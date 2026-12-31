@@ -68,3 +68,16 @@ test("missing targets show the same usage as --help and fail on stderr", (t) => 
   assert.equal(missing.stdout, "");
   assert.equal(missing.stderr.trim(), `Usage: ${usage.trim()}`);
 });
+
+test("badge treats --project as a switch on either side of the target directory", (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), "geo-badge-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const target = resolve("examples/nextjs-app-router");
+
+  const before = runCli(["badge", "--project", target], cwd);
+  const after = runCli(["badge", target, "--project"], cwd);
+  assert.equal(before.status, 0, before.stderr);
+  assert.equal(after.status, 0, after.stderr);
+  assert.match(after.stdout, /GEO Score: 100\/100/);
+  assert.equal(before.stdout, after.stdout);
+});
