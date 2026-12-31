@@ -231,11 +231,11 @@ export function generateVisibilityPlaybook(opts = {}) {
 - [ ] Open \`https://search.google.com/search-console\` and add \`${siteUrl}\`.
 - [ ] Verify ownership via DNS TXT record (preferred) or \`google*.html\` in \`public/\`.
 - [ ] Submit \`${siteUrl}/sitemap.xml\`.
-- [ ] Inspect key URLs (homepage, pricing, top docs/guides) and request indexing.
+- [ ] Inspect key URLs (homepage, pricing, top docs/guides), request indexing, and monitor **AI Overviews & AI Mode** impressions in Performance.
 
 ## Phase 3 · Bing Webmaster Tools & IndexNow (\`ulak\`)
 - [ ] Open \`https://www.bing.com/webmasters\` and import directly from Google Search Console (or add \`BingSiteAuth.xml\`).
-- [ ] Verify \`${siteUrl}/sitemap.xml\` is processed.
+- [ ] Verify \`${siteUrl}/sitemap.xml\` is processed and monitor the **AI Performance** report to see which pages Copilot cites.
 - [ ] Place a 32-character hex IndexNow key file (\`<KEY>.txt\`) at \`${siteUrl}/<KEY>.txt\`.
 - [ ] Ping updated URLs instantly after deploy:
   \`\`\`bash
@@ -255,7 +255,15 @@ export function generateVisibilityPlaybook(opts = {}) {
   - Bing Places: \`https://www.bingplaces.com\` (sync from Google)
   - Yandex Business: \`https://yandex.com/business\`
 
-## Phase 6 · Post-Deploy Verification, Monitoring & CI Gate (\`gozcu\` + \`fatih\`)
+## Phase 6 · Post-Deploy Verification, $0 First-Party Stack & CI Gate (\`gozcu\` + \`fatih\`)
+- [ ] **$0 First-Party SEO & AI Team (Recommended Order Before Paid Suites):**
+  1. **Google Search Console** (\`https://search.google.com/search-console\`) — clicks, rankings, AI Overviews & AI Mode impressions.
+  2. **Bing Webmaster Tools** (\`https://www.bing.com/webmasters\`) — IndexNow & AI Performance (pages Copilot cites).
+  3. **Microsoft Clarity** (\`https://clarity.microsoft.com\`) — free heatmaps, session replays & **AI bot visit tracking**.
+  4. **PageSpeed Insights & Rich Results Test** (\`https://pagespeed.web.dev\`, \`https://search.google.com/test/rich-results\`) — Core Web Vitals & JSON-LD validation (or run \`geo-check vitals\` and \`geo-check schema\`).
+  5. **Google Analytics 4** (\`https://analytics.google.com\`) — track lead-generating pages and an \`AI Assistant\` referral channel.
+  6. **Google Business Profile, Google Trends & Keyword Planner** — local Maps presence, rising demand peaks, and first-party search volumes.
+  7. **\`geo-check\` (CLI & 19-Tool MCP)** — 10-bot audits, \`llms.txt\`, competitor \`compare\`, and 3-tier internal \`links\`.
 - [ ] Verify live site across up to 5 internal pages:
   \`\`\`bash
   npx -y github:DevBruceWayne/geo-check audit ${siteUrl} --crawl 5 --min-score 85 --html ./geo-audit-report.html

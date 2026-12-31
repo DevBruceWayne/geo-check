@@ -6,13 +6,18 @@
 - **Actions:**
   1. Submit `https://example.com/sitemap.xml` under **Sitemaps**.
   2. Run **URL Inspection** on `/`, pricing, and top guides; click **Request Indexing**.
-  3. Confirm zero `Excluded by 'noindex' tag` errors on public pages.
+  3. Monitor **Performance** for clicks, rankings, and **AI Overviews & AI Mode** impressions.
+  4. Confirm zero `Excluded by 'noindex' tag` errors on public pages.
 
 ## 2. Bing Webmaster Tools (Edge, Copilot & ChatGPT Search)
 - **Portal:** https://www.bing.com/webmasters
 - **Fast Path:** Click **Import from Google Search Console**.
 - **Fallback:** Download `BingSiteAuth.xml` into `public/`.
-- **Actions:** Confirm `/sitemap.xml` shows `Success` and review AI Performance / Crawl reports.
+- **Actions:** Confirm `/sitemap.xml` shows `Success` and review the **AI Performance** report (shows exact pages Copilot cites) alongside Crawl reports.
+
+## 2b. Microsoft Clarity (Free Behavior & AI Bot Visit Tracking)
+- **Portal:** https://clarity.microsoft.com
+- **Actions:** Add the free Clarity tag (`clarity.ms/tag/<id>`) to monitor click heatmaps, session replays, and **which AI bots visit your site** (auto-detected by `geo-check project .`).
 
 ## 3. Yandex Webmaster
 - **Portal:** https://webmaster.yandex.com

@@ -37,6 +37,8 @@ export function printProjectResult(projList, options) {
   for (const item of projList) {
     const wm = item.webmaster || {};
     const wmList = ["bing", "yandex", "google", "indexNow"].filter((k) => wm[k]);
+    const an = item.analytics || {};
+    const anList = ["clarity", "ga4"].filter((k) => an[k]);
     const roleLabel = item.appRole && item.appRole !== "public-web" ? ` [${item.appRole}]` : "";
     const scoreText =
       typeof item.score === "number" ? `${item.score}/100` : `N/A (${item.appRole || "non-public"})`;
@@ -48,7 +50,7 @@ export function printProjectResult(projList, options) {
         item.llmsFullFile ? "OK" : "MISSING"
       } | agent-card: ${item.agentCardFile ? "OK" : "MISSING"} | webmaster: ${
         wmList.length ? wmList.join(",") : "none"
-      }`
+      } | analytics: ${anList.length ? anList.join(",") : "none"}`
     );
     if (item.categories) {
       const c = item.categories;

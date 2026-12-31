@@ -22,8 +22,8 @@ description: Analytics, Citation Monitoring & Recon — runs Omni-Presence Visib
    ```
    Surface exact cross-platform contrasts (e.g. open to Googlebot but blocked for `OAI-SearchBot`, missing on OpenStreetMap or Wikidata) and compare 6 category scores against the prior snapshot.
 
-2. **Configure AI Referral Tracking & Benchmark Competitors**
-   Apply the GA4 `AI Assistant` channel regex, Bing AI Performance citation check, and signup attribution prompt from `references/analytics-and-prompts.md`. Use `npx -y github:DevBruceWayne/geo-check compare https://example.com https://competitor.com --md` to track gap closures over time.
+2. **Configure $0 First-Party AI Tracking & Benchmark Competitors**
+   Apply the GA4 `AI Assistant` channel regex, **Google Search Console AI Overviews & AI Mode** impression check, **Bing AI Performance** citation report, **Microsoft Clarity AI Bot Traffic** setup, and signup attribution prompt from `references/analytics-and-prompts.md`. Use `npx -y github:DevBruceWayne/geo-check compare https://example.com https://competitor.com --md` to track gap closures over time.
 
 3. **Run Weekly Buyer-Intent Citation Prompt Pack**
    Generate tailored test prompts with:

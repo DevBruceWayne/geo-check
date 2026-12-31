@@ -292,6 +292,19 @@ export function auditLocalProject(projectDir, lang = "en") {
     indexNow: allStaticFiles.some((f) => /^[a-f0-9]{32}\.txt$/i.test(f)),
   };
 
+  const clarityPattern = /clarity\.ms\/tag\/|@microsoft\/clarity|NEXT_PUBLIC_CLARITY/i;
+  const ga4Pattern = /googletagmanager\.com\/gtag|@next\/third-parties\/google|NEXT_PUBLIC_GA|\bG-[A-Z0-9]{6,}\b/i;
+  const analytics = {
+    clarity:
+      clarityPattern.test(combinedMetaSource) ||
+      Boolean(deps["@microsoft/clarity"]) ||
+      hasPatternInCode(codeDirs, clarityPattern),
+    ga4:
+      ga4Pattern.test(combinedMetaSource) ||
+      Boolean(deps["@next/third-parties"]) ||
+      hasPatternInCode(codeDirs, ga4Pattern),
+  };
+
   if (appRole === "mobile-native" || appRole === "internal-tool") {
     return {
       mode: "project",
@@ -539,6 +552,59 @@ export function auditLocalProject(projectDir, lang = "en") {
     crawlerPts + readabilityPts + schemaPts + technicalPts + aiNativePts + citabilityPts
   );
 
+  const zeroCostStack = {
+    searchConsole: {
+      ready: webmaster.google,
+      role: "Clicks, rankings, AI Overviews & AI Mode impressions",
+      url: "https://search.google.com/search-console",
+    },
+    bingWebmaster: {
+      ready: webmaster.bing,
+      role: "IndexNow & AI Performance (pages Copilot cites)",
+      url: "https://www.bing.com/webmasters",
+    },
+    clarity: {
+      ready: analytics.clarity,
+      role: "Session replays, heatmaps & AI bot visit tracking",
+      url: "https://clarity.microsoft.com",
+    },
+    ga4: {
+      ready: analytics.ga4,
+      role: "Lead-generating pages & AI Assistant referral channel",
+      url: "https://analytics.google.com",
+    },
+    pageSpeed: {
+      ready: null,
+      role: "Core Web Vitals & load bottlenecks (or `geo-check vitals`)",
+      url: "https://pagespeed.web.dev",
+    },
+    richResults: {
+      ready: schemaPts === 15,
+      role: "JSON-LD markup validation (or `geo-check schema`)",
+      url: "https://search.google.com/test/rich-results",
+    },
+    googleBusinessProfile: {
+      ready: null,
+      role: "Google Maps & local results (or `geo-check maps`)",
+      url: "https://business.google.com",
+    },
+    googleTrends: {
+      ready: null,
+      role: "Rising topics & seasonal demand peaks",
+      url: "https://trends.google.com",
+    },
+    keywordPlanner: {
+      ready: null,
+      role: "First-party search volumes (or `geo-check keywords`)",
+      url: "https://ads.google.com/home/tools/keyword-planner/",
+    },
+    geoCheck: {
+      ready: score >= 85,
+      role: "Zero-dep CLI & 19-tool MCP for AI bots, llms.txt, competitor compare & tiered links",
+      url: "https://github.com/DevBruceWayne/geo-check",
+    },
+  };
+
   return {
     mode: "project",
     projectDir: root,
@@ -560,6 +626,8 @@ export function auditLocalProject(projectDir, lang = "en") {
     ...files,
     entryFile: htmlPath || layoutPath || null,
     webmaster,
+    analytics,
+    zeroCostStack,
     findings,
   };
 }
