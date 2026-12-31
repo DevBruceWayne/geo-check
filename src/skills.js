@@ -5,6 +5,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isCommand } from "./cli/registry.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const BUNDLED_SKILLS_ROOT = resolve(HERE, "..", "skills");
@@ -196,33 +197,6 @@ export function installAgentSkills(projectDir, { force = false, only = null } = 
 }
 
 const REQUIRED_SECTIONS = ["## When to Use", "## Workflow", "## Done Criteria"];
-const VALID_SUBCOMMANDS = new Set([
-  "init",
-  "audit",
-  "project",
-  "fix",
-  "indexnow",
-  "skills",
-  "compare",
-  "mcp",
-  "prompts",
-  "batch",
-  "badge",
-  "blog",
-  "backlinks",
-  "cite",
-  "serve",
-  "rules",
-  "crawl",
-  "schema",
-  "maps",
-  "presence",
-  "pseo",
-  "doctor",
-  "vitals",
-  "keywords",
-  "links",
-]);
 const FORBIDDEN_TERMS = [/\befor\b/i, /\be4less\b/i];
 
 /**
@@ -290,7 +264,7 @@ export function validateSkillSuite(skillsRoot = BUNDLED_SKILLS_ROOT, catalog = S
     // 5. All `npx -y github:DevBruceWayne/geo-check <subcmd>` or backticked `geo-check <subcmd>` invocations must use valid subcommands
     for (const m of content.matchAll(/(?:npx\s+(?:-y\s+)?(?:github:DevBruceWayne\/)?|`)geo-check\s+([a-z][a-z0-9-]*)/g)) {
       const cmd = m[1];
-      if (!VALID_SUBCOMMANDS.has(cmd)) {
+      if (!isCommand(cmd)) {
         errors.push(`[${entry.name}] Unknown geo-check subcommand referenced: '${cmd}'.`);
       }
     }

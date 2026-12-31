@@ -86,236 +86,32 @@ import { EVIDENCE_RULES, OFFICIAL_SPECS, exportAgentRules } from "../src/specs.j
 import { MCP_TOOLS } from "../src/mcp.js";
 import { VERSION } from "../src/version.js";
 
-const rawArgs = process.argv.slice(2);
-const SUBCOMMANDS = new Set([
-  "init",
-  "audit",
-  "project",
-  "fix",
-  "indexnow",
-  "skills",
-  "compare",
-  "mcp",
-  "prompts",
-  "batch",
-  "badge",
-  "blog",
-  "backlinks",
-  "cite",
-  "serve",
-  "rules",
-  "crawl",
-  "schema",
-  "maps",
-  "presence",
-  "pseo",
-  "vitals",
-  "keywords",
-  "links",
-  "doctor",
-]);
-const hasSubcommand = rawArgs.length > 0 && SUBCOMMANDS.has(rawArgs[0]);
-const subcommand = hasSubcommand ? rawArgs[0] : "";
-const args = hasSubcommand ? rawArgs.slice(1) : rawArgs;
+import { parseArgs } from "../src/cli/args.js";
+import { printHelp } from "../src/cli/help.js";
 
+const rawArgs = process.argv.slice(2);
 if (rawArgs.includes("--version") || rawArgs.includes("-v")) {
   console.log(VERSION);
   process.exit(0);
 }
 
-const asJson = args.includes("--json");
-const asMd = args.includes("--md");
-const asSarif = args.includes("--sarif");
+const {
+  subcommand, args, positionals, config, getFlagValue, getAllFlagValues,
+  lang, siteUrl, crawlLimit, minScore, skillFilter, outDir, projectFlagDir, htmlOut, category,
+  asJson, asMd, asSarif, withApply, withIndexNowKey, withDiff, withSaveHistory, dryRun, force,
+} = parseArgs(rawArgs, loadGeoConfig());
 const withLint = args.includes("--lint");
 const withCannibalize = args.includes("--cannibalize");
 const withAutolink = args.includes("--autolink");
 const withFix = args.includes("--fix");
 const withLocal = args.includes("--local");
-const withApply = args.includes("--apply");
 const withInitScript = args.includes("--init-script");
 const withPlaybook = args.includes("--playbook");
-const withIndexNowKey = args.includes("--with-indexnow-key");
-const withDiff = args.includes("--diff");
-const withSaveHistory = args.includes("--save-history");
-const dryRun = args.includes("--dry-run");
 const offline = args.includes("--offline");
-const force = args.includes("--force");
 
-const VALUE_FLAGS = [
-  "--out-dir",
-  "--lang",
-  "--min-score",
-  "--project",
-  "--html",
-  "--site-url",
-  "--crawl",
-  "--host",
-  "--key",
-  "--key-location",
-  "--skill",
-  "--framework",
-  "--category",
-  "--file",
-  "--concurrency",
-  "--out",
-  "--label",
-  "--policy",
-  "--write-drafts",
-  "--max-pages",
-  "--broken",
-  "--verify",
-  "--stale-days",
-  "--city",
-  "--phone",
-  "--address",
-  "--competitors",
-  "--hours",
-  "--audit",
-  "--name",
-  "--provider",
-  "--port",
-  "--audience",
-  "--target",
-  "--template",
-  "--format",
-  "--base-path",
-  "--brand",
-  "--max-similarity",
-  "--type",
-  "--money",
-  "--gsc",
-  "--min-similarity",
-];
-
-function getFlagValue(flag) {
-  const idx = args.indexOf(flag);
-  return idx !== -1 && idx + 1 < args.length ? args[idx + 1] : "";
-}
-
-function getAllFlagValues(flag) {
-  const values = [];
-  for (let i = 0; i < args.length; i += 1) {
-    if (args[i] === flag && i + 1 < args.length) {
-      values.push(args[i + 1]);
-    }
-  }
-  return values;
-}
-
-const config = loadGeoConfig(process.cwd());
-const outDir = getFlagValue("--out-dir");
-const projectFlagDir = getFlagValue("--project");
-const htmlOut = getFlagValue("--html");
-const siteUrl = getFlagValue("--site-url") || config?.siteUrl || "";
-const crawlRaw = getFlagValue("--crawl");
-const crawlLimit = crawlRaw ? Math.max(0, Number(crawlRaw)) : Number(config?.crawl || 0);
-const langRaw = getFlagValue("--lang") || config?.lang || "en";
-const lang = langRaw === "tr" ? "tr" : "en";
-const minScoreRaw = getFlagValue("--min-score");
-const minScore = minScoreRaw
-  ? Number(minScoreRaw)
-  : typeof config?.minScore === "number"
-    ? config.minScore
-    : null;
 const framework = getFlagValue("--framework") || "";
 const policy = getFlagValue("--policy") === "search-only" ? "search-only" : "open";
 const audience = getFlagValue("--audience") || "";
-const category = getFlagValue("--category") || "";
-
-const skipIndices = new Set();
-for (const flag of [...VALUE_FLAGS, "--url"]) {
-  for (let i = 0; i < args.length; i += 1) {
-    if (args[i] === flag) skipIndices.add(i + 1);
-  }
-}
-const positionals = args.filter((a, idx) => !a.startsWith("-") && !skipIndices.has(idx));
-
-function printHelp() {
-  console.log(`geo-check v${VERSION} — Zero-dependency SEO & AI Search Visibility (GEO) Toolkit
-
-Subcommands:
-  geo-check init [dir] [--site-url <url>] [--apply] [--skill <names>] [--html <file>] [--lang en|tr]
-      Install the 9-skill Turkish heritage visibility suite + geo-visibility router into .claude/skills and .agents/skills.
-
-  geo-check crawl <url> [--max-pages <n>] [--concurrency <n>] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]
-      Crawl same-origin pages for broken links, redirect chains, duplicate titles/descriptions, canonical & noindex traps.
-
-  geo-check schema <url-or-file> [--json] [--md] [--lang en|tr]
-      Validate JSON-LD Schema.org entities (including @graph) against Google Rich Results required/recommended fields.
-
-  geo-check vitals <url-or-file> [--json] [--md] [--min-score <n>] [--lang en|tr]
-      Audit TTFB, HTML payload budget, compression, render-blocking head scripts, CLS image dimensions, DOM size & security headers.
-
-  geo-check keywords <url-or-file> [--json] [--md] [--min-score <n>] [--lang en|tr]
-      Extract weighted keywords, 2-3 word phrases, Title-H1-Body alignment, and 6 AI-citable question headings.
-
-  geo-check links <url-or-dir> [--money /pricing,/demo] [--gsc ./gsc.csv] [--max-pages <n>] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]
-      Build a 3-tier internal link architecture (TF-IDF cosine similarity, downward leakage alerts, Tier-2 backlink targets).
-
-  geo-check maps <businessName> [--city <c>] [--category <cat>] [--site-url <url>] [--phone <p>] [--address <a>] [--competitors <a,b,c>] [--audit <url|file>] [--out-dir <dir>] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]
-      Build a 7-platform, 90-day Local & Maps SEO playbook (Google, Apple, Bing, Yandex, OSM, Foursquare, Waze) and audit local site signals.
-
-  geo-check presence [url] [--name <brand>] [--city <c>] [--category <cat>] [--offline] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]
-      Cross-platform Omni-Presence Visibility Matrix across Search (Google, Bing, Brave, Yandex, DDG), Maps (6), Knowledge Graph (Wikidata), and AI Engines (ChatGPT, Perplexity, Claude, Gemini).
-
-  geo-check pseo --file <data.csv|json> [--site-url <url>] [--brand <name>] [--template city-service|comparison|directory] [--format html|mdx] [--base-path </guides>] [--max-similarity <0-1>] [--out-dir <dir>] [--md] [--json] [--lang en|tr]
-      Generate duplicate-safe Programmatic SEO pages with @graph JSON-LD (WebPage + FAQPage + BreadcrumbList), Jaccard similarity guard, thin-content warnings, sitemap-pseo.xml, and hub index.
-
-  geo-check doctor [--json] [--lang en|tr]
-      Verify Node.js runtime, bundled skill suite integrity, MCP tools, official specs, and optional BYOK API keys.
-
-  geo-check blog [dir] [--site-url <url>] [--audience <text>] [--write-drafts <outDir>] [--lint] [--cannibalize] [--stale-days <n>] [--autolink] [--apply] [--md] [--json] [--lang en|tr]
-      Read the codebase to build a 12-article 4-cluster blog blueprint, scaffold MDX drafts, lint, detect cannibalization, or inject internal links.
-
-  geo-check backlinks [dir] [--site-url <url>] [--out-dir <dir>] [--broken <url>] [--verify <domain> --url <src...>|--file <urls.txt>] [--md] [--json] [--lang en|tr]
-      Analyze internal link graph, build a 26-channel directory plan, find broken outbound links, or verify live dofollow/nofollow backlinks.
-
-  geo-check cite <brand> [--site-url <url>] [--category <cat>] [--provider auto|perplexity|openai] [--dry-run] [--json] [--lang en|tr]
-      Check real brand mentions and source citations across AI engines (BYOK API key, graceful dry-run fallback).
-
-  geo-check rules [list|export] [dir] [--target all|claude|cursor|codex] [--force] [--json] [--lang en|tr]
-      List the 7 official primary SEO/AI specs & 18 traceable rules, or export rule files to Claude Code, Cursor & Codex.
-
-  geo-check serve [--port <n>] [dir]
-      Launch the zero-dependency local web studio dashboard at http://127.0.0.1:4321.
-
-  geo-check audit [url...] [--crawl <n>] [--html <file>] [--md] [--json] [--min-score <n>] [--diff] [--save-history] [--lang en|tr]
-      Audit one or more live URLs across 6 categories (100 pts) with soft-404, X-Robots-Tag, and sitemap XML checks.
-
-  geo-check compare <primaryUrl> <competitorUrl> [--html <file>] [--md] [--json] [--lang en|tr]
-      Compare two live URLs side by side and highlight actionable SEO & GEO gaps.
-
-  geo-check batch [url...] [--file <urls.txt>] [--concurrency <n>] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]
-      Audit multiple live URLs in parallel and output a ranked SEO & GEO leaderboard.
-
-  geo-check badge <url-or-dir> [--project] [--out <file.svg>] [--label <text>] [--lang en|tr]
-      Generate a zero-dependency SVG score badge and Markdown embed snippet.
-
-  geo-check project [dir] [--apply] [--with-indexnow-key] [--site-url <url>] [--html <file>] [--playbook] [--init-script] [--min-score <n>] [--diff] [--save-history] [--lang en|tr]
-      Scan a local codebase or monorepo (Next.js App Router, Astro, Vite SPA, Static HTML).
-
-  geo-check fix <url> [--framework static|next|astro|nuxt|sveltekit|wordpress] [--policy open|search-only] [--local] [--out-dir <dir>]
-      Generate robots.txt, sitemap.xml, llms.txt, llms-full.txt, agent-card.json, JSON-LD & Maps checklist.
-
-  geo-check prompts <brand> [--site-url <url>] [--category <cat>] [--json] [--lang en|tr]
-      Generate an 8-prompt buyer-intent AI citation test pack (ChatGPT, Perplexity, Claude, AI Overviews).
-
-  geo-check indexnow --host <host> --key <key> --url <url...> [--key-location <url>] [--dry-run]
-      Ping IndexNow (Bing, Yandex, Copilot) for instant URL indexing.
-
-  geo-check skills [list|install|validate] [dir] [--skill <names>] [--force] [--json] [--lang en|tr]
-      List, install, or mechanically validate bundled SEO & AI Visibility agent skills.
-
-  geo-check mcp
-      Start the zero-dependency native stdio MCP server (16 tools for Claude Desktop, Cursor, Codex, Claude Code).
-
-Options:
-  --version, -v   Print version (${VERSION})
-  --help, -h      Show this help message
-
-Config:
-  Automatically reads ./geo-check.config.json (siteUrl, urls, minScore, crawl, lang) when present.`);
-}
 
 function writeHtml(filePath, reportObj) {
   mkdirSync(dirname(filePath), { recursive: true });
@@ -446,15 +242,10 @@ function printLiveResults(results) {
 // --- Subcommand: mcp ---
 if (subcommand === "mcp") {
   startMcpServer();
-} else if (args.includes("--help") || args.includes("-h") || (!hasSubcommand && !projectFlagDir && positionals.length === 0)) {
+} else if (args.includes("--help") || args.includes("-h") || (!subcommand && !projectFlagDir && positionals.length === 0)) {
   printHelp();
   process.exit(args.includes("--help") || args.includes("-h") ? 0 : 1);
 } else {
-  const skillFilterRaw = getFlagValue("--skill");
-  const skillFilter = skillFilterRaw
-    ? skillFilterRaw.split(",").map((s) => s.trim()).filter(Boolean)
-    : null;
-
   // --- Subcommand: skills ---
   if (subcommand === "skills") {
     const action = positionals[0] || "list";
