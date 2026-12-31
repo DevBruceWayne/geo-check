@@ -1,6 +1,6 @@
 # AGENTS.md — `geo-check` Agent Operating Guide
 
-`geo-check` is a zero-dependency Node.js (>= 18) CLI, MCP server, GitHub Action, and 6-skill suite for **Google SEO** and **AI Search Visibility (GEO)** across ChatGPT Search, Perplexity, Claude Search, Bing/Edge Copilot, and Yandex.
+`geo-check` is a zero-dependency Node.js (>= 18) CLI, MCP server, GitHub Action, and suite of 9 specialist skills plus a router for **Google SEO** and **AI Search Visibility (GEO)** across ChatGPT Search, Perplexity, Claude Search, Bing/Edge Copilot, and Yandex.
 
 ## Fast Verification Commands
 ```bash
@@ -12,22 +12,18 @@ node ./bin/geo-check.js compare https://example.com https://competitor.com --md
 ```
 
 ## Native MCP Server (`geo-check mcp`)
-Start the stdio JSON-RPC 2.0 server with:
+Run the stdio JSON-RPC 2.0 server from GitHub.
 ```bash
 npx github:DevBruceWayne/geo-check mcp
 ```
-Tools exposed:
-1. `geo_audit_url` — Live 6-category SEO & AI visibility audit (soft-404, `X-Robots-Tag`, sitemap XML).
-2. `geo_audit_project` — Local codebase / monorepo scanner (Next.js App Router, Astro, Vite SPA, Static HTML).
-3. `geo_compare_urls` — Side-by-side competitor comparison and actionable gap diff.
-4. `geo_generate_fixes` — Ready-to-use files for `static`, `next`, or `astro` (+ optional `local` pack).
-5. `geo_ping_indexnow` — IndexNow submission helper (`dryRun: true` by default).
-6. `geo_list_skills` — Lists the 6 specialist skills + `geo-visibility` router.
-7. `geo_citation_prompts` — 8-prompt buyer-intent AI citation test pack.
-8. `geo_batch_audit` — Multi-site ranked leaderboard with bounded concurrency.
-9. `geo_blog_plan` — Codebase-first 12-article 4-cluster blog blueprint.
-10. `geo_backlink_plan` — Orphan internal link detector, 25 free directories, linkable assets & PR templates.
-11. `geo_official_rules` — 7 official primary specs, 18 traceable rules & ready Claude/Cursor/Codex rule files.
+
+The [CLI registry](src/cli/registry.js) drives command discovery and skill validation.
+The [MCP registry](src/mcp/registry.js) registers the tools documented in the
+[README tool list](README.md#native-mcp-server-19-tools). Inspect the runtime catalog locally.
+
+```bash
+printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | node ./bin/geo-check.js mcp
+```
 
 ## Specialist Skills (`skills/`)
 - **`fatih`** *(flagship)* — End-to-end SEO & AI ranking orchestrator.

@@ -49,7 +49,7 @@ npx github:DevBruceWayne/geo-check backlinks . --site-url https://example.com --
 | `geo-check audit [url...]` | Live 6-category audit across 10 bots, `@graph` JSON-LD, `X-Robots-Tag`, soft-404 guard, `Accept: text/markdown` probe, `ttfbMs`, `<sitemapindex>` child crawl, and `--sarif`. |
 | `geo-check compare <url1> <url2>` | Side-by-side competitor comparison with score delta, gaps, and cream editorial HTML report (`--html`). |
 | `geo-check batch [url...]` | Multi-site ranked leaderboard with bounded concurrency (`--concurrency`), `--file`, `--min-score`, `--md`, `--json`, and HTML report. |
-| `geo-check badge <url\|dir>` | Generates a flat zero-dependency SVG score badge (`--out ./geo-badge.svg`) and Markdown embed snippet. |
+| `geo-check badge <url\|dir>` | Generates an SVG score badge (`--out ./geo-badge.svg`) and Markdown embed snippet. Use `geo-check badge --project ./examples/nextjs-app-router` for a local directory. |
 | `geo-check crawl <url>` | Full-site BFS crawler (Screaming Frog alternative): broken links, redirect chains, duplicate titles/descriptions, noindex & canonical traps. |
 | `geo-check schema <url\|file>` | Validates JSON-LD Schema.org entities (including `@graph`) against Google Rich Results required & recommended fields. |
 | `geo-check maps <business>` | 7-platform, 90-day Local & Maps SEO playbook (Google, Apple, Bing, Yandex, OSM, Foursquare, Waze), `LocalBusiness` JSON-LD, competitor prompt & `--audit` scorer. |
@@ -69,7 +69,7 @@ npx github:DevBruceWayne/geo-check backlinks . --site-url https://example.com --
 | `geo-check indexnow` | Pings `https://api.indexnow.org/indexnow` (`--dry-run` supported) for instant Bing, Edge Copilot, and Yandex indexing. |
 | `geo-check rules [list\|export]` | Lists the **7 official primary specs & 18 traceable rules** (`Google`, `Bing`, `Schema.org`, `Cloudflare`, `llmstxt.org`, `IndexNow`, `A2A`) or exports rule files to `.claude/rules/`, `.cursor/rules/*.mdc`, and `SEO-GEO-OFFICIAL-RULES.md`. |
 | `geo-check skills [list\|install\|validate]` | Lists, selectively installs, or mechanically validates all 10 bundled skills. |
-| `geo-check mcp` | Starts the zero-dependency native stdio MCP server (**16 tools**). |
+| `geo-check mcp` | Starts the zero-dependency native stdio [MCP server](#native-mcp-server-19-tools). |
 
 ## Native MCP Server (19 Tools)
 ```json
@@ -89,7 +89,7 @@ Tools: `geo_audit_url`, `geo_audit_project`, `geo_compare_urls`, `geo_batch_audi
 ### Glama MCP Server Listing
 [![geo-check MCP Server](https://glama.ai/mcp/servers/DevBruceWayne/geo-check/badges/card.svg)](https://glama.ai/mcp/servers/DevBruceWayne/geo-check)
 
-View all 16 tools, check live quality/maintenance grades, or test `geo-check` online via [MCP Inspector on Glama](https://glama.ai/mcp/servers/DevBruceWayne/geo-check).
+Browse the tools, check live quality/maintenance grades, or test `geo-check` online via [MCP Inspector on Glama](https://glama.ai/mcp/servers/DevBruceWayne/geo-check).
 
 ## 7 Official Primary Sources (Zero 2018 Folklore)
 Every audit finding (`citedFixes`) and exported agent rule traces directly to:
@@ -127,6 +127,10 @@ Every skill is 100% self-contained with its own `references/*.md` (zero `../` cr
 ```
 
 ## Development & Verification
+
+See the [project map and extension guide](CONTRIBUTING.md#where-to-make-a-change) to trace a request or add a CLI command or MCP tool.
+Run these checks from a checkout with Node.js 18 or newer.
+
 ```bash
 node --test
 node ./bin/geo-check.js skills validate
