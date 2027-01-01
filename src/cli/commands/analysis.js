@@ -7,6 +7,7 @@ import {
   formatTieredLinksMarkdown,
   renderHtmlTieredLinksReport,
 } from "../../links.js";
+import { auditPageEeat, formatEeatMarkdown } from "../../eeat.js";
 import { printScoredReport, writeHtmlReport } from "../output.js";
 import { usageError } from "../help.js";
 
@@ -61,4 +62,12 @@ export async function links(options) {
   });
   if (htmlOut) writeHtmlReport(options, renderHtmlTieredLinksReport(report, lang), "Tiered Links");
   return printScoredReport(options, report, formatTieredLinksMarkdown);
+}
+
+export async function eeat(options) {
+  const { positionals, lang, siteUrl } = options;
+  const target = positionals[0] || siteUrl || "";
+  if (!target) return usageError(options.subcommand);
+  const report = await auditPageEeat(target, { lang });
+  return printScoredReport(options, report, formatEeatMarkdown);
 }

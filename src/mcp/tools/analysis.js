@@ -3,6 +3,7 @@ import { formatSchemaMarkdown, validateSchemaEntities } from "../../schema.js";
 import { auditPageVitals, formatVitalsMarkdown } from "../../vitals.js";
 import { auditPageKeywords, formatKeywordsMarkdown } from "../../keywords.js";
 import { analyzeTieredLinks, formatTieredLinksMarkdown } from "../../links.js";
+import { auditPageEeat, formatEeatMarkdown } from "../../eeat.js";
 import { requireString } from "../arguments.js";
 
 export const crawlSiteTool = {
@@ -134,6 +135,29 @@ export const tieredLinksTool = {
     return {
       report,
       markdown: formatTieredLinksMarkdown(report, lang),
+    };
+  },
+};
+
+export const eeatAuditTool = {
+  name: "geo_eeat_audit",
+  description:
+    "Audit a live URL, local HTML file, or raw HTML string for Google E-E-A-T trust signals (provenance, freshness, policy links, citations), WebMCP APIs (navigator.modelContext / declarative form tools), /.well-known/mcp.json & agent-card.json discovery, and agentic browsing readability (100 pts).",
+  inputSchema: {
+    type: "object",
+    properties: {
+      target: { type: "string", description: "Live URL, local HTML file path, or raw HTML string." },
+      lang: { type: "string", enum: ["en", "tr"], description: "Output language (en or tr)." },
+    },
+    required: ["target"],
+  },
+  async run(input, { lang, deps }) {
+    requireString(input, "target");
+    const audit = deps.auditPageEeat || auditPageEeat;
+    const report = await audit(input.target, { lang });
+    return {
+      report,
+      markdown: formatEeatMarkdown(report, lang),
     };
   },
 };

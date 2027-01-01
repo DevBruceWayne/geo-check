@@ -115,6 +115,12 @@ export {
   renderHtmlTieredLinksReport,
 } from "./links.js";
 
+export {
+  analyzeEeatWebMcpHtml,
+  auditPageEeat,
+  formatEeatMarkdown,
+} from "./eeat.js";
+
 export { runCitationCheck } from "./cite.js";
 export { formatSarifReport } from "./sarif.js";
 export { createDashboardServer, startDashboardServer } from "./server.js";

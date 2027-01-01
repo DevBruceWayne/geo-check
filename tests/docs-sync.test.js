@@ -21,7 +21,7 @@ test("README and Playground HTML match live MCP tool count and specialist skill 
   const minorVersion = VERSION.split(".").slice(0, 2).join(".");
 
   assert.equal(specialistCount, 9);
-  assert.equal(mcpCount, 19);
+  assert.equal(mcpCount, 20);
   for (const { name } of MCP_TOOLS) {
     assert.ok(readme.includes("`" + name + "`"), `Missing MCP tool in README: ${name}`);
   }

@@ -112,7 +112,7 @@ test("v4.5: CLI links scans local repo, MCP exposes 19th tool geo_tiered_links, 
   }
 
   // MCP tool #19
-  assert.equal(MCP_TOOLS.length, 19);
+  assert.ok(MCP_TOOLS.length >= 19);
   const mcpCall = await handleMcpMessage(
     {
       jsonrpc: "2.0",

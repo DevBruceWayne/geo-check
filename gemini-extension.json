@@ -1,7 +1,7 @@
 {
   "name": "geo-check",
-  "version": "4.5.0",
-  "description": "Zero-dependency SEO, GEO, pSEO, Tiered Links, Omni-Presence, Maps, Vitals, Keywords, Blog & Backlink OS grounded in 7 official specs with 19 native MCP tools and 9 specialist skills.",
+  "version": "4.6.0",
+  "description": "Zero-dependency SEO, GEO, E-E-A-T & WebMCP, pSEO, Tiered Links, Omni-Presence, Maps, Vitals, Keywords, Blog & Backlink OS grounded in 7 official specs with 20 native MCP tools and 9 specialist skills.",
   "contextFileName": "AGENTS.md",
   "mcpServers": {
     "geo-check": {

@@ -1,7 +1,7 @@
 import { auditUrlTool, auditProjectTool, compareUrlsTool, batchAuditTool } from "./tools/audits.js";
 import { generateFixesTool, pingIndexNowTool, officialRulesTool, listSkillsTool } from "./tools/publishing.js";
 import { citationPromptsTool, blogPlanTool, backlinkPlanTool, pseoPlanTool } from "./tools/content.js";
-import { crawlSiteTool, validateSchemaTool, pageVitalsTool, keywordGapsTool, tieredLinksTool } from "./tools/analysis.js";
+import { crawlSiteTool, validateSchemaTool, pageVitalsTool, keywordGapsTool, tieredLinksTool, eeatAuditTool } from "./tools/analysis.js";
 import { mapsPlanTool, presenceMatrixTool } from "./tools/visibility.js";
 
 // Preserve the order advertised by tools/list. Only metadata leaves the registry.
@@ -25,6 +25,7 @@ const tools = [
   pageVitalsTool,
   keywordGapsTool,
   tieredLinksTool,
+  eeatAuditTool,
 ];
 
 export const MCP_TOOLS = tools.map(({ name, description, inputSchema }) => ({

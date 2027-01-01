@@ -25,6 +25,11 @@ export const commands = Object.freeze({
     usage: "<url-or-file> [--json] [--md] [--min-score <n>] [--lang en|tr]",
     description: "Extract weighted keywords, 2-3 word phrases, Title-H1-Body alignment, and 6 AI-citable question headings.",
   },
+  eeat: {
+    load: async () => (await import("./commands/analysis.js")).eeat,
+    usage: "<url-or-file> [--json] [--md] [--min-score <n>] [--lang en|tr]",
+    description: "Audit Google E-E-A-T trust signals, WebMCP APIs, and agentic browsing readiness (100 pts).",
+  },
   links: {
     load: async () => (await import("./commands/analysis.js")).links,
     usage: "<url-or-dir> [--money /pricing,/demo] [--gsc ./gsc.csv] [--min-similarity <0-1>] [--max-pages <n>] [--html <file>] [--md] [--json] [--min-score <n>] [--lang en|tr]",

@@ -1,8 +1,8 @@
 {
   "name": "@devbrucewayne/geo-check",
-  "version": "4.5.0",
+  "version": "4.6.0",
   "mcpName": "io.github.DevBruceWayne/geo-check",
-  "description": "Zero-dependency SEO, GEO, pSEO, Tiered Internal Links, Omni-Presence Matrix, 7-Platform Maps, Vitals, Keywords, Crawler, Schema, Blog & Backlink OS — CLI, 19-tool MCP server, Local Studio v3, GitHub Action, and 9 specialist agent skills.",
+  "description": "Zero-dependency SEO, GEO, E-E-A-T & WebMCP, pSEO, Tiered Internal Links, Omni-Presence Matrix, 7-Platform Maps, Vitals, Keywords, Crawler, Schema, Blog & Backlink OS — CLI, 20-tool MCP server, Local Studio v3, GitHub Action, and 9 specialist agent skills.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/DevBruceWayne/geo-check.git"
@@ -37,6 +37,7 @@
     "AGENTS.md",
     "CLAUDE.md",
     "README.md",
+    "COMPARISON.md",
     "CHANGELOG.md",
     "LICENSE"
   ],

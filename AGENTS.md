@@ -19,7 +19,7 @@ npx github:DevBruceWayne/geo-check mcp
 
 The [CLI registry](src/cli/registry.js) drives command discovery and skill validation.
 The [MCP registry](src/mcp/registry.js) registers the tools documented in the
-[README tool list](README.md#native-mcp-server-19-tools). Inspect the runtime catalog locally.
+[README tool list](README.md#native-mcp-server-20-tools). Inspect the runtime catalog locally.
 
 ```bash
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | node ./bin/geo-check.js mcp

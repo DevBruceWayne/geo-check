@@ -2,6 +2,14 @@
 
 All notable changes to `geo-check` are documented in this file.
 
+## [4.6.0] - 2027-01-01
+### Added
+- **E-E-A-T Trust, WebMCP & Agentic Browsing Auditor (`src/eeat.js`, `geo-check eeat`):** zero-dependency 100-point audit across Provenance & Entity Trust (20), Transparency & Freshness (20), Evidence & Citability (20), WebMCP & Agent Discovery (25, incl. `navigator.modelContext`, declarative `<form toolname>`, and non-fatal live probes for `/.well-known/mcp.json`, `/.well-known/agent-card.json`, and `/llms.txt`), and Agentic Browsing Readability (15).
+- **MCP Tool #20 (`geo_eeat_audit`):** exposed natively over stdio JSON-RPC 2.0 for Claude Code, Cursor, Codex, and Gemini CLI.
+- **Honest OSS Comparison Matrix (`COMPARISON.md`):** reproducible side-by-side matrix comparing `geo-check` against top open-source SEO/GEO agent toolkits with an explicit "When to Pick Another Tool Instead" section.
+- **`examples/bad-seo-demo/` + Test:** deliberately broken static HTML fixture (`0/100` -> `40/100` in one `--apply` command, zero fabricated traffic claims).
+- **`$0` First-Party SEO & AI Stack Detection:** detects Microsoft Clarity and GA4 inside `project` scans without penalizing scores when absent.
+
 ## [4.5.0] - 2026-12-27
 ### Added
 - **Tiered Internal Link Architecture Engine (`src/links.js`, `geo-check links`):** classifies sites into Tier 1 (money), Tier 2 (supporting hubs & best external backlink targets), and Tier 3 (long-tail), computes zero-dependency **TF-IDF cosine similarity**, detects downward `Tier 1 -> Tier 3` equity leakage, overlays EN/TR Google Search Console CSV exports (`--gsc`), flags striking-distance pages (pos 4-20), and renders a visual 3-tier HTML diagram (`--html`).
