@@ -1,0 +1,812 @@
+{
+  "version": "4.6.0",
+  "checkedAt": "2027-01-01T20:37:02.361Z",
+  "totalSites": 20,
+  "succeeded": 18,
+  "failed": 2,
+  "summary": {
+    "avgScore": 59,
+    "highest": {
+      "host": "cloudflare.com",
+      "score": 80
+    },
+    "lowest": {
+      "host": "perplexity.ai",
+      "score": 4
+    },
+    "webMcpApiCount": 1,
+    "discoveryCount": 3,
+    "llmsLiveCount": 13,
+    "authorCount": 7
+  },
+  "results": [
+    {
+      "url": "https://www.cloudflare.com",
+      "host": "cloudflare.com",
+      "ok": true,
+      "score": 80,
+      "categories": {
+        "provenance": {
+          "score": 12,
+          "max": 20
+        },
+        "transparency": {
+          "score": 10,
+          "max": 20
+        },
+        "evidence": {
+          "score": 20,
+          "max": 20
+        },
+        "webMcp": {
+          "score": 25,
+          "max": 25
+        },
+        "agentReadability": {
+          "score": 13,
+          "max": 15
+        }
+      },
+      "signals": {
+        "hasAuthorSignal": false,
+        "hasEntitySchema": true,
+        "hasSameAs": true,
+        "hasFreshnessSignal": false,
+        "trustPolicyCount": 5,
+        "externalCitationCount": 10,
+        "webMcpApi": true,
+        "discoveryManifest": true,
+        "mcpJsonLive": true,
+        "agentCardLive": false,
+        "llmsTxtLive": true,
+        "wordCount": 1303
+      },
+      "topGap": "Missing author provenance (meta author, rel=author, JSON-LD author, or visible byline)."
+    },
+    {
+      "url": "https://cursor.com",
+      "host": "cursor.com",
+      "ok": true,
+      "score": 79,
+      "categories": {
+        "provenance": {
+          "score": 20,
+          "max": 20
+        },
+        "transparency": {
+          "score": 20,
+          "max": 20
+        },
+        "evidence": {
+          "score": 20,
+          "max": 20
+        },
+        "webMcp": {
+          "score": 4,
+          "max": 25
+        },
+        "agentReadability": {
+          "score": 15,
+          "max": 15
+        }
+      },
+      "signals": {
+        "hasAuthorSignal": true,
+        "hasEntitySchema": true,
+        "hasSameAs": true,
+        "hasFreshnessSignal": true,
+        "trustPolicyCount": 5,
+        "externalCitationCount": 10,
+        "webMcpApi": false,
+        "discoveryManifest": false,
+        "mcpJsonLive": false,
+        "agentCardLive": false,
+        "llmsTxtLive": true,
+        "wordCount": 743
+      },
+      "topGap": "No WebMCP API signal found (navigator.modelContext, registerTool, or form toolname/tooldescription)."
+    },
+    {
+      "url": "https://fly.io",
+      "host": "fly.io",
+      "ok": true,
+      "score": 78,
+      "categories": {
+        "provenance": {
+          "score": 20,
+          "max": 20
+        },
+        "transparency": {
+          "score": 10,
+          "max": 20
+        },
+        "evidence": {
+          "score": 20,
+          "max": 20
+        },
+        "webMcp": {
+          "score": 13,
+          "max": 25
+        },
+        "agentReadability": {
+          "score": 15,
+          "max": 15
+        }
+      },
+      "signals": {
+        "hasAuthorSignal": true,
+        "hasEntitySchema": true,
+        "hasSameAs": true,
+        "hasFreshnessSignal": false,
+        "trustPolicyCount": 5,
+        "externalCitationCount": 24,
+        "webMcpApi": false,
+        "discoveryManifest": true,
+        "mcpJsonLive": false,
+        "agentCardLive": true,
+        "llmsTxtLive": true,
+        "wordCount": 935
+      },
+      "topGap": "Missing freshness signal (datePublished, dateModified, or <time datetime>)."
+    },
+    {
+      "url": "https://resend.com",
+      "host": "resend.com",
+      "ok": true,
+      "score": 72,
+      "categories": {
+        "provenance": {
+          "score": 20,
+          "max": 20
+        },
+        "transparency": {
+          "score": 10,
+          "max": 20
+        },
+        "evidence": {
+          "score": 14,
+          "max": 20
+        },
+        "webMcp": {
+          "score": 13,
+          "max": 25
+        },
+        "agentReadability": {
+          "score": 15,
+          "max": 15
+        }
+      },
+      "signals": {
+        "hasAuthorSignal": true,
+        "hasEntitySchema": true,
+        "hasSameAs": true,
+        "hasFreshnessSignal": false,
+        "trustPolicyCount": 5,
+        "externalCitationCount": 7,
+        "webMcpApi": false,
+        "discoveryManifest": true,
+        "mcpJsonLive": true,
+        "agentCardLive": false,
+        "llmsTxtLive": true,
+        "wordCount": 2631
+      },
+      "topGap": "Missing freshness signal (datePublished, dateModified, or <time datetime>)."
+    },
+    {
+      "url": "https://www.turkcell.com.tr",
+      "host": "turkcell.com.tr",
+      "ok": true,
+      "score": 71,
+      "categories": {
+        "provenance": {
+          "score": 20,
+          "max": 20
+        },
+        "transparency": {
+          "score": 10,
+          "max": 20
+        },
+        "evidence": {
+          "score": 20,
+          "max": 20
+        },
+        "webMcp": {
+          "score": 8,
+          "max": 25
+        },
+        "agentReadability": {
+          "score": 13,
+          "max": 15
+        }
+      },
+      "signals": {
+        "hasAuthorSignal": true,
+        "hasEntitySchema": true,
+        "hasSameAs": true,
+        "hasFreshnessSignal": false,
+        "trustPolicyCount": 3,
+        "externalCitationCount": 49,
+        "webMcpApi": false,
+        "discoveryManifest": false,
+        "mcpJsonLive": false,
+        "agentCardLive": false,
+        "llmsTxtLive": true,
+        "wordCount": 1962
+      },
+      "topGap": "Missing freshness signal (datePublished, dateModified, or <time datetime>)."
+    },
+    {
+      "url": "https://posthog.com",
+      "host": "posthog.com",
+      "ok": true,
+      "score": 69,
+      "categories": {
+        "provenance": {
+          "score": 20,
+          "max": 20
+        },
+        "transparency": {
+          "score": 10,
+          "max": 20
+        },
+        "evidence": {
+          "score": 20,
+          "max": 20
+        },
+        "webMcp": {
+          "score": 4,
+          "max": 25
+        },
+        "agentReadability": {
+          "score": 15,
+          "max": 15
+        }
+      },
+      "signals": {
+        "hasAuthorSignal": true,
+        "hasEntitySchema": true,
+        "hasSameAs": true,
+        "hasFreshnessSignal": false,
+        "trustPolicyCount": 2,
+        "externalCitationCount": 5,
+        "webMcpApi": false,
+        "discoveryManifest": false,
+        "mcpJsonLive": false,
+        "agentCardLive": false,
+        "llmsTxtLive": true,
+        "wordCount": 2694
+      },
+      "topGap": "Missing freshness signal (datePublished, dateModified, or <time datetime>)."
+    },
+    {
+      "url": "https://supabase.com",
+      "host": "supabase.com",
+      "ok": true,
+      "score": 69,
+      "categories": {
+        "provenance": {
+          "score": 20,
+          "max": 20
+        },
+        "transparency": {
+          "score": 10,
+          "max": 20
+        },
+        "evidence": {
+          "score": 20,
+          "max": 20
+        },
+        "webMcp": {
+          "score": 4,
+          "max": 25
+        },
+        "agentReadability": {
+          "score": 15,
+          "max": 15
+        }
+      },
+      "signals": {
+        "hasAuthorSignal": true,
+        "hasEntitySchema": true,
+        "hasSameAs": true,
+        "hasFreshnessSignal": false,
+        "trustPolicyCount": 5,
+        "externalCitationCount": 32,
+        "webMcpApi": false,
+        "discoveryManifest": false,
+        "mcpJsonLive": false,
+        "agentCardLive": false,
+        "llmsTxtLive": true,
+        "wordCount": 1443
+      },
+      "topGap": "Missing freshness signal (datePublished, dateModified, or <time datetime>)."
+    },
+    {
+      "url": "https://ikas.com",
+      "host": "ikas.com",
+      "ok": true,
+      "score": 68,
+      "categories": {
+        "provenance": {
+          "score": 12,
+          "max": 20
+        },
+        "transparency": {
+          "score": 20,
+          "max": 20
+        },
+        "evidence": {
+          "score": 17,
+          "max": 20
+        },
+        "webMcp": {
+          "score": 4,
+          "max": 25
+        },
+        "agentReadability": {
+          "score": 15,
+          "max": 15
+        }
+      },
+      "signals": {
+        "hasAuthorSignal": false,
+        "hasEntitySchema": true,
+        "hasSameAs": true,
+        "hasFreshnessSignal": true,
+        "trustPolicyCount": 4,
+        "externalCitationCount": 11,
+        "webMcpApi": false,
+        "discoveryManifest": false,
+        "mcpJsonLive": false,
+        "agentCardLive": false,
+        "llmsTxtLive": true,
+        "wordCount": 1231
+      },
+      "topGap": "Missing author provenance (meta author, rel=author, JSON-LD author, or visible byline)."
+    },
+    {
+      "url": "https://stripe.com",
+      "host": "stripe.com",
+      "ok": true,
+      "score": 67,
+      "categories": {
+        "provenance": {
+          "score": 20,
+          "max": 20
+        },
+        "transparency": {
+          "score": 10,
+          "max": 20
+        },
+        "evidence": {
+          "score": 20,
+          "max": 20
+        },
+        "webMcp": {
+          "score": 4,
+          "max": 25
+        },
+        "agentReadability": {
+          "score": 13,
+          "max": 15
+        }
+      },
+      "signals": {
+        "hasAuthorSignal": true,
+        "hasEntitySchema": true,
+        "hasSameAs": true,
+        "hasFreshnessSignal": false,
+        "trustPolicyCount": 4,
+        "externalCitationCount": 23,
+        "webMcpApi": false,
+        "discoveryManifest": false,
+        "mcpJsonLive": false,
+        "agentCardLive": false,
+        "llmsTxtLive": true,
+        "wordCount": 2051
+      },
+      "topGap": "Missing freshness signal (datePublished, dateModified, or <time datetime>)."
+    },
+    {
+      "url": "https://vercel.com",
+      "host": "vercel.com",
+      "ok": true,
+      "score": 61,
+      "categories": {
+        "provenance": {
+          "score": 12,
+          "max": 20
+        },
+        "transparency": {
+          "score": 10,
+          "max": 20
+        },
+        "evidence": {
+          "score": 20,
+          "max": 20
+        },
+        "webMcp": {
+          "score": 4,
+          "max": 25
+        },
+        "agentReadability": {
+          "score": 15,
+          "max": 15
+        }
+      },
+      "signals": {
+        "hasAuthorSignal": false,
+        "hasEntitySchema": true,
+        "hasSameAs": true,
+        "hasFreshnessSignal": false,
+        "trustPolicyCount": 5,
+        "externalCitationCount": 14,
+        "webMcpApi": false,
+        "discoveryManifest": false,
+        "mcpJsonLive": false,
+        "agentCardLive": false,
+        "llmsTxtLive": true,
+        "wordCount": 569
+      },
+      "topGap": "Missing author provenance (meta author, rel=author, JSON-LD author, or visible byline)."
+    },
+    {
+      "url": "https://github.com",
+      "host": "github.com",
+      "ok": true,
+      "score": 59,
+      "categories": {
+        "provenance": {
+          "score": 0,
+          "max": 20
+        },
+        "transparency": {
+          "score": 20,
+          "max": 20
+        },
+        "evidence": {
+          "score": 20,
+          "max": 20
+        },
+        "webMcp": {
+          "score": 4,
+          "max": 25
+        },
+        "agentReadability": {
+          "score": 15,
+          "max": 15
+        }
+      },
+      "signals": {
+        "hasAuthorSignal": false,
+        "hasEntitySchema": false,
+        "hasSameAs": false,
+        "hasFreshnessSignal": true,
+        "trustPolicyCount": 4,
+        "externalCitationCount": 28,
+        "webMcpApi": false,
+        "discoveryManifest": false,
+        "mcpJsonLive": false,
+        "agentCardLive": false,
+        "llmsTxtLive": true,
+        "wordCount": 1175
+      },
+      "topGap": "Missing author provenance (meta author, rel=author, JSON-LD author, or visible byline)."
+    },
+    {
+      "url": "https://www.figma.com",
+      "host": "figma.com",
+      "ok": true,
+      "score": 57,
+      "categories": {
+        "provenance": {
+          "score": 12,
+          "max": 20
+        },
+        "transparency": {
+          "score": 10,
+          "max": 20
+        },
+        "evidence": {
+          "score": 20,
+          "max": 20
+        },
+        "webMcp": {
+          "score": 0,
+          "max": 25
+        },
+        "agentReadability": {
+          "score": 15,
+          "max": 15
+        }
+      },
+      "signals": {
+        "hasAuthorSignal": false,
+        "hasEntitySchema": true,
+        "hasSameAs": true,
+        "hasFreshnessSignal": false,
+        "trustPolicyCount": 2,
+        "externalCitationCount": 12,
+        "webMcpApi": false,
+        "discoveryManifest": false,
+        "mcpJsonLive": false,
+        "agentCardLive": false,
+        "llmsTxtLive": false,
+        "wordCount": 651
+      },
+      "topGap": "Missing author provenance (meta author, rel=author, JSON-LD author, or visible byline)."
+    },
+    {
+      "url": "https://www.anthropic.com",
+      "host": "anthropic.com",
+      "ok": true,
+      "score": 52,
+      "categories": {
+        "provenance": {
+          "score": 12,
+          "max": 20
+        },
+        "transparency": {
+          "score": 5,
+          "max": 20
+        },
+        "evidence": {
+          "score": 20,
+          "max": 20
+        },
+        "webMcp": {
+          "score": 0,
+          "max": 25
+        },
+        "agentReadability": {
+          "score": 15,
+          "max": 15
+        }
+      },
+      "signals": {
+        "hasAuthorSignal": false,
+        "hasEntitySchema": true,
+        "hasSameAs": true,
+        "hasFreshnessSignal": false,
+        "trustPolicyCount": 1,
+        "externalCitationCount": 6,
+        "webMcpApi": false,
+        "discoveryManifest": false,
+        "mcpJsonLive": false,
+        "agentCardLive": false,
+        "llmsTxtLive": false,
+        "wordCount": 325
+      },
+      "topGap": "Missing author provenance (meta author, rel=author, JSON-LD author, or visible byline)."
+    },
+    {
+      "url": "https://openai.com",
+      "host": "openai.com",
+      "ok": true,
+      "score": 52,
+      "categories": {
+        "provenance": {
+          "score": 0,
+          "max": 20
+        },
+        "transparency": {
+          "score": 20,
+          "max": 20
+        },
+        "evidence": {
+          "score": 20,
+          "max": 20
+        },
+        "webMcp": {
+          "score": 0,
+          "max": 25
+        },
+        "agentReadability": {
+          "score": 12,
+          "max": 15
+        }
+      },
+      "signals": {
+        "hasAuthorSignal": false,
+        "hasEntitySchema": false,
+        "hasSameAs": false,
+        "hasFreshnessSignal": true,
+        "trustPolicyCount": 5,
+        "externalCitationCount": 24,
+        "webMcpApi": false,
+        "discoveryManifest": false,
+        "mcpJsonLive": false,
+        "agentCardLive": false,
+        "llmsTxtLive": false,
+        "wordCount": 612
+      },
+      "topGap": "Missing author provenance (meta author, rel=author, JSON-LD author, or visible byline)."
+    },
+    {
+      "url": "https://www.hepsiburada.com",
+      "host": "hepsiburada.com",
+      "ok": true,
+      "score": 51,
+      "categories": {
+        "provenance": {
+          "score": 12,
+          "max": 20
+        },
+        "transparency": {
+          "score": 10,
+          "max": 20
+        },
+        "evidence": {
+          "score": 17,
+          "max": 20
+        },
+        "webMcp": {
+          "score": 4,
+          "max": 25
+        },
+        "agentReadability": {
+          "score": 8,
+          "max": 15
+        }
+      },
+      "signals": {
+        "hasAuthorSignal": false,
+        "hasEntitySchema": true,
+        "hasSameAs": true,
+        "hasFreshnessSignal": false,
+        "trustPolicyCount": 3,
+        "externalCitationCount": 25,
+        "webMcpApi": false,
+        "discoveryManifest": false,
+        "mcpJsonLive": false,
+        "agentCardLive": false,
+        "llmsTxtLive": false,
+        "wordCount": 2640
+      },
+      "topGap": "Missing author provenance (meta author, rel=author, JSON-LD author, or visible byline)."
+    },
+    {
+      "url": "https://www.shopify.com",
+      "host": "shopify.com",
+      "ok": true,
+      "score": 49,
+      "categories": {
+        "provenance": {
+          "score": 0,
+          "max": 20
+        },
+        "transparency": {
+          "score": 10,
+          "max": 20
+        },
+        "evidence": {
+          "score": 20,
+          "max": 20
+        },
+        "webMcp": {
+          "score": 4,
+          "max": 25
+        },
+        "agentReadability": {
+          "score": 15,
+          "max": 15
+        }
+      },
+      "signals": {
+        "hasAuthorSignal": false,
+        "hasEntitySchema": false,
+        "hasSameAs": false,
+        "hasFreshnessSignal": false,
+        "trustPolicyCount": 3,
+        "externalCitationCount": 35,
+        "webMcpApi": false,
+        "discoveryManifest": false,
+        "mcpJsonLive": false,
+        "agentCardLive": false,
+        "llmsTxtLive": true,
+        "wordCount": 1180
+      },
+      "topGap": "Missing author provenance (meta author, rel=author, JSON-LD author, or visible byline)."
+    },
+    {
+      "url": "https://www.migros.com.tr",
+      "host": "migros.com.tr",
+      "ok": true,
+      "score": 30,
+      "categories": {
+        "provenance": {
+          "score": 0,
+          "max": 20
+        },
+        "transparency": {
+          "score": 5,
+          "max": 20
+        },
+        "evidence": {
+          "score": 11,
+          "max": 20
+        },
+        "webMcp": {
+          "score": 4,
+          "max": 25
+        },
+        "agentReadability": {
+          "score": 10,
+          "max": 15
+        }
+      },
+      "signals": {
+        "hasAuthorSignal": false,
+        "hasEntitySchema": false,
+        "hasSameAs": false,
+        "hasFreshnessSignal": false,
+        "trustPolicyCount": 1,
+        "externalCitationCount": 28,
+        "webMcpApi": false,
+        "discoveryManifest": false,
+        "mcpJsonLive": false,
+        "agentCardLive": false,
+        "llmsTxtLive": true,
+        "wordCount": 283
+      },
+      "topGap": "Missing author provenance (meta author, rel=author, JSON-LD author, or visible byline)."
+    },
+    {
+      "url": "https://www.perplexity.ai",
+      "host": "perplexity.ai",
+      "ok": true,
+      "score": 4,
+      "categories": {
+        "provenance": {
+          "score": 0,
+          "max": 20
+        },
+        "transparency": {
+          "score": 0,
+          "max": 20
+        },
+        "evidence": {
+          "score": 0,
+          "max": 20
+        },
+        "webMcp": {
+          "score": 0,
+          "max": 25
+        },
+        "agentReadability": {
+          "score": 4,
+          "max": 15
+        }
+      },
+      "signals": {
+        "hasAuthorSignal": false,
+        "hasEntitySchema": false,
+        "hasSameAs": false,
+        "hasFreshnessSignal": false,
+        "trustPolicyCount": 0,
+        "externalCitationCount": 0,
+        "webMcpApi": false,
+        "discoveryManifest": false,
+        "mcpJsonLive": false,
+        "agentCardLive": false,
+        "llmsTxtLive": false,
+        "wordCount": 1
+      },
+      "topGap": "Missing author provenance (meta author, rel=author, JSON-LD author, or visible byline)."
+    },
+    {
+      "url": "https://www.trendyol.com",
+      "host": "trendyol.com",
+      "ok": false,
+      "score": null,
+      "error": "HTTP 403 fetching https://www.trendyol.com"
+    },
+    {
+      "url": "https://www.yemeksepeti.com",
+      "host": "yemeksepeti.com",
+      "ok": false,
+      "score": null,
+      "error": "HTTP 403 fetching https://www.yemeksepeti.com"
+    }
+  ]
+}
