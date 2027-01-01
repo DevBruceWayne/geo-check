@@ -13,7 +13,7 @@ Zero-dependency **Full-Stack SEO, GEO, E-E-A-T & WebMCP, pSEO, Tiered Internal L
 
 > **Sibling Toolkit:** Pair `geo-check` (*Discovery: SEO, GEO, AI crawlers, Maps*) with **[`DevBruceWayne/growth-check`](https://github.com/DevBruceWayne/growth-check)** (*Conversion & Growth: Codebase X-Ray, CRO, anti-slop copy, analytics, launch packs, email & A/B experiments*).
 
-**[Open Live Playground &rarr;](https://devbrucewayne.github.io/geo-check/)** · **[OSS Comparison Matrix &rarr;](COMPARISON.md)** · **[Live Audit API &rarr;](https://geo-check-live-audit.fatihmcicek5.workers.dev/api/health)** · **[2026 Live Benchmark (100 Sites) &rarr;](BENCHMARKS.md)** · **[HTML Leaderboard &rarr;](https://devbrucewayne.github.io/geo-check/benchmarks.html)** · **[Glama MCP &rarr;](https://glama.ai/mcp/servers/DevBruceWayne/geo-check)**
+**[Open Live Playground &rarr;](https://devbrucewayne.github.io/geo-check/)** · **[2027 E-E-A-T & WebMCP Benchmark &rarr;](https://devbrucewayne.github.io/geo-check/eeat-webmcp-2027.html)** · **[OSS Comparison Matrix &rarr;](COMPARISON.md)** · **[Live Audit API &rarr;](https://geo-check-live-audit.fatihmcicek5.workers.dev/api/health)** · **[2026 Live Benchmark (100 Sites) &rarr;](BENCHMARKS.md)** · **[HTML Leaderboard &rarr;](https://devbrucewayne.github.io/geo-check/benchmarks.html)** · **[Glama MCP &rarr;](https://glama.ai/mcp/servers/DevBruceWayne/geo-check)**
 
 ![geo-check animated terminal demo](docs/demo-terminal.svg)
 

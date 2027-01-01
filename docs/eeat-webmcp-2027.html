@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>2027 Live E-E-A-T &amp; WebMCP Readiness Benchmark (20 Sites) — geo-check v4.6</title>
+<meta name="description" content="Reproducible live audit of 20 global AI, developer, cloud, and Turkish brands for E-E-A-T trust signals, WebMCP APIs, /llms.txt, and agentic discovery manifests." />
+<meta name="author" content="Bruce Wayne (@DevBruceWayne)" />
+<meta property="article:published_time" content="2027-01-01" />
+<meta property="article:modified_time" content="2027-01-01" />
+<link rel="canonical" href="https://devbrucewayne.github.io/geo-check/eeat-webmcp-2027.html" />
+<link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+<meta property="og:title" content="2027 Live E-E-A-T & WebMCP Readiness Benchmark (20 Sites)" />
+<meta property="og:description" content="Measured 18 HTTP 200 sites (avg 59/100; 2 HTTP 403 excluded). Only 1/18 exposes a WebMCP API signal; 3/18 expose agent-card.json or mcp.json." />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://devbrucewayne.github.io/geo-check/eeat-webmcp-2027.html" />
+<meta property="og:image" content="https://raw.githubusercontent.com/DevBruceWayne/geo-check/main/docs/social-preview.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "geo-check",
+      "url": "https://devbrucewayne.github.io/geo-check/",
+      "description": "Zero-dependency SEO, GEO, E-E-A-T, and WebMCP OS playground and benchmarks.",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://devbrucewayne.github.io/geo-check/eeat-webmcp-2027.html?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    },
+    {
+      "@type": "Article",
+      "headline": "2027 Live E-E-A-T & WebMCP Readiness Benchmark (20 Sites)",
+      "datePublished": "2027-01-01",
+      "dateModified": "2027-01-01",
+      "author": {
+        "@type": "Person",
+        "name": "Bruce Wayne (@DevBruceWayne)",
+        "url": "https://github.com/DevBruceWayne",
+        "sameAs": [
+          "https://github.com/DevBruceWayne",
+          "https://x.com/DevBruceWayne"
+        ]
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "DevBruceWayne",
+        "sameAs": ["https://github.com/DevBruceWayne/geo-check"]
+      }
+    },
+    {
+      "@type": "Dataset",
+      "name": "geo-check E-E-A-T & WebMCP Readiness Benchmark (2027)",
+      "description": "Live zero-dependency audit of 20 major sites across Provenance, Transparency, Evidence, WebMCP API, Discovery Manifests, and Agentic Readability.",
+      "url": "https://github.com/DevBruceWayne/geo-check/blob/main/benchmarks/eeat-latest.json",
+      "license": "https://opensource.org/licenses/MIT",
+      "datePublished": "2027-01-01"
+    }
+  ]
+}
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #F4F0E8; color: #161514; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; padding: 36px 22px 64px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  header, main, footer { max-width: 1080px; margin: 0 auto; }
+  nav { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 2px solid #161514; margin-bottom: 26px; font-family: "SF Mono", Menlo, monospace; font-size: 12px; }
+  nav a { color: #161514; text-decoration: none; font-weight: 700; }
+  nav a:hover { color: #0F766E; text-decoration: underline; }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 14px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(32px, 4.4vw, 50px); font-weight: 400; letter-spacing: -0.02em; line-height: 1.08; margin-bottom: 12px; }
+  h1 em { font-style: italic; font-weight: 700; }
+  .lead { font-size: 16.5px; color: #4A4640; max-width: 780px; margin-bottom: 16px; }
+  .meta { font-family: "SF Mono", Menlo, monospace; font-size: 12px; color: #6B665E; margin-bottom: 24px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .kpi { background: #FAF8F3; border: 1px solid #D8D1C5; border-radius: 12px; padding: 14px 16px; }
+  .kpi-num { font-family: "SF Mono", Menlo, monospace; font-size: 28px; font-weight: 800; color: #161514; }
+  .kpi-lbl { font-family: "SF Mono", Menlo, monospace; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: #6B665E; margin-top: 2px; }
+  .panel { background: #FAF8F3; border: 1px solid #D8D1C5; border-radius: 12px; padding: 20px; margin-bottom: 20px; overflow-x: auto; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  input[type="search"] { padding: 8px 12px; border: 1px solid #C8C0B2; border-radius: 8px; background: #FFFFFF; font-size: 13.5px; min-width: 240px; }
+  button { padding: 8px 14px; border: none; border-radius: 8px; background: #0F766E; color: #FFFFFF; font-weight: 700; font-size: 13px; cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid #E5DFD3; text-align: left; }
+  th { font-family: "SF Mono", Menlo, monospace; font-size: 10.5px; text-transform: uppercase; color: #6B665E; background: #EFECE4; white-space: nowrap; }
+  .num { font-family: "SF Mono", Menlo, monospace; text-align: right; white-space: nowrap; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-family: "SF Mono", Menlo, monospace; font-size: 10.5px; font-weight: 800; }
+  .yes { background: #DCFCE7; color: #166534; }
+  .no { background: #FEE2E2; color: #991B1B; }
+  pre { background: #18181B; color: #E4E4E7; padding: 14px; border-radius: 10px; font-family: "SF Mono", Menlo, monospace; font-size: 12.5px; overflow-x: auto; margin-top: 10px; }
+  ul { margin: 10px 0 0 20px; color: #44403C; }
+  li { margin-bottom: 6px; }
+  a { color: #0F766E; }
+  footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #D8D1C5; font-family: "SF Mono", Menlo, monospace; font-size: 12px; color: #6B665E; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <nav>
+    <a href="./">GEO-CHECK v4.6 · BENCHMARK</a>
+    <div class="nav-links">
+      <a href="./">Playground</a>
+      <a href="./benchmarks.html">100-Site GEO</a>
+      <a href="./llms.txt">llms.txt</a>
+      <a href="./.well-known/agent-card.json">agent-card.json</a>
+      <a href="https://github.com/DevBruceWayne/geo-check/blob/main/COMPARISON.md" target="_blank" rel="noopener">Comparison</a>
+      <a href="https://github.com/DevBruceWayne/geo-check/security" target="_blank" rel="noopener">Security</a>
+      <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Privacy</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <article>
+    <h1>2027 <em>E-E-A-T &amp; WebMCP</em> Readiness Benchmark</h1>
+    <p class="lead">Reproducible live audit of 20 major AI, developer, cloud, and Turkish brands measured with zero-dependency <code>geo-check v4.6.0 eeat</code>. Evaluates author provenance, freshness, citations, WebMCP APIs, and <code>/.well-known/</code> agent discovery.</p>
+    <p class="meta">Author: Bruce Wayne (<code>@DevBruceWayne</code>) · Measured <time datetime="2027-01-01">2027-01-01</time> · 18 HTTP 200 measured, 2 HTTP 403 excluded honestly · MIT License</p>
+
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-num">59/100</div><div class="kpi-lbl">Average (18 sites)</div></div>
+      <div class="kpi"><div class="kpi-num">1/18</div><div class="kpi-lbl">WebMCP API Signal</div></div>
+      <div class="kpi"><div class="kpi-num">3/18</div><div class="kpi-lbl">agent-card / mcp.json</div></div>
+      <div class="kpi"><div class="kpi-num">13/18</div><div class="kpi-lbl">Live /llms.txt (200)</div></div>
+      <div class="kpi"><div class="kpi-num">7/18</div><div class="kpi-lbl">Author Provenance</div></div>
+    </div>
+
+    <section class="panel" id="leaderboard">
+      <form class="filter-bar" toolname="filter_eeat_benchmark" tooldescription="Filter the 20-site E-E-A-T and WebMCP 2027 benchmark table by hostname or gap" onsubmit="return false;">
+        <input id="filter-input" type="search" placeholder="Filter site (e.g. cloudflare, openai, turkcell)..." oninput="filterRows()" />
+        <button type="button" onclick="document.getElementById('filter-input').value='';filterRows();">Reset</button>
+      </form>
+      <table id="eeat-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Site</th>
+            <th class="num">Score</th>
+            <th class="num">Prov.</th>
+            <th class="num">Transp.</th>
+            <th class="num">Evid.</th>
+            <th class="num">WebMCP</th>
+            <th class="num">Read.</th>
+            <th>WebMCP API</th>
+            <th>Discovery</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="num">1</td><td><a href="https://www.cloudflare.com" target="_blank" rel="noopener">cloudflare.com</a></td><td class="num"><strong>80</strong></td><td class="num">12/20</td><td class="num">10/20</td><td class="num">20/20</td><td class="num">25/25</td><td class="num">13/15</td><td><span class="pill yes">YES</span></td><td><span class="pill yes">YES</span></td></tr>
+          <tr><td class="num">2</td><td><a href="https://cursor.com" target="_blank" rel="noopener">cursor.com</a></td><td class="num"><strong>79</strong></td><td class="num">20/20</td><td class="num">20/20</td><td class="num">20/20</td><td class="num">4/25</td><td class="num">15/15</td><td><span class="pill no">NO</span></td><td><span class="pill no">NO</span></td></tr>
+          <tr><td class="num">3</td><td><a href="https://fly.io" target="_blank" rel="noopener">fly.io</a></td><td class="num"><strong>78</strong></td><td class="num">20/20</td><td class="num">10/20</td><td class="num">20/20</td><td class="num">13/25</td><td class="num">15/15</td><td><span class="pill no">NO</span></td><td><span class="pill yes">YES</span></td></tr>
+          <tr><td class="num">4</td><td><a href="https://resend.com" target="_blank" rel="noopener">resend.com</a></td><td class="num"><strong>72</strong></td><td class="num">20/20</td><td class="num">10/20</td><td class="num">14/20</td><td class="num">13/25</td><td class="num">15/15</td><td><span class="pill no">NO</span></td><td><span class="pill yes">YES</span></td></tr>
+          <tr><td class="num">5</td><td><a href="https://www.turkcell.com.tr" target="_blank" rel="noopener">turkcell.com.tr</a></td><td class="num"><strong>71</strong></td><td class="num">20/20</td><td class="num">10/20</td><td class="num">20/20</td><td class="num">8/25</td><td class="num">13/15</td><td><span class="pill no">NO</span></td><td><span class="pill no">NO</span></td></tr>
+          <tr><td class="num">6</td><td><a href="https://posthog.com" target="_blank" rel="noopener">posthog.com</a></td><td class="num"><strong>69</strong></td><td class="num">20/20</td><td class="num">10/20</td><td class="num">20/20</td><td class="num">4/25</td><td class="num">15/15</td><td><span class="pill no">NO</span></td><td><span class="pill no">NO</span></td></tr>
+          <tr><td class="num">7</td><td><a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a></td><td class="num"><strong>69</strong></td><td class="num">20/20</td><td class="num">10/20</td><td class="num">20/20</td><td class="num">4/25</td><td class="num">15/15</td><td><span class="pill no">NO</span></td><td><span class="pill no">NO</span></td></tr>
+          <tr><td class="num">8</td><td><a href="https://ikas.com" target="_blank" rel="noopener">ikas.com</a></td><td class="num"><strong>68</strong></td><td class="num">12/20</td><td class="num">20/20</td><td class="num">17/20</td><td class="num">4/25</td><td class="num">15/15</td><td><span class="pill no">NO</span></td><td><span class="pill no">NO</span></td></tr>
+          <tr><td class="num">9</td><td><a href="https://stripe.com" target="_blank" rel="noopener">stripe.com</a></td><td class="num"><strong>67</strong></td><td class="num">20/20</td><td class="num">10/20</td><td class="num">20/20</td><td class="num">4/25</td><td class="num">13/15</td><td><span class="pill no">NO</span></td><td><span class="pill no">NO</span></td></tr>
+          <tr><td class="num">10</td><td><a href="https://vercel.com" target="_blank" rel="noopener">vercel.com</a></td><td class="num"><strong>61</strong></td><td class="num">12/20</td><td class="num">10/20</td><td class="num">20/20</td><td class="num">4/25</td><td class="num">15/15</td><td><span class="pill no">NO</span></td><td><span class="pill no">NO</span></td></tr>
+          <tr><td class="num">11</td><td><a href="https://github.com" target="_blank" rel="noopener">github.com</a></td><td class="num"><strong>59</strong></td><td class="num">0/20</td><td class="num">20/20</td><td class="num">20/20</td><td class="num">4/25</td><td class="num">15/15</td><td><span class="pill no">NO</span></td><td><span class="pill no">NO</span></td></tr>
+          <tr><td class="num">12</td><td><a href="https://www.figma.com" target="_blank" rel="noopener">figma.com</a></td><td class="num"><strong>57</strong></td><td class="num">12/20</td><td class="num">10/20</td><td class="num">20/20</td><td class="num">0/25</td><td class="num">15/15</td><td><span class="pill no">NO</span></td><td><span class="pill no">NO</span></td></tr>
+          <tr><td class="num">13</td><td><a href="https://www.anthropic.com" target="_blank" rel="noopener">anthropic.com</a></td><td class="num"><strong>52</strong></td><td class="num">12/20</td><td class="num">5/20</td><td class="num">20/20</td><td class="num">0/25</td><td class="num">15/15</td><td><span class="pill no">NO</span></td><td><span class="pill no">NO</span></td></tr>
+          <tr><td class="num">14</td><td><a href="https://openai.com" target="_blank" rel="noopener">openai.com</a></td><td class="num"><strong>52</strong></td><td class="num">0/20</td><td class="num">20/20</td><td class="num">20/20</td><td class="num">0/25</td><td class="num">12/15</td><td><span class="pill no">NO</span></td><td><span class="pill no">NO</span></td></tr>
+          <tr><td class="num">15</td><td><a href="https://www.hepsiburada.com" target="_blank" rel="noopener">hepsiburada.com</a></td><td class="num"><strong>51</strong></td><td class="num">12/20</td><td class="num">10/20</td><td class="num">17/20</td><td class="num">4/25</td><td class="num">8/15</td><td><span class="pill no">NO</span></td><td><span class="pill no">NO</span></td></tr>
+          <tr><td class="num">16</td><td><a href="https://www.shopify.com" target="_blank" rel="noopener">shopify.com</a></td><td class="num"><strong>49</strong></td><td class="num">0/20</td><td class="num">10/20</td><td class="num">20/20</td><td class="num">4/25</td><td class="num">15/15</td><td><span class="pill no">NO</span></td><td><span class="pill no">NO</span></td></tr>
+          <tr><td class="num">17</td><td><a href="https://www.migros.com.tr" target="_blank" rel="noopener">migros.com.tr</a></td><td class="num"><strong>30</strong></td><td class="num">0/20</td><td class="num">5/20</td><td class="num">11/20</td><td class="num">4/25</td><td class="num">10/15</td><td><span class="pill no">NO</span></td><td><span class="pill no">NO</span></td></tr>
+          <tr><td class="num">18</td><td><a href="https://www.perplexity.ai" target="_blank" rel="noopener">perplexity.ai</a></td><td class="num"><strong>4</strong></td><td class="num">0/20</td><td class="num">0/20</td><td class="num">0/20</td><td class="num">0/25</td><td class="num">4/15</td><td><span class="pill no">NO</span></td><td><span class="pill no">NO</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" id="methodology">
+      <h2>Methodology &amp; Primary Sources</h2>
+      <ul>
+        <li><strong>Excluded honestly (HTTP 403):</strong> <code>trendyol.com</code> and <code>yemeksepeti.com</code> returned HTTP 403 to generic HTTP user-agents and are excluded from the average rather than assigned synthetic scores.</li>
+        <li><strong>Primary references:</strong> <a href="https://developers.google.com/search/docs" target="_blank" rel="noopener">Google Search Central</a>, <a href="https://llmstxt.org" target="_blank" rel="noopener">llmstxt.org</a>, <a href="https://schema.org" target="_blank" rel="noopener">Schema.org</a>, and <a href="https://a2a-protocol.org" target="_blank" rel="noopener">A2A Agent Card Spec</a>.</li>
+        <li><strong>Raw dataset:</strong> <a href="https://github.com/DevBruceWayne/geo-check/blob/main/benchmarks/eeat-latest.json" target="_blank" rel="noopener"><code>benchmarks/eeat-latest.json</code></a> and <a href="https://github.com/DevBruceWayne/geo-check/blob/main/benchmarks/EEAT-WEBMCP-2027.md" target="_blank" rel="noopener"><code>benchmarks/EEAT-WEBMCP-2027.md</code></a>.</li>
+        <li><strong>Reproduce locally:</strong></li>
+      </ul>
+      <pre><code>npx -y github:DevBruceWayne/geo-check eeat https://example.com
+npx -y github:DevBruceWayne/geo-check doctor</code></pre>
+      <p style="margin-top:10px;font-size:13px;color:#57534E;">Pair discovery with conversion &amp; CRO via <a href="https://github.com/DevBruceWayne/growth-check" target="_blank" rel="noopener"><code>DevBruceWayne/growth-check</code></a> (MIT, 0 deps, 12 MCP tools).</p>
+    </section>
+  </article>
+</main>
+
+<footer>
+  <span>geo-check v4.6.0 (MIT · 0 runtime deps · 20 MCP tools)</span>
+  <span>Built by <a href="https://github.com/DevBruceWayne" target="_blank" rel="noopener">Bruce Wayne (@DevBruceWayne)</a></span>
+</footer>
+
+<script>
+  function filterRows() {
+    const q = (document.getElementById("filter-input").value || "").trim().toLowerCase();
+    for (const tr of document.querySelectorAll("#eeat-table tbody tr")) {
+      tr.style.display = !q || tr.textContent.toLowerCase().includes(q) ? "" : "none";
+    }
+  }
+  if (typeof navigator !== "undefined" && navigator.modelContext && typeof navigator.modelContext.registerTool === "function") {
+    navigator.modelContext.registerTool({
+      name: "filter_eeat_benchmark",
+      description: "Filter the 20-site E-E-A-T and WebMCP 2027 benchmark leaderboard.",
+      execute: ({ query }) => {
+        document.getElementById("filter-input").value = query || "";
+        filterRows();
+        return { ok: true };
+      }
+    });
+  }
+</script>
+</body>
+</html>
